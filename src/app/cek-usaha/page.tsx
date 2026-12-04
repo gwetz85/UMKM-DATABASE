@@ -140,7 +140,7 @@ export default function CekUsahaPage() {
         if (refresh) queryParams.set("refresh", "true")
 
         const res = await fetch(`/api/cek-usaha?${queryParams.toString()}`)
-        const json = await res.json()
+        const json = await res.json().catch(() => ({ success: false, error: `Server mengembalikan respons tidak valid (HTTP ${res.status}).` }))
 
         if (json.success && Array.isArray(json.results)) {
           setAllResults(json.results)
