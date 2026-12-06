@@ -647,17 +647,17 @@ export default function DashboardStatsPage() {
   ]
 
   return (
-    <div className="w-full space-y-6 animate-in fade-in duration-500">
+    <div className="w-full space-y-4 sm:space-y-6 animate-in fade-in duration-500">
       {/* ─── TOP SECTION: HERO BANNER + STATISTICS OVERVIEW ─── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-6 items-stretch">
         {/* Left Bento: Real-time Weather & Air Quality Widget */}
         <div className="lg:col-span-6 xl:col-span-6 flex flex-col">
-          <WeatherWidget className="w-full h-full min-h-[220px]" />
+          <WeatherWidget className="w-full h-full min-h-[170px] sm:min-h-[220px]" />
         </div>
 
         {/* Right Bento: Real-time Prayer Times Widget (Tanjungpinang, Kepri) */}
         <div className="lg:col-span-6 xl:col-span-6 flex flex-col">
-          <PrayerWidget className="w-full h-full min-h-[220px]" />
+          <PrayerWidget className="w-full h-full min-h-[170px] sm:min-h-[220px]" />
         </div>
       </div>
 
@@ -705,7 +705,7 @@ export default function DashboardStatsPage() {
       {activeTab === 'details' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch animate-in fade-in duration-300">
           {/* ─── KIRI (lg:col-span-7): 8 KARTU STATISTIK REALTIME ─── */}
-          <div className="lg:col-span-7 xl:col-span-7 rounded-[28px] bg-white dark:bg-slate-800/90 border border-slate-100 dark:border-slate-800 p-5 sm:p-6 space-y-4 shadow-sm flex flex-col justify-between">
+          <div className="lg:col-span-7 xl:col-span-7 rounded-2xl sm:rounded-[28px] bg-white dark:bg-slate-800/90 border border-slate-100 dark:border-slate-800 p-4 sm:p-6 space-y-3.5 sm:space-y-4 shadow-sm flex flex-col justify-between">
             <div>
               {/* Header */}
               <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
@@ -782,7 +782,7 @@ export default function DashboardStatsPage() {
             </div>
 
             {/* Hint Footer */}
-            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-400 font-semibold">
+            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 font-semibold">
               <span className="flex items-center gap-1.5">
                 <Globe className="w-3.5 h-3.5 text-primary" />
                 Data terintegrasi Firebase Realtime DB
@@ -794,7 +794,7 @@ export default function DashboardStatsPage() {
           </div>
 
           {/* ─── KANAN (lg:col-span-5): PEMBAGIAN PER KELURAHAN ─── */}
-          <div className="lg:col-span-5 xl:col-span-5 rounded-[28px] bg-white dark:bg-slate-800/90 border border-slate-100 dark:border-slate-800 p-5 sm:p-6 space-y-3.5 shadow-sm flex flex-col justify-between">
+          <div className="lg:col-span-5 xl:col-span-5 rounded-2xl sm:rounded-[28px] bg-white dark:bg-slate-800/90 border border-slate-100 dark:border-slate-800 p-4 sm:p-6 space-y-3.5 shadow-sm flex flex-col justify-between">
             <div>
               {/* Header */}
               <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-slate-800">

@@ -322,10 +322,10 @@ export function BackgroundMusicPlayer() {
         type="button"
         onClick={() => setIsPopoverOpen((prev) => !prev)}
         className={cn(
-          'group relative flex items-center gap-1 sm:gap-2 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full border transition-all duration-300 shadow-xs select-none shrink-0 active:scale-95',
+          'group relative flex items-center justify-center sm:justify-start gap-1 sm:gap-2 w-9 h-9 sm:w-auto sm:h-auto p-0 sm:px-3 sm:py-1 rounded-xl sm:rounded-full border transition-all duration-300 shadow-xs select-none shrink-0 active:scale-95',
           isPlaying
             ? 'bg-[#0b5a48] dark:bg-[#134e40] text-white border-emerald-400/40 shadow-emerald-500/20'
-            : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+            : 'bg-slate-50/90 sm:bg-slate-100 dark:bg-emerald-950/40 sm:dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200/90 sm:border-slate-200 dark:border-emerald-900/60 sm:dark:border-slate-700'
         )}
         title={`Backsound: ${currentSong?.title || 'Musik Aplikasi'} (Klik untuk buka kontrol volume)`}
         aria-label="Kontrol Musik Backsound"
@@ -333,36 +333,36 @@ export function BackgroundMusicPlayer() {
         {/* Rotating Disc Icon */}
         <Disc3
           className={cn(
-            'w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 transition-transform',
+            'w-4 h-4 shrink-0 transition-transform',
             isPlaying
               ? 'animate-spin text-emerald-300'
-              : 'text-slate-400 dark:text-slate-400 group-hover:rotate-45'
+              : 'text-slate-500 dark:text-slate-400 group-hover:rotate-45'
           )}
           style={{ animationDuration: '3.5s' }}
         />
 
-        {/* Animated Equalizer Soundbars when Playing */}
+        {/* Animated Equalizer Soundbars when Playing (Desktop/Tablet) */}
         {isPlaying ? (
-          <div className="flex items-center gap-0.5 h-3 shrink-0">
+          <div className="hidden sm:flex items-center gap-0.5 h-3 shrink-0">
             <span className="w-0.5 bg-emerald-400 dark:bg-emerald-300 rounded-full animate-bounce [animation-delay:-0.3s] h-2.5" />
             <span className="w-0.5 bg-emerald-400 dark:bg-emerald-300 rounded-full animate-bounce [animation-delay:-0.15s] h-3.5" />
             <span className="w-0.5 bg-emerald-400 dark:bg-emerald-300 rounded-full animate-bounce [animation-delay:-0.45s] h-2" />
           </div>
         ) : (
-          <span className="relative flex h-2 w-2 shrink-0">
+          <span className="hidden sm:flex relative h-2 w-2 shrink-0">
             <span className="relative inline-flex rounded-full h-2 w-2 bg-slate-400 dark:bg-slate-500" />
           </span>
         )}
 
-        {/* Song Title Text */}
-        <span className="text-[11px] sm:text-xs font-extrabold max-w-[85px] sm:max-w-[130px] md:max-w-[170px] truncate leading-tight">
+        {/* Song Title Text (Hidden on compact mobile header to prevent overlap) */}
+        <span className="hidden sm:inline text-xs font-extrabold max-w-[130px] md:max-w-[170px] truncate leading-tight">
           {currentSong?.title || 'Backsound Music'}
         </span>
 
         {/* Dropdown Chevron */}
         <ChevronDown
           className={cn(
-            'w-3.5 h-3.5 shrink-0 opacity-70 transition-transform duration-200',
+            'hidden sm:block w-3.5 h-3.5 shrink-0 opacity-70 transition-transform duration-200',
             isPopoverOpen && 'rotate-180 opacity-100'
           )}
         />
@@ -370,7 +370,9 @@ export function BackgroundMusicPlayer() {
 
       {/* Popover Dropdown Card Anchored Directly Under Top Bar Pill */}
       {isPopoverOpen && (
-        <div className="absolute right-0 top-full mt-2 z-50 flex flex-col bg-white dark:bg-[#0f1d24] border border-slate-200/90 dark:border-[#1d3540] rounded-2xl p-3.5 shadow-2xl w-[270px] sm:w-[290px] animate-in fade-in zoom-in-95 duration-150">
+        <div
+          className="fixed left-3 right-3 top-[calc(60px+env(safe-area-inset-top,0px))] sm:left-auto sm:right-0 sm:absolute sm:top-full sm:mt-2 z-50 flex flex-col bg-white dark:bg-[#0f1d24] border border-slate-200/90 dark:border-[#1d3540] rounded-2xl p-3.5 shadow-2xl sm:w-[290px] animate-in fade-in zoom-in-95 duration-150"
+        >
           {/* Header Inside Card */}
           <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800/80 pb-2.5 mb-2.5">
             <div className="flex items-center gap-2 min-w-0">

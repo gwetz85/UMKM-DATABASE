@@ -904,14 +904,14 @@ export default function UploadPetugasSurveyPage() {
   }
 
   return (
-    <div className="p-6 md:p-8 space-y-8 max-w-7xl mx-auto">
+    <div className="p-0.5 sm:p-6 md:p-8 space-y-5 sm:space-y-8 max-w-7xl mx-auto">
       {/* Top Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-primary/10 via-primary/5 to-transparent p-6 rounded-2xl border border-primary/20">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-primary/10 via-primary/5 to-transparent p-4 sm:p-6 rounded-2xl border border-primary/20">
         <div className="flex items-center gap-3">
           <SidebarTrigger />
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-black text-primary uppercase tracking-tight">Upload Excel & Pengaturan Akun Petugas Survey</h1>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-lg sm:text-2xl font-black text-primary uppercase tracking-tight">Upload Excel & Pengaturan Akun Petugas Survey</h1>
               <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30 font-bold">
                 {petugasAccounts.length} Petugas Terdaftar
               </Badge>

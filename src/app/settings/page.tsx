@@ -946,7 +946,7 @@ export default function SettingsPage() {
       <div className="flex flex-col gap-2">
         <div className="flex items-center gap-3">
           <SidebarTrigger className="text-primary hover:bg-primary/10 transition-colors" />
-          <h1 className="text-4xl font-black text-primary font-headline">Pengaturan</h1>
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-primary font-headline">Pengaturan</h1>
         </div>
         <p className="text-muted-foreground font-medium">Konfigurasi tampilan {isAdmin ? "dan manajemen data aplikasi." : "aplikasi Anda."}</p>
       </div>

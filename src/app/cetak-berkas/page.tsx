@@ -261,7 +261,7 @@ function CetakBerkasContent() {
   if (!user) return null
 
   return (
-    <div className="p-4 md:p-8 space-y-6 max-w-7xl mx-auto animate-in fade-in duration-500">
+    <div className="p-0.5 sm:p-4 md:p-8 space-y-4 sm:space-y-6 max-w-7xl mx-auto animate-in fade-in duration-500">
       {/* ── HEADER ──────────────────────────────────────────────────────────── */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
         <div className="space-y-1">

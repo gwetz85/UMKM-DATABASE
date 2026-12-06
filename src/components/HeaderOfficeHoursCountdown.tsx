@@ -30,7 +30,7 @@ export function HeaderOfficeHoursCountdown() {
           ? "Kantor sedang buka. Sisa waktu operasional hari ini."
           : `Kantor saat ini tutup. Menghitung mundur menuju buka kantor (${subLabel}).`
       }
-      className={`group relative flex items-center gap-1 sm:gap-2 px-2 py-0.5 sm:px-3 sm:py-1 rounded-full border transition-all duration-300 shadow-xs select-none shrink-0 ${
+      className={`group relative flex items-center gap-1 sm:gap-2 px-2 py-1 sm:px-3 sm:py-1 rounded-full border transition-all duration-300 shadow-xs select-none shrink-0 ${
         isOpen
           ? "bg-emerald-50 border-emerald-500 text-emerald-950 dark:bg-[#072416] dark:border-emerald-400 dark:text-emerald-50"
           : isHoliday
@@ -103,7 +103,7 @@ export function HeaderOfficeHoursCountdown() {
           className={`w-3 h-3 text-current opacity-80 shrink-0 hidden sm:inline-block`}
         />
         <span
-          className={`font-mono font-black text-xs tracking-tight leading-none tabular-nums ${
+          className={`font-mono font-black text-[11px] sm:text-xs tracking-tight leading-none tabular-nums ${
             isOpen
               ? "text-emerald-950 dark:text-emerald-100"
               : isHoliday

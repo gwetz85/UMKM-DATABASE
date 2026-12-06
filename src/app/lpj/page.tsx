@@ -188,7 +188,7 @@ export default function LPJPage() {
   }
 
   return (
-    <div className="p-4 md:p-8 space-y-6">
+    <div className="p-0.5 sm:p-4 md:p-8 space-y-4 sm:space-y-6">
       <div className="flex flex-col gap-1">
         <div className="flex items-center gap-3">
           <SidebarTrigger className="text-primary hover:bg-primary/10 transition-colors" />

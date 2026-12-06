@@ -419,45 +419,46 @@ export function WeatherWidget({ className }: WeatherWidgetProps) {
       )}
     >
       {/* ─── 1. HEADER (Compact & Elegant) ─── */}
-      <div className="flex items-center justify-between pb-2 sm:pb-2.5 shrink-0">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 sm:pb-2.5 shrink-0">
+        <div className="flex items-center gap-2 min-w-0">
           <WeatherEmblem code={weather.weatherCode} isDay={weather.isDay} />
-          <div>
-            <div className="flex items-center gap-1.5">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 flex-wrap">
               <h3 className="font-extrabold text-slate-900 dark:text-white text-sm sm:text-base tracking-tight leading-tight">
                 {CITY_NAME}
               </h3>
-              <span className="px-1.5 py-0.2 rounded-full text-[8.5px] font-bold bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
+              <span className="px-1.5 py-0.5 rounded-full text-[8.5px] font-bold bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20 whitespace-nowrap shrink-0">
                 Pusat Pemerintahan
               </span>
             </div>
-            <div className="flex items-center gap-1 text-[9px] sm:text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mt-0.5">
-              <span>{PROVINCE} • REALTIME MONITORING</span>
+            <div className="flex items-center gap-1 text-[9px] sm:text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mt-0.5 truncate">
+              <span className="truncate">{PROVINCE} • REALTIME MONITORING</span>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 shrink-0">
           {/* Detail Cuaca Button */}
           <button
             onClick={() => setIsDetailOpen(true)}
-            className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[9px] sm:text-[10px] font-bold uppercase tracking-wider bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 transition-all shadow-2xs group-hover:border-primary/50"
+            className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[9.5px] sm:text-[10px] font-bold uppercase tracking-wider bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 transition-all shadow-2xs group-hover:border-primary/50 whitespace-nowrap shrink-0"
             title="Klik untuk membuka jendela detail cuaca"
           >
-            <Maximize2 className="w-2.5 h-2.5 text-primary" />
-            <span>DETAIL CUACA</span>
+            <Maximize2 className="w-2.5 h-2.5 text-primary shrink-0" />
+            <span className="hidden sm:inline">DETAIL CUACA</span>
+            <span className="sm:hidden">DETAIL</span>
           </button>
 
           {/* Next Update Beacon */}
           <div 
-            className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:text-amber-300 text-[11px] sm:text-xs font-bold shadow-2xs"
+            className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:text-amber-300 text-[11px] sm:text-xs font-bold shadow-2xs whitespace-nowrap shrink-0"
             title="Waktu hingga sinkronisasi otomatis berikutnya"
           >
-            <span className="relative flex h-1.5 w-1.5">
+            <span className="relative flex h-1.5 w-1.5 shrink-0">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
               <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-amber-500" />
             </span>
-            <span className="font-mono font-black tracking-tight">
+            <span className="font-mono font-black tracking-tight tabular-nums">
               {updateMin}:{String(updateSec).padStart(2, '0')}
             </span>
           </div>

@@ -280,7 +280,7 @@ export default function MaintenancePage() {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-900">
+      <div className="flex min-h-[100dvh] items-center justify-center bg-slate-900">
         <Loader2 className="h-10 w-10 animate-spin text-blue-400" />
       </div>
     );
@@ -291,7 +291,7 @@ export default function MaintenancePage() {
   const imageUrl = maintenanceData?.imageUrl || maintenanceData?.image;
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center p-4 overflow-hidden" style={{ background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 30%, #0c4a6e 60%, #0f172a 100%)' }}>
+    <div className="relative flex min-h-[100dvh] items-center justify-center p-3 sm:p-4 overflow-hidden" style={{ background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 30%, #0c4a6e 60%, #0f172a 100%)' }}>
 
       {/* Animated Background Orbs */}
       <div style={{
@@ -335,7 +335,7 @@ export default function MaintenancePage() {
             animation: 'gradientShift 3s ease infinite',
           }} />
 
-          <div className="p-6 md:p-10">
+          <div className="p-5 sm:p-6 md:p-10">
             {/* Header Banner Image atau Animated Icon */}
             {imageUrl ? (
               <div style={{

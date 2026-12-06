@@ -230,14 +230,14 @@ export default function CheckDataCollectivePage() {
   }
 
   return (
-    <div className="p-4 md:p-8 max-w-[95rem] mx-auto space-y-8">
+    <div className="p-0.5 sm:p-4 md:p-8 max-w-[95rem] mx-auto space-y-5 sm:space-y-8">
       <div className="text-center space-y-3">
         <div className="flex items-center justify-center gap-3">
           <SidebarTrigger className="text-primary hover:bg-primary/10 transition-colors" />
           <div className="inline-flex items-center justify-center p-3 bg-primary/10 rounded-2xl">
             <SearchCheck className="w-8 h-8 text-primary" />
           </div>
-          <h1 className="text-4xl font-black text-primary font-headline">Cek Data Kolektif</h1>
+          <h1 className="text-xl sm:text-3xl md:text-4xl font-black text-primary font-headline">Cek Data Kolektif</h1>
         </div>
         <p className="text-muted-foreground max-w-xl mx-auto font-medium">
           Validasi hingga 20 Nomor KK sekaligus terhadap Database Master UMKM dan Daftar Blacklist.
