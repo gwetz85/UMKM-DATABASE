@@ -198,7 +198,7 @@ const Sidebar = React.forwardRef<HTMLDivElement, SidebarProps>(
           <SheetContent
             data-sidebar="sidebar"
             data-mobile="true"
-            className="w-[--sidebar-width] bg-[#0B132B] p-0 text-slate-100 border-r border-slate-800/80 [&>button]:text-slate-300 [&>button]:hover:text-white [&>button]:bg-white/10 [&>button]:rounded-full [&>button]:p-1.5 [&>button]:top-3.5 [&>button]:right-3.5"
+            className="w-[86vw] max-w-[320px] bg-white dark:bg-[#0a1412] p-0 text-slate-900 dark:text-slate-100 border-r border-slate-200/80 dark:border-emerald-950/80 rounded-r-3xl overflow-hidden shadow-2xl [&>button]:hidden"
             style={
               {
                 "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
@@ -208,9 +208,9 @@ const Sidebar = React.forwardRef<HTMLDivElement, SidebarProps>(
           >
             <SheetHeader className="sr-only">
               <SheetTitle>Menu Navigasi</SheetTitle>
-              <SheetDescription>Akses menu utama aplikasi UMKM Database</SheetDescription>
+              <SheetDescription>Akses menu utama aplikasi SIMPU UMKM</SheetDescription>
             </SheetHeader>
-            <div className="flex h-full w-full flex-col overflow-y-auto">{children}</div>
+            <div className="flex h-full w-full flex-col overflow-hidden">{children}</div>
           </SheetContent>
         </Sheet>
       )

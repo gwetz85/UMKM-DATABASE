@@ -1,11 +1,17 @@
 import type {Metadata, Viewport} from 'next';
-import { Plus_Jakarta_Sans } from 'next/font/google';
+import { Plus_Jakarta_Sans, Poppins, Space_Grotesk, Playfair_Display } from 'next/font/google';
 import './globals.css';
 import {Toaster} from '@/components/ui/toaster';
 import {FirebaseClientProvider} from '@/firebase';
 import {ClientLayout} from '@/components/client-layout';
 import {PwaRegister} from '@/components/pwa-register';
 import {ThemeProvider} from '@/components/theme-provider';
+import {AppearanceProvider} from '@/components/appearance-provider';
+
+// Font judul opsional (dipilih di Pengaturan > Tampilan); tidak dipreload agar loading tetap cepat.
+const poppins = Poppins({ subsets: ['latin'], weight: ['600', '700', '800'], variable: '--font-poppins', display: 'swap', preload: false });
+const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], weight: ['500', '700'], variable: '--font-space-grotesk', display: 'swap', preload: false });
+const playfair = Playfair_Display({ subsets: ['latin'], weight: ['600', '700', '800'], variable: '--font-playfair', display: 'swap', preload: false });
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -15,7 +21,10 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const viewport: Viewport = {
-  themeColor: '#0b5a48',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#0b5a48' },
+    { media: '(prefers-color-scheme: dark)', color: '#0d1916' },
+  ],
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
@@ -43,13 +52,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={`${plusJakartaSans.variable} ${plusJakartaSans.className}`} suppressHydrationWarning>
+    <html lang="id" className={`${plusJakartaSans.variable} ${poppins.variable} ${spaceGrotesk.variable} ${playfair.variable} ${plusJakartaSans.className}`} suppressHydrationWarning>
       <body className="font-sans antialiased bg-background text-foreground overflow-x-hidden selection:bg-primary/20 selection:text-primary">
         <FirebaseClientProvider>
           <ThemeProvider>
-            <ClientLayout>
-              {children}
-            </ClientLayout>
+            <AppearanceProvider>
+              <ClientLayout>
+                {children}
+              </ClientLayout>
+            </AppearanceProvider>
             <Toaster />
             <PwaRegister />
           </ThemeProvider>

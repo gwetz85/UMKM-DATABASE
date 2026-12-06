@@ -44,6 +44,7 @@ import { useRouter } from "next/navigation"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { LiquidGlassShowcase } from "@/components/liquid-glass-showcase"
 import { applyThemeMode } from "@/components/theme-provider"
+import { AppearanceSettings } from "@/components/appearance-settings"
 
 export default function SettingsPage() {
   const router = useRouter()
@@ -1014,63 +1015,8 @@ export default function SettingsPage() {
             </CardTitle>
             <CardDescription>Personalisasi antarmuka aplikasi Anda.</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-8">
-            <div className="space-y-4">
-              <Label className="font-bold">Mode Tampilan</Label>
-              <RadioGroup value={theme} onValueChange={(v: "light"|"dark") => toggleTheme(v)} className="flex gap-4">
-                <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="light" id="light" />
-                  <Label htmlFor="light" className="flex items-center gap-1.5 cursor-pointer">
-                    <Sun className="w-4 h-4 text-amber-500" /> Terang (Light)
-                  </Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="dark" id="dark" />
-                  <Label htmlFor="dark" className="flex items-center gap-1.5 cursor-pointer">
-                    <Moon className="w-4 h-4 text-blue-500" /> Gelap (Dark)
-                  </Label>
-                </div>
-              </RadioGroup>
-            </div>
-
-            <div className="space-y-4">
-              <Label className="font-bold">Palet Warna Utama (Sidebar & Aksen)</Label>
-              <div className="flex flex-wrap gap-4">
-                {[
-                  { name: "Biru", hsl: "212 68% 42%", hex: "#2266B3" },
-                  { name: "Hijau", hsl: "151 81% 40%", hex: "#198E53" },
-                  { name: "Merah", hsl: "346 84% 45%", hex: "#D41B42" },
-                  { name: "Ungu", hsl: "262 83% 58%", hex: "#8B5CF6" },
-                  { name: "Oranye", hsl: "25 95% 45%", hex: "#E65C00" },
-                  { name: "Hitam", hsl: "210 40% 10%", hex: "#0F172A" },
-                ].map((color) => (
-                  <button 
-                    key={color.name}
-                    onClick={() => changePalette(color.hsl, color.name)} 
-                    className={cn(
-                      "w-12 h-12 rounded-2xl border-4 shadow-lg hover:scale-110 active:scale-95 transition-all duration-200 flex items-center justify-center group",
-                      themeSettings?.paletteName === color.name 
-                        ? "border-primary scale-110" 
-                        : "border-white dark:border-slate-800"
-                    )}
-                    style={{ backgroundColor: color.hex }}
-                    title={color.name}
-                  >
-                    <div className={cn(
-                      "transition-opacity",
-                      themeSettings?.paletteName === color.name ? "opacity-100" : "opacity-0 group-hover:opacity-100"
-                    )}>
-                      {themeSettings?.paletteName === color.name ? (
-                        <Check className="w-5 h-5 text-white drop-shadow-md" />
-                      ) : (
-                        <Palette className="w-4 h-4 text-white" />
-                      )}
-                    </div>
-                  </button>
-                ))}
-              </div>
-              <p className="text-[10px] text-muted-foreground italic">Pilihan warna ini akan merubah warna Sidebar dan elemen utama aplikasi.</p>
-            </div>
+          <CardContent>
+            <AppearanceSettings />
           </CardContent>
         </Card>
 

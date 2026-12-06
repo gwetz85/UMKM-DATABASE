@@ -4,8 +4,8 @@
   "description": "Pendataan dan verifikasi pelaku usaha UMKM yang modern dan efisien.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#2563eb",
+  "background_color": "#ffffff",
+  "theme_color": "#0b5a48",
   "orientation": "portrait-primary",
   "icons": [
     {

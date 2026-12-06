@@ -47,17 +47,12 @@ function RekeningBankContent() {
 
   const isKoordinator = userProfile?.role === 'koordinator'
 
-  const memoQuery = useMemoFirebase(() => {
-    if (!database || !user) return null
-    return query(ref(database, 'businessActors'), orderByChild('status'), equalTo('finish'))
-  }, [database, user])
 
-  const { data: allData, isLoading } = useList<BusinessActor>(memoQuery)
+
 
   // Pre-load cepat dari settings/actors_search (< 100ms)
   const [searchIndexData, setSearchIndexData] = useState<BusinessActor[]>([])
   const [isSearchLoading, setIsSearchLoading] = useState<boolean>(true)
-  const isDisplayLoading = isLoading && searchIndexData.length === 0 && isSearchLoading
 
   useEffect(() => {
     try {
@@ -76,10 +71,10 @@ function RekeningBankContent() {
       get(ref(database, 'settings/actors_search')).then(snap => {
         if (snap.exists()) {
           const val = snap.val() || {}
-          const list = Object.entries(val).map(([id, item]: [string, any]) => ({
+          const list: BusinessActor[] = Object.entries(val).map(([id, item]: [string, any]) => ({
             ...item,
             id,
-          })).filter((a: any) => a.status === 'finish') as BusinessActor[]
+          })).filter((a: any) => a.status === 'finish')
           if (list.length > 0) {
             setSearchIndexData(list)
             try { localStorage.setItem('simpu_rekening_bank_cache', JSON.stringify(list)) } catch {}
@@ -89,8 +84,18 @@ function RekeningBankContent() {
     })
   }, [database])
 
+  const shouldFetchMaster = Boolean(!searchIndexData || searchIndexData.length === 0)
+  const memoQuery = useMemoFirebase(() => {
+    if (!database || !user || !shouldFetchMaster) return null
+    return query(ref(database, 'businessActors'), orderByChild('status'), equalTo('finish'))
+  }, [database, user, shouldFetchMaster])
+
+
+
+  const { data: allData, isLoading } = useList<BusinessActor>(memoQuery)
+
   const filteredAndGroupedData = useMemo(() => {
-    const sourceList: BusinessActor[] = (allData && allData.length > 0) ? allData : searchIndexData;
+    const sourceList = (allData && allData.length > 0) ? allData : searchIndexData
     if (!sourceList || sourceList.length === 0) return {}
 
     // Filter actors who are verified (lpj_pending or finish)
@@ -477,7 +482,7 @@ function RekeningBankContent() {
           </p>
         </div>
 
-        {isDisplayLoading ? (
+        {isLoading ? (
           <div className="py-20 flex flex-col items-center justify-center gap-4 text-muted-foreground">
             <Loader2 className="w-8 h-8 animate-spin text-primary" />
             <p className="font-bold animate-pulse uppercase tracking-widest text-xs">Memuat Data Rekening...</p>

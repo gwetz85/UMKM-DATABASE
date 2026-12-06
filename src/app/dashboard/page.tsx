@@ -727,52 +727,52 @@ export default function DashboardStatsPage() {
 
               {/* 8 Grid Kartu Statistik */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 pt-3">
-                {metricCards.map((card) => {
+                {metricCards.map((card, idx) => {
                   const Icon = card.icon
                   const isSelected = selectedFilter?.filterType === card.filterType
+                  const isDanger = card.id === "rejected"
                   return (
                     <div
                       key={card.id}
                       onClick={() => setSelectedFilter({ name: card.filterName, filterType: card.filterType })}
+                      style={{ animationDelay: `${Math.min(idx, 8) * 45}ms` }}
                       className={cn(
-                        "p-3 rounded-2xl bg-white hover:bg-slate-50/90 dark:bg-slate-900 dark:hover:bg-slate-800/80 border transition-all duration-200 cursor-pointer active:scale-95 group flex flex-col justify-between shadow-2xs hover:shadow-md",
+                        "simpu-stat-card relative overflow-hidden p-3.5 rounded-2xl bg-card border transition-all duration-200 cursor-pointer active:scale-[0.97] group flex flex-col justify-between shadow-sm hover:shadow-lg hover:-translate-y-0.5",
+                        isDanger ? "[--stat:var(--destructive)]" : "[--stat:var(--primary)]",
                         isSelected
-                          ? "border-primary ring-2 ring-primary/20 dark:ring-primary/30"
-                          : "border-slate-200/70 dark:border-slate-800",
-                        card.accentBorder
+                          ? "border-[hsl(var(--stat))] ring-2 ring-[hsl(var(--stat)/0.25)]"
+                          : "border-border hover:border-[hsl(var(--stat)/0.5)]"
                       )}
                     >
-                      <div className="flex items-center justify-between gap-1 mb-2">
-                        <div className={cn("p-1.5 rounded-xl shrink-0 transition-transform group-hover:scale-110", card.iconBg)}>
-                          <Icon className="w-3.5 h-3.5" />
+                      <div aria-hidden className="pointer-events-none absolute -right-6 -top-6 w-20 h-20 rounded-full bg-[hsl(var(--stat)/0.10)] transition-transform duration-300 group-hover:scale-125" />
+                      <div className="relative flex items-center justify-between gap-1 mb-3">
+                        <div className="p-2 rounded-xl shrink-0 bg-[hsl(var(--stat)/0.12)] text-[hsl(var(--stat))] transition-transform group-hover:scale-110">
+                          <Icon className="w-4 h-4" />
                         </div>
                         {card.percentage && (
-                          <span className={cn("text-[9px] font-black px-1.5 py-0.5 rounded-full truncate font-mono shadow-2xs", card.badgeColor)}>
+                          <span className="text-[10px] font-black px-2 py-0.5 rounded-full truncate font-mono bg-[hsl(var(--stat)/0.12)] text-[hsl(var(--stat))]">
                             {card.percentage}
                           </span>
                         )}
                       </div>
 
-                      <div className="space-y-0.5">
-                        <div className="text-base sm:text-lg font-black text-slate-900 dark:text-white font-mono tracking-tight group-hover:text-primary transition-colors">
+                      <div className="relative space-y-0.5">
+                        <div className="text-2xl sm:text-3xl font-black text-foreground font-mono tracking-tight leading-none">
                           {isStatsLoading ? "..." : card.value.toLocaleString('id-ID')}
                         </div>
-                        <div className="text-[11px] font-bold text-slate-700 dark:text-slate-200 truncate">
+                        <div className="text-xs font-bold text-foreground/90 truncate pt-1">
                           {card.title}
                         </div>
-                        <div className="text-[9px] font-semibold text-slate-400 truncate">
+                        <div className="text-[10px] font-semibold text-muted-foreground truncate">
                           {card.sublabel}
                         </div>
                       </div>
 
                       {/* Mini Progress Bar Indicator */}
-                      <div className="w-full bg-slate-100 dark:bg-slate-800/90 rounded-full h-1 mt-2.5 overflow-hidden border border-slate-200/50 dark:border-white/10 metric-progress-track">
+                      <div className="relative w-full bg-muted rounded-full h-1.5 mt-3 overflow-hidden metric-progress-track">
                         <div
-                          className={cn("h-full rounded-full transition-all duration-500 metric-progress-bar", card.barColor)}
-                          style={{
-                            width: `${Math.min(100, Math.max(5, card.barPercent))}%`,
-                            backgroundColor: card.barHex
-                          }}
+                          className="h-full rounded-full transition-all duration-700 metric-progress-bar bg-[hsl(var(--stat))]"
+                          style={{ width: `${Math.min(100, Math.max(5, card.barPercent))}%` }}
                         />
                       </div>
                     </div>

@@ -17,9 +17,15 @@ interface CacheItem {
 let cachedData: CacheItem | null = null;
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes cache
 
+// Hanya field yang dipakai UI/filter, agar respons JSON kecil (hindari timeout/limit di serverless)
+function slimRaw(m: any) {
+  const sd = m?.surveyData;
+  return sd ? { surveyData: { deskripsiUsaha: sd.deskripsiUsaha, jenisUsaha: sd.jenisUsaha } } : {};
+}
+
 async function ensureAuth() {
   if (!auth.currentUser) {
-    await signInAnonymously(auth);
+    try { await signInAnonymously(auth); } catch { /* aturan RTDB mengizinkan baca publik; lanjut tanpa login anonim */ }
   }
 }
 
@@ -74,7 +80,7 @@ async function getUsahaCombinedDataset(): Promise<any[]> {
         _surveyor: m.petugasSurvey || m.surveyData?.namaPetugas || '-',
         _hasSurveyPhoto: !!(m.photoSurveyUrl || m.photoUsahaUri || m.surveyData?.photoUsahaUrl),
         _photoUrl: m.photoSurveyUrl || m.photoUsahaUri || m.surveyData?.photoUsahaUrl || '',
-        _raw: m,
+        _raw: slimRaw(m),
       });
     });
   }
@@ -107,7 +113,7 @@ async function getUsahaCombinedDataset(): Promise<any[]> {
         _surveyor: '-',
         _hasSurveyPhoto: false,
         _photoUrl: '',
-        _raw: m,
+        _raw: slimRaw(m),
       });
     });
   }
@@ -140,7 +146,7 @@ async function getUsahaCombinedDataset(): Promise<any[]> {
         _surveyor: '-',
         _hasSurveyPhoto: false,
         _photoUrl: '',
-        _raw: m,
+        _raw: slimRaw(m),
       });
     });
   }
@@ -173,7 +179,7 @@ async function getUsahaCombinedDataset(): Promise<any[]> {
         _surveyor: '-',
         _hasSurveyPhoto: false,
         _photoUrl: '',
-        _raw: m,
+        _raw: slimRaw(m),
       });
     });
   }

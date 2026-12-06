@@ -1833,3 +1833,50 @@ html, body {
   background-color: rgba(255, 255, 255, 0.08) !important;
   color: #ffffff !important;
 }
+
+
+/* ==========================================================================
+   SIMPU UI MODERN: animasi ringan (opacity + transform saja) & font judul
+   ========================================================================== */
+@keyframes simpuRise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.simpu-rise,
+.simpu-stat-card {
+  animation: simpuRise 260ms var(--motion-ease-smooth, ease-out) both;
+}
+tbody tr {
+  animation: simpuRise 200ms ease-out both;
+}
+h1, h2, h3, h4 {
+  font-family: var(--font-heading, inherit);
+}
+@media (prefers-reduced-motion: reduce) {
+  .simpu-rise, .simpu-stat-card, tbody tr { animation: none !important; }
+}
+
+/* ==========================================================================
+   MOBILE WEB & PWA NATIVE APP POLISH (< md & standalone mode)
+   ========================================================================== */
+@media (max-width: 767px) {
+  html, body {
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: contain;
+  }
+  button, a, [role="button"] {
+    touch-action: manipulation;
+  }
+}
+
+@media all and (display-mode: standalone) {
+  html, body {
+    overscroll-behavior-y: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  input, textarea, [contenteditable="true"] {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+}
