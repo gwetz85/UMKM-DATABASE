@@ -19,6 +19,7 @@ import { cn } from '@/lib/utils';
 import { MessageNotification } from './MessageNotification';
 import { useToast } from '@/hooks/use-toast';
 import { MobileBottomNav } from './mobile-bottom-nav';
+import { PwaInstallBanner } from './pwa-install-banner';
 import { AppSidebar } from '@/components/app-sidebar';
 import { RunningText } from '@/components/running-text';
 import { HeaderOfficeHoursCountdown } from '@/components/HeaderOfficeHoursCountdown';
@@ -281,24 +282,59 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
 
               {!isLoginPage && !isSpecialFullscreenPage && !isPortalSurveyPage && (
                 <>
-                  <header className="sticky top-0 z-40 w-full bg-white/95 dark:bg-[#12211d]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-[#22382f] px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 transition-colors shrink-0 print:hidden">
-                    {/* Left: Mobile Brand & Subtitle, Desktop Breadcrumbs */}
-                    <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
-                      {/* Mobile Logo + Title */}
-                      <div className="flex items-center gap-2 min-w-0 md:hidden">
-                        <Link href={user ? "/" : "/cek-data"} className="flex items-center gap-2 min-w-0">
-                          <div className="w-8 h-8 rounded-xl bg-[#0b5a48] dark:bg-[#2fbf94] text-white dark:text-[#06231b] flex items-center justify-center shrink-0 shadow-xs font-black text-xs">
-                            SP
-                          </div>
-                          <div className="min-w-0 flex flex-col justify-center">
-                            <span className="font-extrabold text-sm text-slate-900 dark:text-white leading-none tracking-tight">
-                              SIMPU
-                            </span>
-                            <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 truncate mt-0.5 max-w-[110px] sm:max-w-[180px]">
-                              {currentTitle || "Dashboard"}
-                            </span>
-                          </div>
-                        </Link>
+                  <header className="sticky top-0 z-40 w-full bg-white/95 dark:bg-[#0d1916]/95 backdrop-blur-xl border-b border-slate-200/80 dark:border-emerald-950/70 pt-[env(safe-area-inset-top,0px)] md:pt-0 px-3 sm:px-6 min-h-[56px] md:h-16 flex items-center justify-between gap-2 transition-colors shrink-0 print:hidden shadow-[0_1px_12px_-4px_rgba(11,90,72,0.08)] md:shadow-none">
+                    {/* Left: Mobile Native App Header (Back button on subpages or Brand on root), Desktop Breadcrumbs */}
+                    <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 py-2 md:py-0">
+                      {/* Mobile Native Header */}
+                      <div className="flex items-center gap-2.5 min-w-0 md:hidden">
+                        {!isRootPage && pathname !== '/dashboard' && !isKoordinator && !isPublicPage ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                playSound('click');
+                                router.push('/');
+                              }}
+                              aria-label="Kembali ke Dashboard"
+                              className="w-9 h-9 rounded-xl bg-emerald-50/90 dark:bg-emerald-950/60 border border-emerald-200/70 dark:border-emerald-800/50 text-[#0b5a48] dark:text-[#2fbf94] flex items-center justify-center shrink-0 active:scale-90 transition-transform"
+                            >
+                              <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
+                            </button>
+                            <div className="min-w-0 flex flex-col justify-center">
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-[#0b5a48] dark:text-[#2fbf94] leading-none">
+                                SIMPU
+                              </span>
+                              <span className="font-extrabold text-[14px] text-slate-900 dark:text-white truncate leading-tight mt-0.5 max-w-[155px] sm:max-w-[220px]">
+                                {currentTitle || "Dashboard"}
+                              </span>
+                            </div>
+                          </>
+                        ) : (
+                          <Link href={user ? "/" : "/cek-data"} className="flex items-center gap-2.5 min-w-0 active:opacity-80 transition-opacity">
+                            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0b5a48] to-[#0f766e] p-[2px] shrink-0 shadow-sm shadow-emerald-900/20">
+                              <div className="w-full h-full rounded-[10px] bg-white flex items-center justify-center overflow-hidden p-0.5">
+                                <img
+                                  src="/logo.png"
+                                  alt="SIMPU"
+                                  className="w-full h-full object-contain"
+                                />
+                              </div>
+                            </div>
+                            <div className="min-w-0 flex flex-col justify-center">
+                              <div className="flex items-center gap-1.5">
+                                <span className="font-black text-[15px] text-slate-900 dark:text-white leading-none tracking-tight">
+                                  SIMPU
+                                </span>
+                                <span className="px-1.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/70 text-[#0b5a48] dark:text-[#2fbf94] text-[9px] font-extrabold leading-none border border-emerald-200/70 dark:border-emerald-800/50">
+                                  UMKM
+                                </span>
+                              </div>
+                              <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate mt-0.5 max-w-[135px] sm:max-w-[200px] leading-tight">
+                                {currentTitle || "Dashboard"}
+                              </span>
+                            </div>
+                          </Link>
+                        )}
                       </div>
 
                       {/* Desktop Breadcrumbs */}
@@ -321,7 +357,7 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
                       </div>
                     </div>
 
-                    {/* Right: Live Pill Timer + Theme Toggle + Mobile Menu / Desktop Actions */}
+                    {/* Right: Live Pill Timer + Theme Toggle + Mobile Profile Avatar / Desktop Actions */}
                     <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                       {/* Timer Pill */}
                       <HeaderOfficeHoursCountdown />
@@ -348,7 +384,7 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
 
                       <button
                         onClick={handleToggleTheme}
-                        className="w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-amber-400 flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-700 transition-all active:scale-90 shadow-2xs"
+                        className="w-9 h-9 rounded-xl md:rounded-full border border-slate-200/90 dark:border-emerald-900/60 bg-slate-50/90 md:bg-white dark:bg-emerald-950/40 md:dark:bg-slate-800 text-slate-700 dark:text-amber-400 flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-700 transition-all active:scale-90 shadow-2xs"
                         title={isDarkMode ? "Ganti ke Mode Terang" : "Ganti ke Mode Gelap"}
                         aria-label="Toggle Dark Mode"
                       >
@@ -360,10 +396,27 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
                       </button>
 
                       {user && (
-                        <SidebarTrigger
-                          className="w-8.5 h-8.5 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-700 shadow-2xs transition-all active:scale-90 md:hidden flex items-center justify-center"
-                          title="Buka Menu"
-                        />
+                        <Link
+                          href="/profile"
+                          onClick={() => playSound('click')}
+                          className="md:hidden w-9 h-9 rounded-xl border border-emerald-200/80 dark:border-emerald-800/60 bg-gradient-to-br from-[#0b5a48] to-[#0f766e] text-white flex items-center justify-center overflow-hidden shadow-xs active:scale-90 transition-transform shrink-0"
+                          title="Profil Saya"
+                          aria-label="Profil Saya"
+                        >
+                          {profile?.photoURL ? (
+                            <img
+                              src={profile.photoURL}
+                              alt="Profil"
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <span className="text-[11px] font-black tracking-tight">
+                              {profile?.fullName
+                                ? profile.fullName.substring(0, 2).toUpperCase()
+                                : (user.email?.substring(0, 2).toUpperCase() || 'SP')}
+                            </span>
+                          )}
+                        </Link>
                       )}
 
                       {user ? (
@@ -430,7 +483,7 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
                 )}>
                   {!isRootPage && pathname !== '/dashboard' && !isKoordinator && !isLoginPage && !isPortalSurveyPage && !isSpecialFullscreenPage && (
                     <div className={cn(
-                      "mb-3.5 flex items-center justify-between gap-3 print:hidden",
+                      "hidden md:flex mb-3.5 items-center justify-between gap-3 print:hidden",
                       isDaftarHadirPage && "px-1 sm:px-2 pt-2 mb-2"
                     )}>
                       <button
@@ -446,7 +499,11 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
 
                   {/* Safe Area Spacer for Mobile Bottom Navigation */}
                   {!isLoginPage && !isSpecialFullscreenPage && (
-                    <div className="h-24 sm:h-28 md:hidden shrink-0 pointer-events-none" aria-hidden="true" />
+                    <div
+                      className="md:hidden shrink-0 pointer-events-none"
+                      style={{ height: 'calc(84px + env(safe-area-inset-bottom, 0px))' }}
+                      aria-hidden="true"
+                    />
                   )}
                 </div>
               </main>
@@ -457,6 +514,7 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
               )}
             </div>
           </div>
+          <PwaInstallBanner />
           <MobileBottomNav />
         </div>
       </SidebarProvider>

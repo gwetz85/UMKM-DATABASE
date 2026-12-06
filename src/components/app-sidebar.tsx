@@ -278,7 +278,7 @@ export function AppSidebar() {
               e.stopPropagation();
               setOpenMobile(false);
             }}
-            className="w-8 h-8 rounded-full border border-white/20 bg-white/10 hover:bg-white/20 text-white flex items-center justify-center shrink-0 ml-2 transition-transform active:scale-90"
+            className="w-9 h-9 rounded-xl border border-white/20 bg-white/15 hover:bg-white/25 text-white flex items-center justify-center shrink-0 ml-2 transition-transform active:scale-90"
             title="Tutup Menu"
             aria-label="Tutup Menu"
           >
@@ -295,7 +295,17 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="icon" className="border-r border-slate-800/80 bg-[#0B132B] text-slate-100 shadow-2xl">
       {/* ─── BRAND HEADER ─── */}
-      <SidebarHeader className={cn("flex flex-row items-center border-b border-white/10 bg-[#0B132B] relative overflow-hidden", isCollapsedDesktop ? "py-3 px-0 justify-center" : "py-4 px-4 justify-between")}>
+      <SidebarHeader
+        className={cn(
+          "flex flex-row items-center border-b relative overflow-hidden shrink-0",
+          isMobile
+            ? "bg-gradient-to-br from-[#0b5a48] via-[#094b3c] to-[#06302a] border-white/15 px-4 pb-4 justify-between"
+            : isCollapsedDesktop
+            ? "bg-[#0B132B] border-white/10 py-3 px-0 justify-center"
+            : "bg-[#0B132B] border-white/10 py-4 px-4 justify-between"
+        )}
+        style={isMobile ? { paddingTop: 'calc(16px + env(safe-area-inset-top, 0px))' } : undefined}
+      >
         <InfoDialog>
           <button className={cn("flex transition-transform hover:scale-[1.01] active:scale-95 outline-none group/brand text-left w-full", isCollapsedDesktop ? "items-center justify-center gap-0" : "items-start gap-3")}>
             <div className={cn("relative rounded-full bg-gradient-to-tr from-sky-400 via-cyan-400 to-teal-300 shadow-lg shadow-sky-500/25 shrink-0 transition-all duration-200 group-hover/brand:scale-105", isCollapsedDesktop ? "w-9 h-9 p-[2px] mt-0 mx-auto" : "w-11 h-11 sm:w-12 sm:h-12 p-[2.5px] mt-0.5")}>
@@ -370,7 +380,7 @@ export function AppSidebar() {
               e.stopPropagation();
               setOpenMobile(false);
             }}
-            className="w-8 h-8 rounded-full border border-white/20 bg-white/10 hover:bg-white/20 text-white flex items-center justify-center shrink-0 ml-2 transition-transform active:scale-90"
+            className="w-9 h-9 rounded-xl border border-white/20 bg-white/15 hover:bg-white/25 text-white flex items-center justify-center shrink-0 ml-2 transition-transform active:scale-90"
             title="Tutup Menu"
             aria-label="Tutup Menu"
           >
@@ -380,7 +390,12 @@ export function AppSidebar() {
 </SidebarHeader>
 
       {/* ─── NAVIGATION GROUPS ─── */}
-      <SidebarContent className="px-2.5 py-3 space-y-4 custom-scrollbar bg-white dark:bg-black text-slate-900 dark:text-white border-r border-slate-200 dark:border-slate-800/80">
+      <SidebarContent className={cn(
+        "px-2.5 py-3 space-y-4 custom-scrollbar text-slate-900 dark:text-white",
+        isMobile
+          ? "bg-slate-50/70 dark:bg-[#0a1412] flex-1 overflow-y-auto"
+          : "bg-white dark:bg-black border-r border-slate-200 dark:border-slate-800/80"
+      )}>
         {categorizedNavigation.map((group) => (
           <SidebarGroup key={group.label} className="p-0">
             <SidebarGroupLabel className="px-3 mb-1.5 group-data-[collapsible=icon]:hidden text-slate-600 dark:text-slate-400 font-black text-[10.5px] uppercase tracking-[0.16em]">
@@ -538,7 +553,15 @@ export function AppSidebar() {
       </SidebarContent>
 
       {/* ─── BOTTOM PROFILE & LOGOUT FOOTER ─── */}
-      <SidebarFooter className={cn("border-t border-white/10 mt-auto bg-[#070D1D]/90", isCollapsedDesktop ? "px-1.5 py-2.5" : "p-3")}>
+      <SidebarFooter
+        className={cn(
+          "mt-auto shrink-0",
+          isMobile
+            ? "border-t border-slate-200/80 dark:border-emerald-950/70 bg-white dark:bg-[#0d1916] px-3 pt-3"
+            : cn("border-t border-white/10 bg-[#070D1D]/90", isCollapsedDesktop ? "px-1.5 py-2.5" : "p-3")
+        )}
+        style={isMobile ? { paddingBottom: 'calc(12px + env(safe-area-inset-bottom, 0px))' } : undefined}
+      >
         {user ? (
           <SidebarMenu>
             <SidebarMenuItem>
@@ -546,7 +569,12 @@ export function AppSidebar() {
                 <DropdownMenuTrigger asChild>
                   <SidebarMenuButton
                     size="lg"
-                    className={cn("h-auto bg-[#162238]/80 hover:bg-[#162238] border border-white/10 transition-all cursor-pointer w-full text-left data-[state=open]:bg-[#162238] group/profile", isCollapsedDesktop ? "p-0 justify-center mx-auto rounded-full w-9 h-9" : "p-2 rounded-2xl")}
+                    className={cn(
+                      "h-auto border transition-all cursor-pointer w-full text-left group/profile",
+                      isMobile
+                        ? "bg-slate-50 hover:bg-slate-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-950/70 border-slate-200/80 dark:border-emerald-900/60 p-2 rounded-2xl"
+                        : cn("bg-[#162238]/80 hover:bg-[#162238] border-white/10 data-[state=open]:bg-[#162238]", isCollapsedDesktop ? "p-0 justify-center mx-auto rounded-full w-9 h-9" : "p-2 rounded-2xl")
+                    )}
                   >
                     <div className="w-8 h-8 rounded-full overflow-hidden bg-gradient-to-tr from-sky-500 to-teal-400 p-[1.5px] shrink-0">
                       <div className="w-full h-full rounded-full bg-[#0B132B] flex items-center justify-center overflow-hidden">
@@ -560,14 +588,14 @@ export function AppSidebar() {
                       </div>
                     </div>
                     <div className="flex flex-col min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
-                      <span className="text-xs font-bold text-white truncate">
+                      <span className={cn("text-xs font-bold truncate", isMobile ? "text-slate-900 dark:text-white" : "text-white")}>
                         {userProfile?.fullName || 'STAFF-AGUS'}
                       </span>
-                      <span className="text-[9px] text-slate-400 font-medium truncate">
+                      <span className={cn("text-[9px] font-medium truncate", isMobile ? "text-slate-500 dark:text-slate-400" : "text-slate-400")}>
                         {isAdmin ? "Administrator" : isPetugasAbsensi ? "Petugas Absensi" : isStaff ? "Staff Pelaksana" : isMonitoring ? "Monitoring" : isKoordinator ? "Koordinator Wilayah" : isPetugas ? "Petugas Survey" : isDinas ? "Verifikator Dinas" : "Pengguna"}
                       </span>
                     </div>
-                    <ChevronsUpDown className="w-3.5 h-3.5 text-slate-400 group-hover/profile:text-white shrink-0 ml-auto group-data-[collapsible=icon]:hidden" />
+                    <ChevronsUpDown className={cn("w-3.5 h-3.5 shrink-0 ml-auto group-data-[collapsible=icon]:hidden", isMobile ? "text-slate-400 group-hover/profile:text-[#0b5a48] dark:group-hover/profile:text-[#2fbf94]" : "text-slate-400 group-hover/profile:text-white")} />
                   </SidebarMenuButton>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent

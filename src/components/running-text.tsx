@@ -34,7 +34,7 @@ export function RunningText() {
   const text = (typeof config === 'string' ? config : config?.text) || defaultText;
 
   return (
-    <div className="w-full shrink-0 relative bg-[#070D1D] text-slate-100 border-t border-slate-800/80 overflow-hidden h-9 sm:h-10 flex items-center z-30 print:hidden shadow-lg select-none">
+    <div className="hidden md:flex w-full shrink-0 relative bg-[#070D1D] text-slate-100 border-t border-slate-800/80 overflow-hidden h-9 sm:h-10 items-center z-30 print:hidden shadow-lg select-none">
       {/* Realtime Clock Badge on Left (HH:MM:SS) */}
       <div className="h-full px-3 sm:px-4 bg-[#0B132B] border-r border-slate-800/80 flex items-center gap-2 shrink-0 z-10 shadow-md">
         <span className="relative flex h-2 w-2">
