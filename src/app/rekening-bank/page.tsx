@@ -7,7 +7,7 @@ import { logActivity, getDeviceType } from "@/lib/logger"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Input } from "@/components/ui/input"
-import { Loader2, Search, CreditCard, Building2, User, MapPin, ChevronRight, Printer, Send, CheckCircle2, FileSpreadsheet } from "lucide-react"
+import { Loader2, Search, CreditCard, Building2, User, MapPin, ChevronRight, Printer, Send, CheckCircle2, FileSpreadsheet, MessageCircle } from "lucide-react"
 import { BusinessActor } from "../lib/types"
 import { useSearchParams, useRouter } from "next/navigation"
 import { Suspense } from "react"
@@ -20,6 +20,59 @@ import { ConfirmDialog } from "@/components/confirm-dialog"
 const BANK_LIST = [
   "BCA", "BNI", "BRI", "BRK", "MANDIRI", "BSI", "BTN", "OCBC", "PANIN", "MUAMALAT", "MAYBANK", "BUKOPIN", "DANAMON", "PERMATA", "CIMB NIAGA"
 ]
+
+function formatWhatsAppPhone(rawPhone?: string): string {
+  if (!rawPhone) return ""
+  const firstSegment = String(rawPhone).split(/[/,;]/)[0] || ""
+  let digits = firstSegment.replace(/\D/g, "")
+  if (digits.startsWith("0")) {
+    digits = `62${digits.slice(1)}`
+  } else if (digits.startsWith("8")) {
+    digits = `62${digits}`
+  }
+  return digits.length >= 9 ? digits : ""
+}
+
+function formatIndonesianDate(date: Date): string {
+  return date.toLocaleDateString('id-ID', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric'
+  })
+}
+
+function buildLpjWhatsAppMessage(bankName: string, fullName: string, submitDate: Date): string {
+  const bankDisplay = (bankName || "-").toUpperCase().trim()
+  const actorName = (fullName || "-").toUpperCase().trim()
+  const deadlineDate = new Date(submitDate.getTime() + 14 * 24 * 60 * 60 * 1000)
+
+  return [
+    "INFO BANTUAN",
+    "Bantuan Dana Hibah Bantuan Modal Usaha Yayasan Tunas Bangsa Tahun 2026, telah berhasil kami kirimkan ke rekening pelaku usaha.",
+    "Pastikan di cek di rekening yang diserahkan :",
+    "",
+    `Nama Bank : ${bankDisplay}`,
+    `Nama Pelaku Usaha : ${actorName}`,
+    "Nominal : Rp. 1.000.000,-",
+    `Tanggal : ${formatIndonesianDate(submitDate)}`,
+    "",
+    `Silahkan menyelesaikan Pelaporan Pertanggung Jawaban Dengan menyertakan Fotocopy Lembar LPJ dan Nota Belanja maksimal dalam 14 hari (${formatIndonesianDate(deadlineDate)})`,
+    "",
+    "Terima kasih",
+    "Salam Hormat",
+    "",
+    "KETUA YAYASAN TUNAS BANGSA",
+  ].join("\n")
+}
+
+function buildWhatsAppUrl(formattedPhone: string, message: string): string {
+  const encodedText = encodeURIComponent(message)
+  const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
+  if (isMobile) {
+    return `https://wa.me/${formattedPhone}?text=${encodedText}`
+  }
+  return `https://web.whatsapp.com/send?phone=${formattedPhone}&text=${encodedText}`
+}
 
 export default function RekeningBankPage() {
   return (
@@ -164,6 +217,9 @@ function RekeningBankContent() {
     setIsForwarding(bankName)
     
     const now = new Date().toISOString()
+    const targetIds = new Set(targetActors.map(a => a.id))
+    const searchIndexIds = new Set(searchIndexData.map(item => item.id))
+
     targetActors.forEach(actor => {
       const actorRef = ref(database, `businessActors/${actor.id}`)
       updateDocumentNonBlocking(actorRef, {
@@ -172,7 +228,30 @@ function RekeningBankContent() {
         lpjNominal: null,
         lpjDoneAt: null
       })
+
+      if (searchIndexIds.has(actor.id)) {
+        const searchRef = ref(database, `settings/actors_search/${actor.id}`)
+        updateDocumentNonBlocking(searchRef, {
+          readyForLPJ: true,
+          lpjEntryDate: now,
+          lpjNominal: ""
+        })
+      }
     })
+
+    if (searchIndexData.some(item => targetIds.has(item.id))) {
+      setSearchIndexData(prev => {
+        const updated = prev.map(item =>
+          targetIds.has(item.id)
+            ? { ...item, readyForLPJ: true, lpjEntryDate: now, lpjNominal: undefined }
+            : item
+        )
+        try {
+          localStorage.setItem('simpu_rekening_bank_cache', JSON.stringify(updated))
+        } catch {}
+        return updated
+      })
+    }
 
     logActivity({
       query: `TERUSKAN KE LPJ: ${bankName} (${targetActors.length} DATA)`,
@@ -186,6 +265,83 @@ function RekeningBankContent() {
     toast({ title: "Berhasil Diteruskan", description: `${targetActors.length} data dikirim ke antrean LPJ.` })
     setTimeout(() => setIsForwarding(null), 1000)
     setForwardPending(null)
+  }
+
+  const handlePushLPJActor = (actor: BusinessActor, groupBankName: string) => {
+    if (!database) return
+
+    const alreadyReady = Boolean(actor.readyForLPJ)
+    const bankDisplay = (actor.bankName || groupBankName || "-").toUpperCase().trim()
+    const actorName = (actor.fullName || "-").toUpperCase().trim()
+
+    let submitDate: Date
+    if (!alreadyReady) {
+      const nowIso = new Date().toISOString()
+      submitDate = new Date(nowIso)
+
+      const actorRef = ref(database, `businessActors/${actor.id}`)
+      updateDocumentNonBlocking(actorRef, {
+        readyForLPJ: true,
+        lpjEntryDate: nowIso,
+        lpjNominal: null,
+        lpjDoneAt: null
+      })
+
+      if (searchIndexData.some(item => item.id === actor.id)) {
+        const searchRef = ref(database, `settings/actors_search/${actor.id}`)
+        updateDocumentNonBlocking(searchRef, {
+          readyForLPJ: true,
+          lpjEntryDate: nowIso,
+          lpjNominal: ""
+        })
+        setSearchIndexData(prev => {
+          const updated = prev.map(item =>
+            item.id === actor.id
+              ? { ...item, readyForLPJ: true, lpjEntryDate: nowIso, lpjNominal: undefined }
+              : item
+          )
+          try {
+            localStorage.setItem('simpu_rekening_bank_cache', JSON.stringify(updated))
+          } catch {}
+          return updated
+        })
+      }
+    } else {
+      const parsed = actor.lpjEntryDate ? new Date(actor.lpjEntryDate) : null
+      submitDate = parsed && !isNaN(parsed.getTime()) ? parsed : new Date()
+    }
+
+    const message = buildLpjWhatsAppMessage(bankDisplay, actorName, submitDate)
+    const rawPhone = actor.phone || actor.surveyData?.noHp || ""
+    const formattedPhone = formatWhatsAppPhone(rawPhone)
+
+    if (formattedPhone) {
+      const waUrl = buildWhatsAppUrl(formattedPhone, message)
+      window.open(waUrl, "_blank", "noopener,noreferrer")
+      toast({
+        title: alreadyReady ? "Membuka WhatsApp Web" : "Push LPJ Berhasil",
+        description: alreadyReady
+          ? `Mengirim ulang info LPJ ke ${actorName} (${rawPhone}).`
+          : `${actorName} diteruskan ke LPJ & membuka WhatsApp Web (${rawPhone}).`
+      })
+    } else {
+      toast({
+        variant: "destructive",
+        title: alreadyReady ? "Kontak Tidak Tersedia" : "LPJ Diteruskan, Kontak Kosong",
+        description: `Nomor HP/WhatsApp untuk ${actorName} tidak tersedia atau tidak valid.`
+      })
+    }
+
+    logActivity({
+      query: alreadyReady
+        ? `KIRIM WA LPJ: ${actorName} (${bankDisplay})`
+        : `PUSH LPJ & WA: ${actorName} (${bankDisplay})`,
+      results: "Berhasil",
+      device: getDeviceType(navigator.userAgent),
+      source: 'Web',
+      method: 'REKENING BANK',
+      userId: user?.email || user?.uid || 'Admin'
+    })
   }
 
   const handlePrint = () => {
@@ -569,6 +725,31 @@ function RekeningBankContent() {
                               </div>
                             )}
                           </div>
+
+                          <div className="flex items-center justify-end gap-2 pt-1">
+                            {!actor.readyForLPJ ? (
+                              <Button
+                                size="sm"
+                                onClick={() => handlePushLPJActor(actor, bankName)}
+                                title={actor.phone ? `Push ke LPJ & kirim WA ke ${actor.phone}` : "Push ke LPJ (Nomor WA belum tersedia)"}
+                                className="h-8 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] px-3 gap-1.5 shadow-sm shadow-emerald-600/20"
+                              >
+                                <Send className="w-3 h-3" />
+                                PUSH LPJ
+                              </Button>
+                            ) : (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handlePushLPJActor(actor, bankName)}
+                                title={actor.phone ? `Kirim ulang pesan WA ke ${actor.phone}` : "Nomor WA belum tersedia"}
+                                className="h-8 rounded-lg border-emerald-500/40 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-600 hover:text-white font-bold text-[10px] px-3 gap-1.5"
+                              >
+                                <MessageCircle className="w-3.5 h-3.5" />
+                                KIRIM WA
+                              </Button>
+                            )}
+                          </div>
                         </div>
                       ))}
                     </div>
@@ -583,6 +764,7 @@ function RekeningBankContent() {
                             <TableHead className="w-[120px] font-black uppercase text-[10px] tracking-widest py-4 print:text-black print:border-r-2 print:border-black text-center">Nama Bank</TableHead>
                             <TableHead className="font-black uppercase text-[10px] tracking-widest py-4 print:text-black print:border-r-2 print:border-black text-center">Nama Pelaku Usaha</TableHead>
                             <TableHead className="w-[150px] font-black uppercase text-[10px] tracking-widest py-4 pr-6 text-right print:text-black text-center">Nominal</TableHead>
+                            <TableHead className="w-[150px] font-black uppercase text-[10px] tracking-widest py-4 pr-6 text-center print:hidden">Aksi</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -614,6 +796,30 @@ function RekeningBankContent() {
                               </TableCell>
                               <TableCell className="text-right pr-6 font-mono font-black text-sm text-emerald-600 print:text-black text-center whitespace-nowrap">
                                 Rp. 1.000.000
+                              </TableCell>
+                              <TableCell className="py-4 pr-6 text-center print:hidden whitespace-nowrap">
+                                {!actor.readyForLPJ ? (
+                                  <Button
+                                    size="sm"
+                                    onClick={() => handlePushLPJActor(actor, bankName)}
+                                    title={actor.phone ? `Push ke LPJ & kirim WA ke ${actor.phone}` : "Push ke LPJ (Nomor WA belum tersedia)"}
+                                    className="h-8 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] px-3 gap-1.5 shadow-sm shadow-emerald-600/20"
+                                  >
+                                    <Send className="w-3 h-3" />
+                                    PUSH LPJ
+                                  </Button>
+                                ) : (
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => handlePushLPJActor(actor, bankName)}
+                                    title={actor.phone ? `Kirim ulang pesan WA ke ${actor.phone}` : "Nomor WA belum tersedia"}
+                                    className="h-8 rounded-lg border-emerald-500/40 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-600 hover:text-white font-bold text-[10px] px-3 gap-1.5"
+                                  >
+                                    <MessageCircle className="w-3.5 h-3.5" />
+                                    KIRIM WA
+                                  </Button>
+                                )}
                               </TableCell>
                             </TableRow>
                           ))}
