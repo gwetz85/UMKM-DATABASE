@@ -10,8 +10,9 @@ import {
   useList, 
   useObject 
 } from "@/firebase"
-import { ref, update } from "firebase/database"
+import { ref, update, get } from "firebase/database"
 import { getSurveyPhoto, isValidPhotoString } from "@/lib/survey-photo-service"
+import { invalidateAllActorCaches } from "@/lib/stats-service"
 import { BusinessActor } from "@/app/lib/types"
 import { useToast } from "@/hooks/use-toast"
 import { useSoundEffect } from "@/hooks/use-sound-effect"
@@ -310,15 +311,38 @@ function CekDaftarHadirContent() {
 
     try {
       const actorRef = ref(database, `businessActors/${selectedActor.id}`)
+      const notesText =
+        newStatus === "hadir"
+          ? "Presensi tercatat dari Layar Pengecekan Petugas"
+          : "Absensi dibatalkan oleh petugas"
       await update(actorRef, {
         attendanceStatus: newStatus,
         attendanceUpdatedAt: newStatus === "hadir" ? nowIso : null,
         attendanceUpdatedBy: newStatus === "hadir" ? officerName : null,
-        attendanceNotes:
-          newStatus === "hadir"
-            ? "Presensi tercatat dari Layar Pengecekan Petugas"
-            : "Absensi dibatalkan oleh petugas"
+        attendanceNotes: notesText
       })
+
+      await update(ref(database, `daftar_hadir/${selectedActor.id}`), {
+        actorId: selectedActor.id,
+        fullName: selectedActor.fullName,
+        nik: selectedActor.nik,
+        businessName: selectedActor.businessName || "",
+        status: newStatus,
+        notes: notesText,
+        updatedAt: nowIso,
+        updatedBy: officerName,
+      })
+
+      get(ref(database, `settings/actors_search/${selectedActor.id}`)).then(snap => {
+        if (snap.exists()) {
+          update(ref(database, `settings/actors_search/${selectedActor.id}`), {
+            attendanceStatus: newStatus,
+            attendanceUpdatedAt: newStatus === "hadir" ? nowIso : '',
+            attendanceUpdatedBy: newStatus === "hadir" ? officerName : '',
+          }).catch(() => {})
+        }
+      }).catch(() => {})
+      invalidateAllActorCaches()
 
       // Update local state immediately
       const updated = {

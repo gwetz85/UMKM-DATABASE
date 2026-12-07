@@ -123,6 +123,14 @@ export interface BusinessActor {
   bpjsCheckedAt?: string;
   bpjsSourceFile?: string;
   bpjsKpj?: string;
+  attendanceStatus?: 'hadir' | 'belum_hadir' | 'izin' | 'sakit' | string;
+  attendanceUpdatedAt?: string | null;
+  attendanceUpdatedBy?: string | null;
+  attendanceNotes?: string | null;
+  attendanceDesk?: string | null;
+  attendanceNoAbsen?: string | null;
+  attendanceSchedule?: string | null;
+  attendanceDate?: string | null;
 }
 
 export interface PejabatItem {
