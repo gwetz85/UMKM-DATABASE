@@ -15,6 +15,7 @@ import { useToast } from "@/hooks/use-toast"
 import { useSoundEffect } from "@/hooks/use-sound-effect"
 import { BusinessActor } from "../lib/types"
 import { normalizeCoordinator } from "@/lib/coordinator-utils"
+import { invalidateAllActorCaches } from "@/lib/stats-service"
 import { cn } from "@/lib/utils"
 
 // UI Components
@@ -529,6 +530,16 @@ function DaftarHadirContent() {
         updatedAt: nowIso,
         updatedBy: officerName,
       })
+
+      if (fastIndexActors.some(a => a.id === actor.id)) {
+        update(ref(database, `settings/actors_search/${actor.id}`), {
+          attendanceStatus: newStatus,
+          attendanceUpdatedAt: nowIso,
+          attendanceUpdatedBy: officerName,
+          ...(date !== undefined ? { attendanceDate: date.trim() || "" } : {}),
+        }).catch(() => {})
+      }
+      invalidateAllActorCaches()
 
       // Jika ada tanggal baru yang diatur, simpan juga ke settings/attendance_dates
       if (date && date.trim() && !savedDatesList.includes(date.trim())) {
@@ -1504,6 +1515,25 @@ function DaftarHadirContent() {
         attendanceUpdatedBy: officerName,
       })
 
+      await update(ref(database, `daftar_hadir/${actor.id}`), {
+        actorId: actor.id,
+        fullName: actor.fullName,
+        nik: actor.nik,
+        businessName: actor.businessName || "",
+        status: 'hadir',
+        updatedAt: nowIso,
+        updatedBy: officerName,
+      })
+
+      if (fastIndexActors.some(a => a.id === actor.id)) {
+        update(ref(database, `settings/actors_search/${actor.id}`), {
+          attendanceStatus: 'hadir',
+          attendanceUpdatedAt: nowIso,
+          attendanceUpdatedBy: officerName,
+        }).catch(() => {})
+      }
+      invalidateAllActorCaches()
+
       logActivity({
         query: `PRESENSI NIK: ${actor.nik} (${actor.fullName}) -> HADIR`,
         results: `Presensi berhasil dicatat oleh ${officerName}`,
@@ -1540,12 +1570,32 @@ function DaftarHadirContent() {
     setIsSubmitting(true)
 
     try {
+      const nowIso = new Date().toISOString()
       const actorRef = ref(database, `businessActors/${actor.id}`)
       await update(actorRef, {
         attendanceStatus: 'belum_hadir',
         attendanceUpdatedAt: null,
         attendanceUpdatedBy: null,
       })
+
+      await update(ref(database, `daftar_hadir/${actor.id}`), {
+        actorId: actor.id,
+        fullName: actor.fullName,
+        nik: actor.nik,
+        businessName: actor.businessName || "",
+        status: 'belum_hadir',
+        updatedAt: nowIso,
+        updatedBy: userProfile?.fullName || user?.email || "Petugas Absensi",
+      })
+
+      if (fastIndexActors.some(a => a.id === actor.id)) {
+        update(ref(database, `settings/actors_search/${actor.id}`), {
+          attendanceStatus: 'belum_hadir',
+          attendanceUpdatedAt: '',
+          attendanceUpdatedBy: '',
+        }).catch(() => {})
+      }
+      invalidateAllActorCaches()
 
       setScannerResult({
         ...actor,
@@ -2102,18 +2152,32 @@ function DaftarHadirContent() {
       const updates: Record<string, any> = {}
       let count = 0
 
+      const fastIndexIds = new Set(fastIndexActors.map(a => a.id))
       for (const actor of filteredActors) {
         const current = (actor as any).attendanceStatus
         if (current !== 'hadir') {
           updates[`businessActors/${actor.id}/attendanceStatus`] = 'hadir'
           updates[`businessActors/${actor.id}/attendanceUpdatedAt`] = nowIso
           updates[`businessActors/${actor.id}/attendanceUpdatedBy`] = officerName
+          updates[`daftar_hadir/${actor.id}/actorId`] = actor.id
+          updates[`daftar_hadir/${actor.id}/fullName`] = actor.fullName
+          updates[`daftar_hadir/${actor.id}/nik`] = actor.nik
+          updates[`daftar_hadir/${actor.id}/businessName`] = actor.businessName || ""
+          updates[`daftar_hadir/${actor.id}/status`] = 'hadir'
+          updates[`daftar_hadir/${actor.id}/updatedAt`] = nowIso
+          updates[`daftar_hadir/${actor.id}/updatedBy`] = officerName
+          if (fastIndexIds.has(actor.id)) {
+            updates[`settings/actors_search/${actor.id}/attendanceStatus`] = 'hadir'
+            updates[`settings/actors_search/${actor.id}/attendanceUpdatedAt`] = nowIso
+            updates[`settings/actors_search/${actor.id}/attendanceUpdatedBy`] = officerName
+          }
           count++
         }
       }
 
       if (Object.keys(updates).length > 0) {
         await update(ref(database), updates)
+        invalidateAllActorCaches()
       }
 
       toast({
@@ -2136,15 +2200,28 @@ function DaftarHadirContent() {
 
     try {
       const updates: Record<string, any> = {}
+      const nowIso = new Date().toISOString()
+      const officerName = userProfile?.fullName || user?.email || "Administrator"
+      const fastIndexIds = new Set(fastIndexActors.map(a => a.id))
       for (const actor of verifiedActorsList) {
         updates[`businessActors/${actor.id}/attendanceStatus`] = 'belum_hadir'
         updates[`businessActors/${actor.id}/attendanceUpdatedAt`] = null
         updates[`businessActors/${actor.id}/attendanceUpdatedBy`] = null
         updates[`businessActors/${actor.id}/attendanceNotes`] = null
+        updates[`daftar_hadir/${actor.id}/status`] = 'belum_hadir'
+        updates[`daftar_hadir/${actor.id}/notes`] = null
+        updates[`daftar_hadir/${actor.id}/updatedAt`] = nowIso
+        updates[`daftar_hadir/${actor.id}/updatedBy`] = officerName
+        if (fastIndexIds.has(actor.id)) {
+          updates[`settings/actors_search/${actor.id}/attendanceStatus`] = 'belum_hadir'
+          updates[`settings/actors_search/${actor.id}/attendanceUpdatedAt`] = ''
+          updates[`settings/actors_search/${actor.id}/attendanceUpdatedBy`] = ''
+        }
       }
 
       if (Object.keys(updates).length > 0) {
         await update(ref(database), updates)
+        invalidateAllActorCaches()
       }
 
       toast({

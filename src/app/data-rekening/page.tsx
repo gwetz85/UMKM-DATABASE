@@ -30,6 +30,7 @@ import {
   MessageCircle,
   Clock,
   CheckCircle2,
+  CheckSquare,
   AlertCircle,
   Store,
   Copy,
@@ -47,6 +48,7 @@ import { useSearchParams, useRouter } from "next/navigation"
 import { cn, extractDobFromNik, parsePobDob, calculateAge, resolveActorDob, resolveActorPobDob, resolvePob } from "@/lib/utils"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { normalizeCoordinator } from "@/lib/coordinator-utils"
+import { isActorAttendanceHadir, DaftarHadirRecord } from "@/lib/attendance-utils"
 
 const BANK_LIST = [
   "BCA", "BNI", "BRI", "BRK", "MANDIRI", "BSI", "BTN", "OCBC", "PANIN", "MUAMALAT", "MAYBANK", "BUKOPIN", "DANAMON", "PERMATA", "CIMB NIAGA"
@@ -398,6 +400,30 @@ function DataRekeningContent() {
   const kuotaRef = useMemoFirebase(() => database ? ref(database, "koordinator_kuotas") : null, [database])
   const { data: allActorsRaw, isLoading } = useList<BusinessActor>(memoQuery)
   const { data: kuotaData } = useList<any>(kuotaRef)
+
+  // Live daftar_hadir listener & overlay untuk ceklist Hadir di Daftar Hadir
+  const daftarHadirRef = useMemoFirebase(
+    () => (database ? ref(database, "daftar_hadir") : null),
+    [database]
+  )
+  const { data: daftarHadirMap } = useObject<Record<string, DaftarHadirRecord>>(daftarHadirRef)
+  const [hadirOverlayIds, setHadirOverlayIds] = useState<Record<string, boolean> | null>(null)
+
+  useEffect(() => {
+    fetch("/api/actors/attendance")
+      .then(res => res.json())
+      .then(data => {
+        if (data?.success && data?.hadirIds) {
+          setHadirOverlayIds(data.hadirIds)
+        }
+      })
+      .catch(() => {})
+  }, [])
+
+  const checkActorHadir = (actor: BusinessActor | null | undefined) => {
+    const preferDirect = Boolean(allActorsRaw && allActorsRaw.length > 0)
+    return isActorAttendanceHadir(actor, daftarHadirMap, hadirOverlayIds, preferDirect)
+  }
 
   // Filter khusus: semua data yang memiliki rekening bank terinput (yang sekarang datanya berada di menu Selesai)
   const actors = useMemo(() => {
@@ -1172,6 +1198,7 @@ function DataRekeningContent() {
                 const hasLpj = !!actor.lpjNominal && Number(actor.lpjNominal) > 0
                 const isLpjWaiting = actor.readyForLPJ && !hasLpj
                 const theme = getBankTheme(actor.bankName)
+                const isHadir = checkActorHadir(actor)
 
                 return (
                   <Card
@@ -1197,19 +1224,30 @@ function DataRekeningContent() {
                             {actor.bankName || "BANK"}
                           </span>
                         </div>
-                        {hasLpj ? (
-                          <span className="text-[9px] font-black text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/70 px-2 py-0.5 rounded-full border border-blue-200 dark:border-blue-800 uppercase">
-                            SELESAI LPJ
-                          </span>
-                        ) : isLpjWaiting ? (
-                          <span className="text-[9px] font-black text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/70 px-2 py-0.5 rounded-full border border-amber-200 dark:border-amber-800 uppercase">
-                            PROSES LPJ
-                          </span>
-                        ) : (
-                          <span className="text-[9px] font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full uppercase">
-                            TERCATAT
-                          </span>
-                        )}
+                        <div className="flex items-center gap-1 flex-wrap justify-end">
+                          {isHadir && (
+                            <span
+                              className="inline-flex items-center gap-1 text-[9px] font-black text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/70 px-2 py-0.5 rounded-full border border-emerald-300 dark:border-emerald-700 uppercase"
+                              title="Sudah dinyatakan Hadir di Daftar Hadir"
+                            >
+                              <CheckSquare className="w-2.5 h-2.5 text-emerald-600 dark:text-emerald-400" />
+                              <span>HADIR</span>
+                            </span>
+                          )}
+                          {hasLpj ? (
+                            <span className="text-[9px] font-black text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/70 px-2 py-0.5 rounded-full border border-blue-200 dark:border-blue-800 uppercase">
+                              SELESAI LPJ
+                            </span>
+                          ) : isLpjWaiting ? (
+                            <span className="text-[9px] font-black text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/70 px-2 py-0.5 rounded-full border border-amber-200 dark:border-amber-800 uppercase">
+                              PROSES LPJ
+                            </span>
+                          ) : (
+                            <span className="text-[9px] font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full uppercase">
+                              TERCATAT
+                            </span>
+                          )}
+                        </div>
                       </div>
 
                       {/* Main Account Info */}
@@ -1220,6 +1258,14 @@ function DataRekeningContent() {
                         <div className="text-xs font-bold uppercase text-slate-900 dark:text-slate-100 mt-0.5 flex items-center gap-1.5">
                           <CreditCard className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                           <span className="truncate">{actor.bankOwner || actor.fullName}</span>
+                          {isHadir && (
+                            <span
+                              className="inline-flex items-center justify-center w-4 h-4 rounded-sm bg-emerald-500 text-white shrink-0"
+                              title="Sudah dinyatakan Hadir di Daftar Hadir"
+                            >
+                              <Check className="w-2.5 h-2.5 stroke-[3]" />
+                            </span>
+                          )}
                         </div>
                       </div>
 
@@ -1227,7 +1273,17 @@ function DataRekeningContent() {
                       <div className="grid grid-cols-2 gap-2 text-xs bg-slate-50/80 dark:bg-slate-800/50 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
                         <div>
                           <div className="text-[10px] text-slate-400 font-semibold uppercase">Pelaku Usaha</div>
-                          <div className="text-slate-800 dark:text-slate-200 font-bold truncate">{actor.fullName}</div>
+                          <div className="text-slate-800 dark:text-slate-200 font-bold flex items-center gap-1 min-w-0">
+                            <span className="truncate">{actor.fullName}</span>
+                            {isHadir && (
+                              <span
+                                className="inline-flex items-center justify-center w-3.5 h-3.5 rounded-sm bg-emerald-500 text-white shrink-0"
+                                title="Sudah dinyatakan Hadir di Daftar Hadir"
+                              >
+                                <Check className="w-2.5 h-2.5 stroke-[3]" />
+                              </span>
+                            )}
+                          </div>
                         </div>
                         <div>
                           <div className="text-[10px] text-slate-400 font-semibold uppercase">NIK</div>
@@ -1272,6 +1328,7 @@ function DataRekeningContent() {
                 const hasLpj = !!actor.lpjNominal && Number(actor.lpjNominal) > 0
                 const isLpjWaiting = actor.readyForLPJ && !hasLpj
                 const theme = getBankTheme(actor.bankName)
+                const isHadir = checkActorHadir(actor)
 
                 return (
                   <Card
@@ -1292,33 +1349,52 @@ function DataRekeningContent() {
                         {/* Header: Bank Badge & Status */}
                         <div className="flex items-center justify-between gap-1.5 border-b border-slate-200 dark:border-slate-800 pb-2">
                           <span className={cn(
-                            "text-[10px] font-black px-2 py-0.5 rounded-lg uppercase tracking-wider shadow-2xs",
+                            "text-[10px] font-black px-2 py-0.5 rounded-lg uppercase tracking-wider shadow-2xs shrink-0",
                             theme.badge
                           )}>
                             {actor.bankName || "BANK"}
                           </span>
-                          {hasLpj ? (
-                            <span className="text-[8px] font-black text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/70 px-1.5 py-0.5 rounded-full border border-blue-200 dark:border-blue-800 uppercase tracking-tighter">
-                              SELESAI LPJ
-                            </span>
-                          ) : isLpjWaiting ? (
-                            <span className="text-[8px] font-black text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/70 px-1.5 py-0.5 rounded-full border border-amber-200 dark:border-amber-800 uppercase tracking-tighter">
-                              PROSES LPJ
-                            </span>
-                          ) : (
-                            <span className="text-[8px] font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded-full uppercase tracking-tighter">
-                              TERCATAT
-                            </span>
-                          )}
+                          <div className="flex items-center gap-1 flex-wrap justify-end">
+                            {isHadir && (
+                              <span
+                                className="inline-flex items-center gap-0.5 text-[8px] font-black text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/70 px-1.5 py-0.5 rounded-full border border-emerald-300 dark:border-emerald-700 uppercase tracking-tighter"
+                                title="Sudah dinyatakan Hadir di Daftar Hadir"
+                              >
+                                <CheckSquare className="w-2.5 h-2.5 text-emerald-600 dark:text-emerald-400" />
+                                <span>HADIR</span>
+                              </span>
+                            )}
+                            {hasLpj ? (
+                              <span className="text-[8px] font-black text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/70 px-1.5 py-0.5 rounded-full border border-blue-200 dark:border-blue-800 uppercase tracking-tighter">
+                                SELESAI LPJ
+                              </span>
+                            ) : isLpjWaiting ? (
+                              <span className="text-[8px] font-black text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/70 px-1.5 py-0.5 rounded-full border border-amber-200 dark:border-amber-800 uppercase tracking-tighter">
+                                PROSES LPJ
+                              </span>
+                            ) : (
+                              <span className="text-[8px] font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded-full uppercase tracking-tighter">
+                                TERCATAT
+                              </span>
+                            )}
+                          </div>
                         </div>
 
                         {/* Owner Name & Account Number */}
                         <div className="space-y-0.5 pt-0.5 pb-2 border-b border-slate-200 dark:border-slate-800">
                           <h4 
-                            className="text-xs font-black uppercase text-slate-900 dark:text-slate-100 line-clamp-1 leading-snug tracking-tight group-hover:text-primary transition-colors" 
+                            className="text-xs font-black uppercase text-slate-900 dark:text-slate-100 leading-snug tracking-tight group-hover:text-primary transition-colors flex items-center gap-1 min-w-0" 
                             title={actor.bankOwner || actor.fullName}
                           >
-                            {actor.bankOwner || actor.fullName}
+                            <span className="truncate">{actor.bankOwner || actor.fullName}</span>
+                            {isHadir && (
+                              <span
+                                className="inline-flex items-center justify-center w-4 h-4 rounded-sm bg-emerald-500 text-white shrink-0"
+                                title="Sudah dinyatakan Hadir di Daftar Hadir"
+                              >
+                                <Check className="w-2.5 h-2.5 stroke-[3]" />
+                              </span>
+                            )}
                           </h4>
                           <div className={cn("font-mono font-black text-sm tracking-wider select-all", theme.textNum)}>
                             {actor.bankNumber || "-"}
@@ -1331,9 +1407,17 @@ function DataRekeningContent() {
                             <Store className="w-3 h-3 text-slate-400 shrink-0" />
                             <span className="truncate uppercase">{actor.businessName || "-"}</span>
                           </div>
-                          <div className="flex items-center gap-1 text-slate-500 dark:text-slate-400 truncate" title={actor.fullName}>
+                          <div className="flex items-center gap-1 text-slate-500 dark:text-slate-400 min-w-0" title={actor.fullName}>
                             <User className="w-3 h-3 text-slate-400 shrink-0" />
                             <span className="truncate uppercase">{actor.fullName}</span>
+                            {isHadir && (
+                              <span
+                                className="inline-flex items-center justify-center w-3.5 h-3.5 rounded-sm bg-emerald-500 text-white shrink-0"
+                                title="Sudah dinyatakan Hadir di Daftar Hadir"
+                              >
+                                <Check className="w-2 h-2 stroke-[3]" />
+                              </span>
+                            )}
                           </div>
                           <div className="text-[9px] font-mono text-slate-400 dark:text-slate-500 truncate">
                             NIK: {actor.nik || "-"}
@@ -1432,6 +1516,11 @@ function DataRekeningContent() {
                           <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 capitalize px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 border border-transparent dark:border-white/10">
                             Status: {viewingActor.status.replace("_", " ")}
                           </span>
+                        )}
+                        {checkActorHadir(viewingActor) && (
+                          <Badge className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] gap-1 px-2.5 py-0.5">
+                            <CheckSquare className="w-3 h-3" /> Hadir di Daftar Hadir
+                          </Badge>
                         )}
                       </div>
                       <DialogTitle className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white uppercase tracking-tight">

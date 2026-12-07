@@ -14,7 +14,7 @@ import { Label } from "@/components/ui/label"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { Printer, Edit3, Loader2, Save, Trash2, Eye, User, Users, CreditCard, History, X, RotateCcw, Building2, MapPin, CheckCircle2, Store, Search, ChevronRight, ChevronDown, Download, FileSpreadsheet, ArrowLeft, BarChart3, RefreshCw, ClipboardCheck, Send, Folder, MessageCircle, ClipboardList, Camera, Copy, Check, MoreVertical, ExternalLink, Calendar, Phone, PhoneCall, Sparkles, Navigation, UserCheck, Maximize2, ShieldCheck, BadgeCheck, UploadCloud, Ban, XCircle, AlertTriangle, Database, FileText, Briefcase, Heart, Mail, Globe, Banknote, Layers } from "lucide-react"
+import { Printer, Edit3, Loader2, Save, Trash2, Eye, User, Users, CreditCard, History, X, RotateCcw, Building2, MapPin, CheckCircle2, CheckSquare, Store, Search, ChevronRight, ChevronDown, Download, FileSpreadsheet, ArrowLeft, BarChart3, RefreshCw, ClipboardCheck, Send, Folder, MessageCircle, ClipboardList, Camera, Copy, Check, MoreVertical, ExternalLink, Calendar, Phone, PhoneCall, Sparkles, Navigation, UserCheck, Maximize2, ShieldCheck, BadgeCheck, UploadCloud, Ban, XCircle, AlertTriangle, Database, FileText, Briefcase, Heart, Mail, Globe, Banknote, Layers } from "lucide-react"
 
 import { Skeleton } from "@/components/ui/skeleton"
 import { useToast } from "@/hooks/use-toast"
@@ -34,6 +34,7 @@ import { formatTanggalIndonesia } from "@/lib/generate-berita-acara-pdf"
 import { getSurveyPhoto, isValidPhotoString } from "@/lib/survey-photo-service"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { extractCleanSurveyData } from "@/lib/stats-service"
+import { isActorAttendanceHadir, DaftarHadirRecord } from "@/lib/attendance-utils"
 
 
 const normalizeGender = (g: string, nik?: string) => {
@@ -561,6 +562,33 @@ function ActorDataContent() {
   const { data: rawBpjsData, isLoading: isBpjsComparisonLoading } = useList(bpjsComparisonRef)
   const hasBpjsSheet = !isBpjsComparisonLoading && Array.isArray(rawBpjsData) && rawBpjsData.length > 0
   const bpjsAutoPurgedRef = useRef(false)
+
+  // Live daftar_hadir listener & overlay untuk ceklist Hadir di Daftar Hadir
+  const daftarHadirRef = useMemoFirebase(
+    () => (database && shouldLoadBpjs ? ref(database, 'daftar_hadir') : null),
+    [database, shouldLoadBpjs]
+  )
+  const { data: daftarHadirMap } = useObject<Record<string, DaftarHadirRecord>>(daftarHadirRef)
+  const [hadirOverlayIds, setHadirOverlayIds] = useState<Record<string, boolean> | null>(null)
+  const attendanceOverlayFetchedRef = useRef(false)
+
+  useEffect(() => {
+    if (!shouldLoadBpjs || attendanceOverlayFetchedRef.current) return
+    attendanceOverlayFetchedRef.current = true
+    fetch('/api/actors/attendance')
+      .then(res => res.json())
+      .then(data => {
+        if (data?.success && data?.hadirIds) {
+          setHadirOverlayIds(data.hadirIds)
+        }
+      })
+      .catch(() => {})
+  }, [shouldLoadBpjs])
+
+  const checkActorHadir = (actor: BusinessActor | null | undefined) => {
+    const preferDirect = Boolean(allActorsRaw && allActorsRaw.length > 0 && !isSearching)
+    return isActorAttendanceHadir(actor, daftarHadirMap, hadirOverlayIds, preferDirect)
+  }
 
   // Jika Sheet 5 (BPJS) sudah di-reset (0 data), bersihkan otomatis sisa field BPJS di database
   useEffect(() => {
@@ -2502,8 +2530,17 @@ function ActorDataContent() {
                           <p className="text-[9px] font-mono font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-sm print:hidden">
                             Reg: {actor.registrationCode || "PROSES..."}
                           </p>
-                          <div className="flex justify-center print:hidden">
+                          <div className="flex justify-center flex-wrap gap-1 print:hidden">
                             <ActorMenuBadge actor={actor} compact asLink />
+                            {checkActorHadir(actor) && (
+                              <span
+                                className="inline-flex items-center gap-0.5 text-[9px] font-black px-1.5 py-0.5 rounded-md border bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700"
+                                title="Sudah dinyatakan Hadir di Daftar Hadir"
+                              >
+                                <CheckSquare className="w-2.5 h-2.5 text-emerald-600 dark:text-emerald-400" />
+                                <span>Hadir</span>
+                              </span>
+                            )}
                           </div>
                           <VerificationBadge actor={actor} />
                         </div>
@@ -2528,6 +2565,7 @@ function ActorDataContent() {
                     const isFemale = normalizeGender(actor.gender) === 'Perempuan';
                     const actorAge = calculateAge(resolveActorDob(actor));
                     const cardTheme = isFemale ? '#e11d48' : '#0284c7';
+                    const isHadir = checkActorHadir(actor);
                     return (
                       <div 
                         key={actor.id} 
@@ -2574,10 +2612,18 @@ function ActorDataContent() {
                             </span>
                             <div className="min-w-0 flex-1">
                               <h3 className={cn(
-                                "font-extrabold text-base sm:text-[17px] tracking-tight truncate leading-tight uppercase",
+                                "font-extrabold text-base sm:text-[17px] tracking-tight leading-tight uppercase flex items-center gap-1.5 min-w-0",
                                 isFemale ? "text-rose-600 dark:text-rose-400" : "text-[#1d63c6] dark:text-blue-400"
                               )}>
-                                {actor.fullName}
+                                <span className="truncate">{actor.fullName}</span>
+                                {isHadir && (
+                                  <span
+                                    className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-emerald-500 text-white shrink-0 shadow-2xs"
+                                    title="Sudah dinyatakan Hadir di Daftar Hadir"
+                                  >
+                                    <Check className="w-3.5 h-3.5 stroke-[3]" />
+                                  </span>
+                                )}
                               </h3>
                               {/* NIK & Reg Code */}
                               <div className="flex items-center gap-2 mt-1.5 flex-wrap">
@@ -2634,6 +2680,15 @@ function ActorDataContent() {
                               <div className="mt-1.5 flex items-center gap-1.5 flex-wrap">
                                 <ActorMenuBadge actor={actor} asLink showStage />
                                 <VerificationBadge actor={actor} hideLocation />
+                                {isHadir && (
+                                  <span
+                                    className="inline-flex items-center gap-1 text-[10px] font-black px-2 py-0.5 rounded-lg border shadow-2xs leading-tight shrink-0 bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700"
+                                    title="Sudah dinyatakan Hadir di Daftar Hadir"
+                                  >
+                                    <CheckSquare className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                                    <span>Hadir</span>
+                                  </span>
+                                )}
                               </div>
                             </div>
                           </div>
@@ -2705,7 +2760,10 @@ function ActorDataContent() {
                       {currentDataToDisplay.slice(0, pageLimit).map((actor, index) => (
                         <TableRow key={actor.id} className="border-black">
                           <TableCell className="py-4 pl-6 text-center font-bold text-black">{globalIndexMap.get(actor.id) || index + 1}</TableCell>
-                          <TableCell className="py-4 font-bold text-black uppercase">{actor.fullName}</TableCell>
+                          <TableCell className="py-4 font-bold text-black uppercase">
+                            {actor.fullName}
+                            {checkActorHadir(actor) && <span className="ml-1.5 text-[10px] font-black text-emerald-700">[✓ HADIR]</span>}
+                          </TableCell>
                           <TableCell className="py-4 text-[13px] font-bold text-black">{calculateAge(resolveActorDob(actor))}</TableCell>
                           <TableCell className="py-4 text-black">{actor.businessCategory}</TableCell>
                           <TableCell className="py-4 text-black">{actor.phone}</TableCell>
@@ -2733,6 +2791,7 @@ function ActorDataContent() {
                     const isFemale = normalizeGender(actor.gender) === 'Perempuan';
                     const actorAge = calculateAge(resolveActorDob(actor));
                     const cardTheme = isFemale ? '#e11d48' : '#0284c7';
+                    const isHadir = checkActorHadir(actor);
                     return (
                       <div
                         key={actor.id}
@@ -2783,11 +2842,19 @@ function ActorDataContent() {
                               {/* Full Name */}
                               <h3
                                 className={cn(
-                                  "font-extrabold text-base sm:text-[17px] tracking-tight truncate leading-tight uppercase",
+                                  "font-extrabold text-base sm:text-[17px] tracking-tight leading-tight uppercase flex items-center gap-1.5 min-w-0",
                                   isFemale ? "text-rose-600 dark:text-rose-400" : "text-[#1d63c6] dark:text-blue-400"
                                 )}
                               >
-                                {actor.fullName}
+                                <span className="truncate">{actor.fullName}</span>
+                                {isHadir && (
+                                  <span
+                                    className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-emerald-500 text-white shrink-0 shadow-2xs"
+                                    title="Sudah dinyatakan Hadir di Daftar Hadir"
+                                  >
+                                    <Check className="w-3.5 h-3.5 stroke-[3]" />
+                                  </span>
+                                )}
                               </h3>
 
                               {/* NIK & Reg Code */}
@@ -2846,6 +2913,15 @@ function ActorDataContent() {
                               <div className="mt-1.5 flex items-center gap-1.5 flex-wrap">
                                 <ActorMenuBadge actor={actor} asLink showStage />
                                 <VerificationBadge actor={actor} hideLocation />
+                                {isHadir && (
+                                  <span
+                                    className="inline-flex items-center gap-1 text-[10px] font-black px-2 py-0.5 rounded-lg border shadow-2xs leading-tight shrink-0 bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700"
+                                    title="Sudah dinyatakan Hadir di Daftar Hadir"
+                                  >
+                                    <CheckSquare className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                                    <span>Hadir</span>
+                                  </span>
+                                )}
                               </div>
                             </div>
                           </div>
@@ -2992,7 +3068,10 @@ function ActorDataContent() {
                       {currentDataToDisplay.slice(0, pageLimit).map((actor, index) => (
                         <TableRow key={actor.id} className="border-black">
                           <TableCell className="py-4 pl-6 text-center font-bold text-black">{globalIndexMap.get(actor.id) || index + 1}</TableCell>
-                          <TableCell className="py-4 font-bold text-black uppercase">{actor.fullName}</TableCell>
+                          <TableCell className="py-4 font-bold text-black uppercase">
+                            {actor.fullName}
+                            {checkActorHadir(actor) && <span className="ml-1.5 text-[10px] font-black text-emerald-700">[✓ HADIR]</span>}
+                          </TableCell>
                           <TableCell className="py-4 font-mono text-[11px] text-black">{actor.nik}</TableCell>
                           <TableCell className="py-4 font-bold text-black text-[13px]">{calculateAge(resolveActorDob(actor))}</TableCell>
                           <TableCell className="py-4 font-bold text-black text-[13px]">{actor.phone || "-"}</TableCell>
@@ -3381,6 +3460,12 @@ function ActorDataContent() {
                           )}>
                             {statusLabel}
                           </span>
+                          {checkActorHadir(viewingActor) && (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-600 text-white shadow-2xs">
+                              <CheckSquare className="w-3.5 h-3.5" />
+                              <span>Hadir di Daftar Hadir</span>
+                            </span>
+                          )}
                         </div>
 
                         <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400 pt-0.5">

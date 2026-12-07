@@ -601,6 +601,10 @@ export async function recalculateAndSaveSystemStats(database: Database) {
         dikembalikanKePetugasReason: actor.dikembalikanKePetugasReason || '',
         dikembalikanKePetugasBy: actor.dikembalikanKePetugasBy || '',
         dikembalikanKePetugasAt: actor.dikembalikanKePetugasAt || '',
+        attendanceStatus: actor.attendanceStatus || '',
+        attendanceUpdatedAt: actor.attendanceUpdatedAt || '',
+        attendanceUpdatedBy: actor.attendanceUpdatedBy || '',
+        attendanceDate: actor.attendanceDate || '',
       };
     } else if (isRejected) {
       stats.status.rejected++;
@@ -801,6 +805,10 @@ export async function syncActorToSearchIndex(database: Database, actorData: any)
       dikembalikanKePetugasReason: actorData.dikembalikanKePetugasReason || '',
       dikembalikanKePetugasBy: actorData.dikembalikanKePetugasBy || '',
       dikembalikanKePetugasAt: actorData.dikembalikanKePetugasAt || '',
+      attendanceStatus: actorData.attendanceStatus || '',
+      attendanceUpdatedAt: actorData.attendanceUpdatedAt || '',
+      attendanceUpdatedBy: actorData.attendanceUpdatedBy || '',
+      attendanceDate: actorData.attendanceDate || '',
     };
 
     const serialized = JSON.parse(JSON.stringify(cleanItem));
