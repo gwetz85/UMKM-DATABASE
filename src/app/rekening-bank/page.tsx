@@ -41,9 +41,15 @@ function formatIndonesianDate(date: Date): string {
   })
 }
 
-function buildLpjWhatsAppMessage(bankName: string, fullName: string, submitDate: Date): string {
+function buildLpjWhatsAppMessage(
+  bankName: string,
+  fullName: string,
+  bankNumber: string,
+  submitDate: Date
+): string {
   const bankDisplay = (bankName || "-").toUpperCase().trim()
   const actorName = (fullName || "-").toUpperCase().trim()
+  const accountDisplay = (bankNumber || "-").trim()
   const deadlineDate = new Date(submitDate.getTime() + 14 * 24 * 60 * 60 * 1000)
 
   return [
@@ -53,6 +59,7 @@ function buildLpjWhatsAppMessage(bankName: string, fullName: string, submitDate:
     "",
     `Nama Bank : ${bankDisplay}`,
     `Nama Pelaku Usaha : ${actorName}`,
+    `Nomor Rekening : ${accountDisplay}`,
     "Nominal : Rp. 1.000.000,-",
     `Tanggal : ${formatIndonesianDate(submitDate)}`,
     "",
@@ -151,10 +158,12 @@ function RekeningBankContent() {
     const sourceList = (allData && allData.length > 0) ? allData : searchIndexData
     if (!sourceList || sourceList.length === 0) return {}
 
-    // Filter actors who are verified (lpj_pending or finish)
+    // Filter actors who are verified (finish) and NOT yet pushed to LPJ
     const verifiedActors = sourceList.filter((a: BusinessActor) => {
       if (!a) return false;
       const basicFilter = (a.status === 'finish') &&
+        !a.readyForLPJ &&
+        !a.lpjNominal &&
         (
           (a.fullName || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
           (a.bankNumber || "").includes(searchQuery) ||
@@ -311,7 +320,12 @@ function RekeningBankContent() {
       submitDate = parsed && !isNaN(parsed.getTime()) ? parsed : new Date()
     }
 
-    const message = buildLpjWhatsAppMessage(bankDisplay, actorName, submitDate)
+    const message = buildLpjWhatsAppMessage(
+      bankDisplay,
+      actorName,
+      actor.bankNumber || "",
+      submitDate
+    )
     const rawPhone = actor.phone || actor.surveyData?.noHp || ""
     const formattedPhone = formatWhatsAppPhone(rawPhone)
 
@@ -322,12 +336,12 @@ function RekeningBankContent() {
         title: alreadyReady ? "Membuka WhatsApp Web" : "Push LPJ Berhasil",
         description: alreadyReady
           ? `Mengirim ulang info LPJ ke ${actorName} (${rawPhone}).`
-          : `${actorName} diteruskan ke LPJ & membuka WhatsApp Web (${rawPhone}).`
+          : `${actorName} dipindahkan ke menu LPJ & membuka WhatsApp Web (${rawPhone}).`
       })
     } else {
       toast({
         variant: "destructive",
-        title: alreadyReady ? "Kontak Tidak Tersedia" : "LPJ Diteruskan, Kontak Kosong",
+        title: alreadyReady ? "Kontak Tidak Tersedia" : "Dipindahkan ke LPJ, Kontak Kosong",
         description: `Nomor HP/WhatsApp untuk ${actorName} tidak tersedia atau tidak valid.`
       })
     }
