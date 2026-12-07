@@ -357,7 +357,7 @@ export function useNavigation() {
       icon: Music,
       show: isAdmin, // HANYA ADMINISTRATOR
       color: "#10b981",
-      description: "Upload & Atur Volume Musik Backsound Realtime"
+      description: "Upload Lagu, Playlist YouTube & Volume Backsound"
     },
     {
       name: "Pengaturan Teks",
