@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemoFirebase, useList, useUser, useDatabase, updateDocumentNonBlocking, useObject } from "@/firebase"
-import { ref, query, orderByChild, equalTo, limitToFirst } from "firebase/database"
+import { ref, query, orderByChild, equalTo, limitToFirst, update } from "firebase/database"
 import { logActivity, getDeviceType } from "@/lib/logger"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -74,6 +74,9 @@ export default function LPJPage() {
   const [printDate, setPrintDate] = useState<string>("")
   const [showUnblacklistDialog, setShowUnblacklistDialog] = useState(false)
   const [unblacklistPending, setUnblacklistPending] = useState<{ id: string; fullName: string } | null>(null)
+  const [showRevertDialog, setShowRevertDialog] = useState(false)
+  const [revertPending, setRevertPending] = useState<{ id: string; fullName: string } | null>(null)
+  const [isReverting, setIsReverting] = useState(false)
   const [lpjInputs, setLpjInputs] = useState<Record<string, string>>({})
 
   useEffect(() => {
@@ -210,6 +213,70 @@ export default function LPJPage() {
     
     toast({ title: "Status Dikembalikan", description: "Data kini kembali di antrean LPJ." })
     setUnblacklistPending(null)
+  }
+
+  const handleRevertToPrevStage = (actorId: string, fullName: string) => {
+    if (!canAccess || isMonitoring || !database) return
+    setRevertPending({ id: actorId, fullName })
+    setShowRevertDialog(true)
+  }
+
+  const confirmRevertToPrevStage = async () => {
+    if (!canAccess || isMonitoring || !database || !revertPending) return
+    const { id: actorId, fullName } = revertPending
+    const actorObj = allActorsRaw?.find(a => a.id === actorId)
+
+    setIsReverting(true)
+    try {
+      const updates = {
+        status: 'finish' as const,
+        readyForLPJ: false,
+        lpjEntryDate: null,
+        lpjNominal: null,
+        lpjDoneAt: null,
+      }
+
+      const actorRef = ref(database, `businessActors/${actorId}`)
+      await update(actorRef, updates)
+
+      setLpjInputs(prev => {
+        const next = { ...prev }
+        delete next[actorId]
+        return next
+      })
+
+      const { updateStatsOnStatusChange, invalidateAllActorCaches } = await import("@/lib/stats-service")
+      if (actorObj) {
+        const updatedActor = { ...actorObj, ...updates }
+        await updateStatsOnStatusChange(database, actorObj, updatedActor, updatedActor).catch(e => console.error(e))
+      }
+      invalidateAllActorCaches()
+
+      logActivity({
+        query: `KEMBALIKAN DATA KE REKENING BANK (BATAL LPJ): ${fullName}`,
+        results: "Berhasil",
+        device: getDeviceType(navigator.userAgent),
+        source: 'Web',
+        method: 'DATA LPJ',
+        userId: user?.email || user?.uid || 'Admin'
+      })
+
+      toast({
+        title: "Data Dikembalikan",
+        description: `Data ${fullName} dibatalkan dari antrean LPJ dan dikembalikan ke tahapan Rekening Bank.`
+      })
+      setShowRevertDialog(false)
+      setRevertPending(null)
+    } catch (error: any) {
+      console.error("Gagal mengembalikan data LPJ:", error)
+      toast({
+        variant: "destructive",
+        title: "Gagal Mengembalikan Data",
+        description: error?.message || "Terjadi kesalahan saat mengembalikan data ke tahapan sebelumnya."
+      })
+    } finally {
+      setIsReverting(false)
+    }
   }
 
   if (!mounted) return null
@@ -353,14 +420,25 @@ export default function LPJPage() {
                       <div>
                         {isBlacklisted ? (
                           isAdmin ? (
-                            <Button 
-                              size="sm" 
-                              variant="outline" 
-                              className="w-full rounded-xl font-black text-xs border-red-200 text-red-600 hover:bg-red-50 h-9" 
-                              onClick={() => handleUnblacklist(actor.id, actor.fullName)}
-                            >
-                              AKTIFKAN KEMBALI
-                            </Button>
+                            <div className="flex gap-2">
+                              <Button 
+                                size="sm" 
+                                variant="outline" 
+                                className="flex-1 rounded-xl font-black text-xs border-red-200 text-red-600 hover:bg-red-50 h-9" 
+                                onClick={() => handleUnblacklist(actor.id, actor.fullName)}
+                              >
+                                AKTIFKAN KEMBALI
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="rounded-xl font-black text-xs border-amber-300 text-amber-600 hover:bg-amber-50 h-9 px-3 shrink-0"
+                                title="Batalkan LPJ dan kembalikan data ke tahapan sebelumnya (Rekening Bank)"
+                                onClick={() => handleRevertToPrevStage(actor.id, actor.fullName)}
+                              >
+                                <RotateCcw className="w-3.5 h-3.5 mr-1.5" /> KEMBALI
+                              </Button>
+                            </div>
                           ) : (
                             <div className="text-center py-2 text-xs font-black text-red-500 uppercase bg-red-50 dark:bg-red-950/40 rounded-xl">
                               HUBUNGI ADMIN
@@ -368,8 +446,8 @@ export default function LPJPage() {
                           )
                         ) : (
                           !isMonitoring && (
-                            <div className="flex gap-2">
-                              <div className="relative flex-1">
+                            <div className="flex flex-wrap gap-2">
+                              <div className="relative flex-1 min-w-[120px]">
                                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-black text-slate-400">RP</span>
                                 <Input 
                                   value={lpjInputs[actor.id] || ""}
@@ -378,6 +456,15 @@ export default function LPJPage() {
                                   className="pl-9 h-9 rounded-xl font-black text-xs border-slate-200 focus:ring-primary shadow-inner" 
                                 />
                               </div>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="rounded-xl font-black text-xs border-amber-300 text-amber-600 hover:bg-amber-50 h-9 px-3 shrink-0"
+                                title="Batalkan LPJ dan kembalikan data ke tahapan sebelumnya (Rekening Bank)"
+                                onClick={() => handleRevertToPrevStage(actor.id, actor.fullName)}
+                              >
+                                <RotateCcw className="w-3.5 h-3.5 mr-1.5" /> KEMBALI
+                              </Button>
                               <Button 
                                 size="sm" 
                                 className="bg-primary hover:bg-primary/90 font-black text-xs rounded-xl px-4 h-9 shadow-lg shadow-primary/20 shrink-0"
@@ -483,21 +570,43 @@ export default function LPJPage() {
                             <div className="flex justify-end gap-2">
                               {isBlacklisted ? (
                                 isAdmin ? (
-                                  <Button size="sm" variant="outline" className="rounded-xl font-black text-[10px] border-red-200 text-red-600 hover:bg-red-50" onClick={() => handleUnblacklist(actor.id, actor.fullName)}>
-                                      AKTIFKAN KEMBALI
-                                  </Button>
+                                  <>
+                                    <Button size="sm" variant="outline" className="rounded-xl font-black text-[10px] border-red-200 text-red-600 hover:bg-red-50 h-9" onClick={() => handleUnblacklist(actor.id, actor.fullName)}>
+                                        AKTIFKAN KEMBALI
+                                    </Button>
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      className="rounded-xl font-black text-[10px] border-amber-300 text-amber-600 hover:bg-amber-50 h-9 px-3"
+                                      title="Batalkan LPJ dan kembalikan data ke tahapan sebelumnya (Rekening Bank)"
+                                      onClick={() => handleRevertToPrevStage(actor.id, actor.fullName)}
+                                    >
+                                      <RotateCcw className="w-3.5 h-3.5 mr-1.5" /> KEMBALI
+                                    </Button>
+                                  </>
                                 ) : (
                                   <span className="text-[9px] font-black text-red-400 uppercase bg-red-50 px-3 py-2 rounded-lg py-1">HUBUNGI ADMIN</span>
                                 )
                               ) : (
                                 !isMonitoring && (
-                                  <Button 
-                                    size="sm" 
-                                    className="bg-primary hover:bg-primary/90 font-black text-[10px] rounded-xl px-4 h-9 shadow-lg shadow-primary/20"
-                                    onClick={() => handleSaveLPJ(actor.id, actor.fullName)}
-                                  >
-                                    <Save className="w-3.5 h-3.5 mr-2" /> SIMPAN LPJ
-                                  </Button>
+                                  <>
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      className="rounded-xl font-black text-[10px] border-amber-300 text-amber-600 hover:bg-amber-50 h-9 px-3"
+                                      title="Batalkan LPJ dan kembalikan data ke tahapan sebelumnya (Rekening Bank)"
+                                      onClick={() => handleRevertToPrevStage(actor.id, actor.fullName)}
+                                    >
+                                      <RotateCcw className="w-3.5 h-3.5 mr-1.5" /> KEMBALI
+                                    </Button>
+                                    <Button 
+                                      size="sm" 
+                                      className="bg-primary hover:bg-primary/90 font-black text-[10px] rounded-xl px-4 h-9 shadow-lg shadow-primary/20"
+                                      onClick={() => handleSaveLPJ(actor.id, actor.fullName)}
+                                    >
+                                      <Save className="w-3.5 h-3.5 mr-2" /> SIMPAN LPJ
+                                    </Button>
+                                  </>
                                 )
                               )}
                             </div>
@@ -620,6 +729,25 @@ export default function LPJPage() {
         confirmIcon={<RotateCcw className="w-4 h-4" />}
         variant="default"
         onConfirm={confirmUnblacklist}
+      />
+
+      <ConfirmDialog
+        open={showRevertDialog}
+        onOpenChange={(open) => {
+          if (!isReverting) {
+            setShowRevertDialog(open)
+            if (!open) setRevertPending(null)
+          }
+        }}
+        icon={<RotateCcw className="w-6 h-6 text-amber-600" />}
+        title="Kembalikan ke Tahap Sebelumnya"
+        description={`Batalkan proses LPJ dan kembalikan data ${revertPending?.fullName ?? ""} ke tahapan Rekening Bank?`}
+        cancelText="Batal"
+        confirmText="Ya, Kembalikan"
+        confirmIcon={<RotateCcw className="w-4 h-4" />}
+        variant="default"
+        isLoading={isReverting}
+        onConfirm={confirmRevertToPrevStage}
       />
     </div>
   )
