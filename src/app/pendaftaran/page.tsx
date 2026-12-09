@@ -837,10 +837,10 @@ export default function PendaftaranPage() {
   ]
 
   return (
-    <div className="min-h-screen py-6 sm:py-10 px-3 sm:px-6 max-w-4xl mx-auto space-y-6 sm:space-y-8">
-      <div className="flex flex-col gap-2 px-1">
-        <h1 className="text-2xl sm:text-3xl font-bold text-primary font-headline uppercase tracking-tighter flex items-center gap-2.5">
-          <Building2 className="w-7 h-7 sm:w-8 sm:h-8 text-primary shrink-0" />
+    <div className="min-h-[100dvh] py-3 sm:py-10 px-0.5 sm:px-6 max-w-4xl mx-auto space-y-5 sm:space-y-8">
+      <div className="flex flex-col gap-1.5 sm:gap-2 px-1">
+        <h1 className="text-xl sm:text-3xl font-bold text-primary font-headline uppercase tracking-tighter flex items-center gap-2 sm:gap-2.5">
+          <Building2 className="w-6 h-6 sm:w-8 sm:h-8 text-primary shrink-0" />
           Formulir Pendaftaran UMKM
         </h1>
         <p className="text-muted-foreground font-medium text-sm">
@@ -897,7 +897,7 @@ export default function PendaftaranPage() {
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* TAHAPAN 1 */}
         {currentStep === 1 && (
-          <Card className="border-slate-200/80 dark:border-slate-800 shadow-md rounded-3xl overflow-hidden bg-white/95 dark:bg-slate-900/90 backdrop-blur-md">
+          <Card className="border-slate-200/80 dark:border-slate-800 shadow-sm md:shadow-md rounded-2xl sm:rounded-3xl overflow-hidden bg-white dark:bg-slate-900 md:bg-white/95 md:backdrop-blur-md">
             <CardHeader className="bg-slate-50/60 dark:bg-slate-800/40 border-b border-slate-100 dark:border-slate-800 pb-4">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-black text-sm">
@@ -1116,7 +1116,7 @@ export default function PendaftaranPage() {
 
         {/* TAHAPAN 2 */}
         {currentStep === 2 && (
-          <Card className="border-slate-200/80 dark:border-slate-800 shadow-md rounded-3xl overflow-hidden bg-white/95 dark:bg-slate-900/90 backdrop-blur-md">
+          <Card className="border-slate-200/80 dark:border-slate-800 shadow-sm md:shadow-md rounded-2xl sm:rounded-3xl overflow-hidden bg-white dark:bg-slate-900 md:bg-white/95 md:backdrop-blur-md">
             <CardHeader className="bg-slate-50/60 dark:bg-slate-800/40 border-b border-slate-100 dark:border-slate-800 pb-4">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-black text-sm">
@@ -1337,7 +1337,7 @@ export default function PendaftaranPage() {
 
         {/* TAHAPAN 3 */}
         {currentStep === 3 && (
-          <Card className="border-slate-200/80 dark:border-slate-800 shadow-md rounded-3xl overflow-hidden bg-white/95 dark:bg-slate-900/90 backdrop-blur-md">
+          <Card className="border-slate-200/80 dark:border-slate-800 shadow-sm md:shadow-md rounded-2xl sm:rounded-3xl overflow-hidden bg-white dark:bg-slate-900 md:bg-white/95 md:backdrop-blur-md">
             <CardHeader className="bg-slate-50/60 dark:bg-slate-800/40 border-b border-slate-100 dark:border-slate-800 pb-4">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-black text-sm">
@@ -1533,7 +1533,7 @@ export default function PendaftaranPage() {
 
         {/* TAHAPAN 4 */}
         {currentStep === 4 && (
-          <Card className="border-slate-200/80 dark:border-slate-800 shadow-md rounded-3xl overflow-hidden bg-white/95 dark:bg-slate-900/90 backdrop-blur-md">
+          <Card className="border-slate-200/80 dark:border-slate-800 shadow-sm md:shadow-md rounded-2xl sm:rounded-3xl overflow-hidden bg-white dark:bg-slate-900 md:bg-white/95 md:backdrop-blur-md">
             <CardHeader className="bg-slate-50/60 dark:bg-slate-800/40 border-b border-slate-100 dark:border-slate-800 pb-4">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-black text-sm">

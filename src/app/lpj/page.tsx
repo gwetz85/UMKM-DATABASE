@@ -32,11 +32,43 @@ import { cn } from "@/lib/utils"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import Link from "next/link"
 
+const LPJ_DEADLINE_DAYS = 14
+const LPJ_DEADLINE_MS = LPJ_DEADLINE_DAYS * 24 * 60 * 60 * 1000
+
+function getLpjCountdownInfo(entryDateStr?: string, nowMs: number = Date.now()) {
+  const parsed = entryDateStr ? new Date(entryDateStr) : null
+  const entryDate = parsed && !isNaN(parsed.getTime()) ? parsed : new Date(nowMs)
+  const deadlineDate = new Date(entryDate.getTime() + LPJ_DEADLINE_MS)
+  const elapsedMs = Math.max(0, nowMs - entryDate.getTime())
+  const daysInLPJ = Math.floor(elapsedMs / (1000 * 60 * 60 * 24))
+  const remainingMs = Math.max(0, deadlineDate.getTime() - nowMs)
+  const isOverdue = remainingMs <= 0 || daysInLPJ >= LPJ_DEADLINE_DAYS
+
+  const remDays = Math.floor(remainingMs / (1000 * 60 * 60 * 24))
+  const remHours = Math.floor((remainingMs / (1000 * 60 * 60)) % 24)
+  const remMinutes = Math.floor((remainingMs / (1000 * 60)) % 60)
+  const remSeconds = Math.floor((remainingMs / 1000) % 60)
+  const pad = (n: number) => String(n).padStart(2, "0")
+
+  const countdownLabel = isOverdue
+    ? "0 hari 00:00:00 (Waktu Habis)"
+    : `${remDays} hari ${pad(remHours)}:${pad(remMinutes)}:${pad(remSeconds)}`
+
+  return {
+    entryDate,
+    deadlineDate,
+    daysInLPJ,
+    isOverdue,
+    countdownLabel
+  }
+}
+
 export default function LPJPage() {
   const { user, userProfile } = useUser()
   const { toast } = useToast()
   const database = useDatabase()
   const [mounted, setMounted] = useState(false)
+  const [nowMs, setNowMs] = useState<number>(() => Date.now())
   const [filterCoordinator, setFilterCoordinator] = useState<string>("all")
   const [pageLimit, setPageLimit] = useState(50)
   const [printDate, setPrintDate] = useState<string>("")
@@ -46,7 +78,12 @@ export default function LPJPage() {
 
   useEffect(() => {
     setMounted(true)
+    setNowMs(Date.now())
     setPrintDate(new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }))
+    const timer = setInterval(() => {
+      setNowMs(Date.now())
+    }, 1000)
+    return () => clearInterval(timer)
   }, [])
 
   useEffect(() => {
@@ -188,7 +225,7 @@ export default function LPJPage() {
   }
 
   return (
-    <div className="p-4 md:p-8 space-y-6">
+    <div className="p-0.5 sm:p-4 md:p-8 space-y-4 sm:space-y-6">
       <div className="flex flex-col gap-1">
         <div className="flex items-center gap-3">
           <SidebarTrigger className="text-primary hover:bg-primary/10 transition-colors" />
@@ -249,10 +286,7 @@ export default function LPJPage() {
               {/* Mobile Card View */}
               <div className="md:hidden print:hidden divide-y divide-slate-100 dark:divide-slate-800">
                 {actors?.slice(0, pageLimit).map((actor, index) => {
-                  const entryDate = actor.lpjEntryDate ? new Date(actor.lpjEntryDate) : new Date()
-                  const deadlineDate = new Date(entryDate.getTime() + (14 * 24 * 60 * 60 * 1000))
-                  const daysInLPJ = Math.floor((new Date().getTime() - entryDate.getTime()) / (1000 * 60 * 60 * 24))
-                  const isOverdue = daysInLPJ >= 14
+                  const { deadlineDate, daysInLPJ, isOverdue, countdownLabel } = getLpjCountdownInfo(actor.lpjEntryDate, nowMs)
                   const isBlacklisted = actor.status === 'blacklist' || (isOverdue && actor.status === 'finish')
                   const statusLabel = isBlacklisted ? "BLACKLIST" : "Menunggu LPJ"
 
@@ -285,8 +319,11 @@ export default function LPJPage() {
                             <span className={cn("font-bold block", isOverdue ? "text-destructive" : "text-primary")}>
                               {deadlineDate.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })}
                             </span>
-                            <span className="text-[9px] font-bold text-slate-400 uppercase">
+                            <span className="text-[9px] font-bold text-slate-400 uppercase block">
                               {isOverdue ? "WAKTU HABIS" : "PENYERAHAN TERAKHIR"}
+                            </span>
+                            <span className={cn("text-[10px] font-mono font-black tabular-nums", isOverdue ? "text-destructive" : "text-amber-600")}>
+                              Sisa: {countdownLabel}
                             </span>
                           </div>
                         </div>
@@ -378,10 +415,7 @@ export default function LPJPage() {
                   </TableHeader>
                   <TableBody>
                     {actors?.slice(0, pageLimit).map((actor) => {
-                      const entryDate = actor.lpjEntryDate ? new Date(actor.lpjEntryDate) : new Date()
-                      const deadlineDate = new Date(entryDate.getTime() + (14 * 24 * 60 * 60 * 1000))
-                      const daysInLPJ = Math.floor((new Date().getTime() - entryDate.getTime()) / (1000 * 60 * 60 * 24))
-                      const isOverdue = daysInLPJ >= 14
+                      const { deadlineDate, daysInLPJ, isOverdue, countdownLabel } = getLpjCountdownInfo(actor.lpjEntryDate, nowMs)
                       const isBlacklisted = actor.status === 'blacklist' || (isOverdue && actor.status === 'finish')
                       const statusLabel = isBlacklisted ? "BLACKLIST" : "Menunggu LPJ"
 
@@ -407,6 +441,12 @@ export default function LPJPage() {
                                       isOverdue ? "text-destructive" : "text-primary"
                                   )}>
                                       {deadlineDate.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })}
+                                  </span>
+                                  <span className={cn(
+                                      "text-[10px] font-mono font-black tabular-nums",
+                                      isOverdue ? "text-destructive" : "text-amber-600"
+                                  )}>
+                                      Sisa: {countdownLabel}
                                   </span>
                                   <span className="text-[9px] font-bold text-slate-400 uppercase tracking-tighter">
                                       {isOverdue ? "WAKTU HABIS" : "PENYERAHAN TERAKHIR"}

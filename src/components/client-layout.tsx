@@ -284,9 +284,9 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
                 <>
                   <header className="sticky top-0 z-40 w-full bg-white/95 dark:bg-[#0d1916]/95 backdrop-blur-xl border-b border-slate-200/80 dark:border-emerald-950/70 pt-[env(safe-area-inset-top,0px)] md:pt-0 px-3 sm:px-6 min-h-[56px] md:h-16 flex items-center justify-between gap-2 transition-colors shrink-0 print:hidden shadow-[0_1px_12px_-4px_rgba(11,90,72,0.08)] md:shadow-none">
                     {/* Left: Mobile Native App Header (Back button on subpages or Brand on root), Desktop Breadcrumbs */}
-                    <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 py-2 md:py-0">
+                    <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 overflow-hidden py-2 md:py-0">
                       {/* Mobile Native Header */}
-                      <div className="flex items-center gap-2.5 min-w-0 md:hidden">
+                      <div className="flex items-center gap-2 min-w-0 w-full overflow-hidden md:hidden">
                         {!isRootPage && pathname !== '/dashboard' && !isKoordinator && !isPublicPage ? (
                           <>
                             <button
@@ -300,17 +300,17 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
                             >
                               <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
                             </button>
-                            <div className="min-w-0 flex flex-col justify-center">
+                            <div className="min-w-0 flex-1 flex flex-col justify-center overflow-hidden">
                               <span className="text-[10px] font-bold uppercase tracking-wider text-[#0b5a48] dark:text-[#2fbf94] leading-none">
                                 SIMPU
                               </span>
-                              <span className="font-extrabold text-[14px] text-slate-900 dark:text-white truncate leading-tight mt-0.5 max-w-[155px] sm:max-w-[220px]">
+                              <span className="font-extrabold text-[13.5px] text-slate-900 dark:text-white truncate leading-tight mt-0.5 w-full">
                                 {currentTitle || "Dashboard"}
                               </span>
                             </div>
                           </>
                         ) : (
-                          <Link href={user ? "/" : "/cek-data"} className="flex items-center gap-2.5 min-w-0 active:opacity-80 transition-opacity">
+                          <Link href={user ? "/" : "/cek-data"} className="flex items-center gap-2 min-w-0 max-w-full overflow-hidden active:opacity-80 transition-opacity">
                             <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0b5a48] to-[#0f766e] p-[2px] shrink-0 shadow-sm shadow-emerald-900/20">
                               <div className="w-full h-full rounded-[10px] bg-white flex items-center justify-center overflow-hidden p-0.5">
                                 <img
@@ -320,16 +320,16 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
                                 />
                               </div>
                             </div>
-                            <div className="min-w-0 flex flex-col justify-center">
-                              <div className="flex items-center gap-1.5">
-                                <span className="font-black text-[15px] text-slate-900 dark:text-white leading-none tracking-tight">
+                            <div className="min-w-0 flex-1 flex flex-col justify-center overflow-hidden">
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                <span className="font-black text-[15px] text-slate-900 dark:text-white leading-none tracking-tight truncate">
                                   SIMPU
                                 </span>
-                                <span className="px-1.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/70 text-[#0b5a48] dark:text-[#2fbf94] text-[9px] font-extrabold leading-none border border-emerald-200/70 dark:border-emerald-800/50">
+                                <span className="hidden sm:inline-flex px-1.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/70 text-[#0b5a48] dark:text-[#2fbf94] text-[9px] font-extrabold leading-none border border-emerald-200/70 dark:border-emerald-800/50 shrink-0">
                                   UMKM
                                 </span>
                               </div>
-                              <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate mt-0.5 max-w-[135px] sm:max-w-[200px] leading-tight">
+                              <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate mt-0.5 w-full leading-tight">
                                 {currentTitle || "Dashboard"}
                               </span>
                             </div>
@@ -469,11 +469,11 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
 
               <main className={cn(
                 "flex-1 bg-white dark:bg-slate-900 [[data-theme=liquid-glass]_&]:bg-transparent print:bg-white relative z-0 isolate flex flex-col custom-scrollbar",
-                isLoginPage ? "overflow-hidden" : isPortalSurveyPage ? "overflow-y-auto overflow-x-hidden" : isSpecialFullscreenPage ? "overflow-hidden" : "overflow-y-auto overflow-x-hidden"
+                isLoginPage ? "overflow-y-auto overflow-x-hidden lg:overflow-hidden" : isPortalSurveyPage ? "overflow-y-auto overflow-x-hidden" : isSpecialFullscreenPage ? "overflow-hidden" : "overflow-y-auto overflow-x-hidden"
               )}>
                 <div key={pathname} className={cn(
                   "w-full relative z-0 motion-page animate-in fade-in slide-in-from-bottom-1 duration-200 ease-smooth motion-reduce:animate-none",
-                  isLoginPage ? "h-full max-h-[100dvh] flex-1 flex flex-col p-0 overflow-hidden" : 
+                  isLoginPage ? "min-h-full lg:h-full lg:max-h-[100dvh] flex-1 flex flex-col p-0 lg:overflow-hidden" : 
                   isPortalSurveyPage ? "p-0 min-h-full flex-1 flex flex-col" :
                   isSpecialFullscreenPage ? "p-0 min-h-full h-full max-h-full flex-1 flex flex-col overflow-hidden" :
                   isDaftarHadirPage ? "p-0 min-h-full w-full max-w-none" :

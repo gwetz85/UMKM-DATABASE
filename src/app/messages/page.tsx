@@ -317,12 +317,12 @@ export default function PesanPage() {
   if (!mounted) return null
 
   return (
-    <div className="flex h-[calc(100dvh-10rem)] md:h-[calc(100dvh-12rem)] min-h-[500px] w-full max-w-6xl mx-auto gap-3 overflow-hidden">
+    <div className="flex h-[calc(100dvh-9.5rem)] md:h-[calc(100dvh-12rem)] min-h-[360px] md:min-h-[500px] w-full max-w-6xl mx-auto gap-3 overflow-hidden">
 
       {/* ── Daftar Kontak ─────────────────────────────────────────────────── */}
       <aside
         className={cn(
-          "flex flex-col rounded-3xl bg-white/95 dark:bg-[#0B132B] border border-slate-200/80 dark:border-white/10 shadow-xl dark:shadow-2xl overflow-hidden transition-all duration-300 shrink-0 backdrop-blur-md",
+          "flex flex-col rounded-2xl sm:rounded-3xl bg-white dark:bg-[#0B132B] md:bg-white/95 border border-slate-200/80 dark:border-white/10 shadow-md md:shadow-xl dark:shadow-2xl overflow-hidden transition-all duration-300 shrink-0 md:backdrop-blur-md",
           isMobile
             ? selectedContact ? "hidden" : "w-full"
             : "w-[300px] lg:w-[340px]"

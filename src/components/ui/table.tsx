@@ -6,10 +6,10 @@ const Table = React.forwardRef<
   HTMLTableElement,
   React.HTMLAttributes<HTMLTableElement>
 >(({ className, ...props }, ref) => (
-  <div className="relative w-full overflow-auto bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl rounded-2xl border border-white/60 dark:border-white/10 shadow-lg shadow-slate-200/30 dark:shadow-none">
+  <div className="relative w-full overflow-x-auto overscroll-x-contain [-webkit-overflow-scrolling:touch] bg-white dark:bg-slate-900 md:bg-white/80 md:dark:bg-slate-900/80 md:backdrop-blur-xl rounded-2xl border border-slate-200/80 md:border-white/60 dark:border-white/10 shadow-sm md:shadow-lg md:shadow-slate-200/30 dark:shadow-none">
     <table
       ref={ref}
-      className={cn("w-full caption-bottom text-base text-slate-800 dark:text-slate-100", className)}
+      className={cn("w-full caption-bottom text-xs sm:text-sm md:text-base text-slate-800 dark:text-slate-100", className)}
       {...props}
     />
   </div>
@@ -20,7 +20,7 @@ const TableHeader = React.forwardRef<
   HTMLTableSectionElement,
   React.HTMLAttributes<HTMLTableSectionElement>
 >(({ className, ...props }, ref) => (
-  <thead ref={ref} className={cn("bg-slate-100/80 dark:bg-slate-800/80 backdrop-blur-md text-slate-900 dark:text-slate-100 border-b border-slate-200/80 dark:border-white/10", className)} {...props} />
+  <thead ref={ref} className={cn("bg-slate-100 dark:bg-slate-800 md:bg-slate-100/80 md:dark:bg-slate-800/80 md:backdrop-blur-md text-slate-900 dark:text-slate-100 border-b border-slate-200/80 dark:border-white/10", className)} {...props} />
 ))
 TableHeader.displayName = "TableHeader"
 
@@ -73,7 +73,7 @@ const TableHead = React.forwardRef<
   <th
     ref={ref}
     className={cn(
-      "h-12 px-5 text-left align-middle font-black text-slate-900 dark:text-slate-100 uppercase tracking-wider text-xs md:text-sm bg-slate-100/70 dark:bg-slate-800/70 backdrop-blur-sm border-b border-slate-200 dark:border-white/10 [&:has([role=checkbox])]:pr-0",
+      "h-10 sm:h-12 px-3 sm:px-5 text-left align-middle font-black text-slate-900 dark:text-slate-100 uppercase tracking-wider text-[11px] sm:text-xs md:text-sm bg-slate-100 dark:bg-slate-800 md:bg-slate-100/70 md:dark:bg-slate-800/70 md:backdrop-blur-sm border-b border-slate-200 dark:border-white/10 whitespace-nowrap [&:has([role=checkbox])]:pr-0",
       className
     )}
     {...props}
@@ -87,7 +87,7 @@ const TableCell = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <td
     ref={ref}
-    className={cn("p-4 sm:p-5 align-middle font-semibold text-sm sm:text-base text-slate-800 dark:text-slate-200 bg-transparent [&:has([role=checkbox])]:pr-0", className)}
+    className={cn("px-3 py-2.5 sm:p-4 md:p-5 align-middle font-semibold text-xs sm:text-sm md:text-base text-slate-800 dark:text-slate-200 bg-transparent [&:has([role=checkbox])]:pr-0", className)}
     {...props}
   />
 ))

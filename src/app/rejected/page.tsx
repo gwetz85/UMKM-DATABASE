@@ -439,7 +439,7 @@ function RejectedContent() {
   }
 
   return (
-    <div className="p-3 sm:p-4 md:p-8 space-y-4 md:space-y-6">
+    <div className="p-0.5 sm:p-4 md:p-8 space-y-4 md:space-y-6">
       <div className={cn("space-y-4 md:space-y-6", actorToPrint && "print:hidden")}>
         <div className="hidden print:block text-center space-y-2 mb-8 border-b-2 border-black pb-4">
           <h1 className="text-xl font-black uppercase">LAPORAN DATA DITOLAK / CANCEL (SIMPU)</h1>

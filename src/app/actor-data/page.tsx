@@ -2038,9 +2038,9 @@ function ActorDataContent() {
       </div>
 
       {/* Modern Frosted Glass Canvas */}
-      <div className="bg-white/85 dark:bg-slate-900/90 backdrop-blur-xl border border-white/80 dark:border-slate-800 rounded-3xl p-4 sm:p-6 lg:p-8 shadow-2xl shadow-slate-300/40 dark:shadow-none space-y-6">
-        {/* Sticky Fixed Header & Stats Ribbon Section */}
-        <div className="sticky -top-4 md:-top-8 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl -mx-4 sm:-mx-6 lg:-mx-8 -mt-4 sm:-mt-6 lg:-mt-8 px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 lg:pt-8 pb-4 border-b border-slate-200/80 dark:border-slate-800 rounded-t-3xl shadow-sm space-y-4 print:static print:p-0 print:m-0 print:border-none print:shadow-none">
+      <div className="bg-white dark:bg-slate-900 md:bg-white/85 md:backdrop-blur-xl border border-slate-200/80 md:border-white/80 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-3 sm:p-6 lg:p-8 shadow-sm md:shadow-2xl md:shadow-slate-300/40 dark:shadow-none space-y-4 sm:space-y-6">
+        {/* Sticky Fixed Header & Stats Ribbon Section (Desktop sticky, mobile flows naturally) */}
+        <div className="md:sticky md:-top-8 z-30 bg-white dark:bg-slate-900 md:bg-white/95 md:dark:bg-slate-900/95 md:backdrop-blur-2xl -mx-3 sm:-mx-6 lg:-mx-8 -mt-3 sm:-mt-6 lg:-mt-8 px-3 sm:px-6 lg:px-8 pt-3 sm:pt-6 lg:pt-8 pb-3.5 sm:pb-4 border-b border-slate-200/80 dark:border-slate-800 rounded-t-2xl sm:rounded-t-3xl shadow-xs md:shadow-sm space-y-3 sm:space-y-4 print:static print:p-0 print:m-0 print:border-none print:shadow-none">
           {/* Main Top Header */}
           <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 print:hidden">
             <div className="space-y-1.5">
@@ -2052,7 +2052,7 @@ function ActorDataContent() {
               </div>
               <div className="flex items-center gap-3">
                 <SidebarTrigger className="text-primary hover:bg-primary/10 transition-colors h-9 w-9 rounded-xl" />
-                <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight font-headline">
+                <h1 className="text-xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight font-headline">
                   Data Pelaku Usaha
                 </h1>
               </div>
