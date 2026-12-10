@@ -54,7 +54,7 @@ export default function AdminSyncPage() {
         totalActors: 0,
         gender: { 'Laki-laki': 0, 'Perempuan': 0, unknown: 0 },
         status: { pending: 0, verified: 0, rejected: 0, finish: 0 },
-        detailedStatus: { survey: 0, verifikasi: 0, hasilVerifikasi: 0, lpj: 0, selesai: 0 },
+        detailedStatus: { survey: 0, verifikasi: 0, hasilVerifikasi: 0, lpj: 0, selesai: 0, selesaiLpj: 0 },
         kelurahan: {} as Record<string, number>,
         coordinator: {} as Record<string, number>,
         coordinatorRekening: {} as Record<string, number>,
@@ -90,8 +90,9 @@ export default function AdminSyncPage() {
               stats.detailedStatus.verifikasi++
             }
           }
-          if (s === 'finish' && actor.readyForLPJ && !actor.lpjNominal) stats.detailedStatus.lpj++
-          if (s === 'finish' && (!actor.readyForLPJ || actor.lpjNominal)) stats.detailedStatus.selesai++
+          if (s === 'finish' && actor.readyForLPJ && (!actor.lpjNominal || Number(actor.lpjNominal) <= 0)) stats.detailedStatus.lpj++
+          if (s === 'finish' && (!actor.readyForLPJ || (actor.lpjNominal && Number(actor.lpjNominal) > 0))) stats.detailedStatus.selesai++
+          if (s === 'finish' && actor.lpjNominal && Number(actor.lpjNominal) > 0) stats.detailedStatus.selesaiLpj++
           
           if (actor.coordinator) {
             const rawCoord = actor.coordinator.toUpperCase().trim()

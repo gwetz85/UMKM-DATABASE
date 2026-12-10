@@ -25,6 +25,7 @@ export interface SystemStats {
     hasilVerifikasi: number;
     lpj: number;
     selesai: number;
+    selesaiLpj?: number;
   };
   kelurahan: Record<string, number>;
   coordinator: Record<string, number>;
@@ -107,10 +108,17 @@ export const getDetailedStage = (actorData: any): keyof NonNullable<SystemStats[
     return 'verifikasi';
   }
   if (s === 'finish') {
-    if (actorData.readyForLPJ && !actorData.lpjNominal) return 'lpj';
+    if (actorData.readyForLPJ && (!actorData.lpjNominal || Number(actorData.lpjNominal) <= 0)) return 'lpj';
     return 'selesai';
   }
   return null;
+};
+
+// Helper to determine if an actor appears in Menu Data Selesai (/finish: status === 'finish' && lpjNominal > 0)
+export const isSelesaiLpjActor = (actorData: any): boolean => {
+  if (!actorData || !isVerifiedStatus(actorData) || isCancelDinas(actorData)) return false;
+  const s = (actorData.status || "").toLowerCase();
+  return s === 'finish' && Boolean(actorData.lpjNominal) && Number(actorData.lpjNominal) > 0;
 };
 
 // Helper to determine if an actor is "Processed" (Verified or Rejected/Cancelled)
@@ -139,7 +147,7 @@ const ensureStatsStructure = (currentStats: SystemStats | null): SystemStats => 
     gender: { laki: 0, perempuan: 0, unknown: 0 },
     verifiedGender: { 'Laki-laki': 0, 'Perempuan': 0 },
     status: { pending: 0, verified: 0, rejected: 0, finish: 0 },
-    detailedStatus: { survey: 0, verifikasi: 0, hasilVerifikasi: 0, lpj: 0, selesai: 0 },
+    detailedStatus: { survey: 0, verifikasi: 0, hasilVerifikasi: 0, lpj: 0, selesai: 0, selesaiLpj: 0 },
     kelurahan: {},
     coordinator: {},
     coordinatorRekening: {},
@@ -150,13 +158,14 @@ const ensureStatsStructure = (currentStats: SystemStats | null): SystemStats => 
   if (!base.verifiedGender) base.verifiedGender = { 'Laki-laki': 0, 'Perempuan': 0 };
   if (!base.status) base.status = { pending: 0, verified: 0, rejected: 0, finish: 0 };
   if (!base.detailedStatus) {
-    base.detailedStatus = { survey: 0, verifikasi: 0, hasilVerifikasi: 0, lpj: 0, selesai: 0 };
+    base.detailedStatus = { survey: 0, verifikasi: 0, hasilVerifikasi: 0, lpj: 0, selesai: 0, selesaiLpj: 0 };
   } else {
     if (base.detailedStatus.survey === undefined) base.detailedStatus.survey = 0;
     if (base.detailedStatus.verifikasi === undefined) base.detailedStatus.verifikasi = 0;
     if (base.detailedStatus.hasilVerifikasi === undefined) base.detailedStatus.hasilVerifikasi = 0;
     if (base.detailedStatus.lpj === undefined) base.detailedStatus.lpj = 0;
     if (base.detailedStatus.selesai === undefined) base.detailedStatus.selesai = 0;
+    if (base.detailedStatus.selesaiLpj === undefined) base.detailedStatus.selesaiLpj = 0;
   }
   if (!base.kelurahan) base.kelurahan = {};
   if (!base.coordinator) base.coordinator = {};
@@ -205,6 +214,9 @@ export async function updateStatsOnNewActor(database: Database, actorData: any) 
       const stage = getDetailedStage(actorData);
       if (stage) {
         currentStats.detailedStatus![stage] = (currentStats.detailedStatus![stage] || 0) + 1;
+      }
+      if (isSelesaiLpjActor(actorData)) {
+        currentStats.detailedStatus!.selesaiLpj = (currentStats.detailedStatus!.selesaiLpj || 0) + 1;
       }
     }
 
@@ -306,12 +318,20 @@ export async function updateStatsOnStatusChange(
     const oldStage = getDetailedStage(oldObj);
     const newStage = getDetailedStage(newObj);
     if (oldStage !== newStage) {
-      if (oldStage && currentStats.detailedStatus![oldStage] > 0) {
-        currentStats.detailedStatus![oldStage] = Math.max(0, currentStats.detailedStatus![oldStage] - 1);
+      if (oldStage && (currentStats.detailedStatus![oldStage] || 0) > 0) {
+        currentStats.detailedStatus![oldStage] = Math.max(0, (currentStats.detailedStatus![oldStage] || 0) - 1);
       }
       if (newStage) {
         currentStats.detailedStatus![newStage] = (currentStats.detailedStatus![newStage] || 0) + 1;
       }
+    }
+
+    const wasSelesaiLpj = isSelesaiLpjActor(oldObj);
+    const isSelesaiLpjNow = isSelesaiLpjActor(newObj);
+    if (!wasSelesaiLpj && isSelesaiLpjNow) {
+      currentStats.detailedStatus!.selesaiLpj = (currentStats.detailedStatus!.selesaiLpj || 0) + 1;
+    } else if (wasSelesaiLpj && !isSelesaiLpjNow) {
+      currentStats.detailedStatus!.selesaiLpj = Math.max(0, (currentStats.detailedStatus!.selesaiLpj || 0) - 1);
     }
     
     currentStats.lastUpdated = new Date().toISOString();
@@ -422,12 +442,20 @@ export async function updateStatsOnEdit(database: Database, oldData: any, newDat
     const oldStage = getDetailedStage(oldData);
     const newStage = getDetailedStage(newData);
     if (oldStage !== newStage) {
-      if (oldStage && currentStats.detailedStatus![oldStage] > 0) {
-        currentStats.detailedStatus![oldStage] = Math.max(0, currentStats.detailedStatus![oldStage] - 1);
+      if (oldStage && (currentStats.detailedStatus![oldStage] || 0) > 0) {
+        currentStats.detailedStatus![oldStage] = Math.max(0, (currentStats.detailedStatus![oldStage] || 0) - 1);
       }
       if (newStage) {
         currentStats.detailedStatus![newStage] = (currentStats.detailedStatus![newStage] || 0) + 1;
       }
+    }
+
+    const wasSelesaiLpjEdit = isSelesaiLpjActor(oldData);
+    const isSelesaiLpjEdit = isSelesaiLpjActor(newData);
+    if (!wasSelesaiLpjEdit && isSelesaiLpjEdit) {
+      currentStats.detailedStatus!.selesaiLpj = (currentStats.detailedStatus!.selesaiLpj || 0) + 1;
+    } else if (wasSelesaiLpjEdit && !isSelesaiLpjEdit) {
+      currentStats.detailedStatus!.selesaiLpj = Math.max(0, (currentStats.detailedStatus!.selesaiLpj || 0) - 1);
     }
 
     currentStats.lastUpdated = new Date().toISOString();
@@ -479,8 +507,11 @@ export async function updateStatsOnDelete(database: Database, actorData: any) {
       }
 
       const stage = getDetailedStage(actorData);
-      if (stage && currentStats.detailedStatus![stage] > 0) {
-        currentStats.detailedStatus![stage] = Math.max(0, currentStats.detailedStatus![stage] - 1);
+      if (stage && (currentStats.detailedStatus![stage] || 0) > 0) {
+        currentStats.detailedStatus![stage] = Math.max(0, (currentStats.detailedStatus![stage] || 0) - 1);
+      }
+      if (isSelesaiLpjActor(actorData)) {
+        currentStats.detailedStatus!.selesaiLpj = Math.max(0, (currentStats.detailedStatus!.selesaiLpj || 0) - 1);
       }
     }
 
@@ -501,7 +532,7 @@ export async function recalculateAndSaveSystemStats(database: Database) {
     gender: { laki: 0, perempuan: 0, unknown: 0 },
     verifiedGender: { 'Laki-laki': 0, 'Perempuan': 0 },
     status: { pending: 0, verified: 0, rejected: 0, finish: 0 },
-    detailedStatus: { survey: 0, verifikasi: 0, hasilVerifikasi: 0, lpj: 0, selesai: 0 },
+    detailedStatus: { survey: 0, verifikasi: 0, hasilVerifikasi: 0, lpj: 0, selesai: 0, selesaiLpj: 0 },
     kelurahan: {} as Record<string, number>,
     coordinator: {} as Record<string, number>,
     coordinatorRekening: {} as Record<string, number>,
@@ -532,6 +563,9 @@ export async function recalculateAndSaveSystemStats(database: Database) {
       const stage = getDetailedStage(actor);
       if (stage) {
         stats.detailedStatus![stage] = (stats.detailedStatus![stage] || 0) + 1;
+      }
+      if (isSelesaiLpjActor(actor)) {
+        stats.detailedStatus!.selesaiLpj = (stats.detailedStatus!.selesaiLpj || 0) + 1;
       }
 
       if (actor.coordinator) {

@@ -1266,7 +1266,7 @@ function ActorDataContent() {
           gender: { 'Laki-laki': 0, 'Perempuan': 0, unknown: 0 },
           verifiedGender: { 'Laki-laki': 0, 'Perempuan': 0 },
           status: { pending: 0, verified: 0, rejected: 0, finish: 0 },
-          detailedStatus: { survey: 0, verifikasi: 0, lpj: 0, selesai: 0 },
+          detailedStatus: { survey: 0, verifikasi: 0, lpj: 0, selesai: 0, selesaiLpj: 0 },
           kelurahan: {},
           coordinator: {},
           coordinatorRekening: {},
@@ -1314,10 +1314,13 @@ function ActorDataContent() {
               }
               
               // "LPJ" menu queries finish + readyForLPJ + !lpjNominal
-              if (s === 'finish' && actor.readyForLPJ && !actor.lpjNominal) stats.detailedStatus.lpj++
+              if (s === 'finish' && actor.readyForLPJ && (!actor.lpjNominal || Number(actor.lpjNominal) <= 0)) stats.detailedStatus.lpj++
               
-              // "Selesai" menu queries finish (that are not pending LPJ)
-              if (s === 'finish' && (!actor.readyForLPJ || actor.lpjNominal)) stats.detailedStatus.selesai++
+              // "Selesai" (Input Rekening) retains all finish that are not pending LPJ
+              if (s === 'finish' && (!actor.readyForLPJ || (actor.lpjNominal && Number(actor.lpjNominal) > 0))) stats.detailedStatus.selesai++
+
+              // "Data Selesai" menu (/finish) queries finish + lpjNominal > 0
+              if (s === 'finish' && actor.lpjNominal && Number(actor.lpjNominal) > 0) stats.detailedStatus.selesaiLpj++
 
               if (actor.coordinator) {
                 const rawCoord = actor.coordinator.toUpperCase().trim()

@@ -152,19 +152,22 @@ export default function LPJPage() {
         return
     }
 
+    const lpjDoneAt = new Date().toISOString()
+    const existingActor = allActorsRaw?.find(a => a.id === actorId)
     const actorRef = ref(database, `businessActors/${actorId}`)
     await updateDocumentNonBlocking(actorRef, { 
       status: 'finish',
       lpjNominal: numNominal,
-      lpjDoneAt: new Date().toISOString()
+      lpjDoneAt
     })
 
     // Update global stats
-    import("@/lib/stats-service").then(({ updateStatsOnStatusChange }) => {
-      // Find actor for metadata
-      const actorObj = { id: actorId, status: 'lpj_pending' }; // Minimal fallback
-      updateStatsOnStatusChange(database, 'lpj_pending', 'finish', actorObj).catch(e => console.error(e));
-    });
+    if (existingActor) {
+      import("@/lib/stats-service").then(({ updateStatsOnStatusChange }) => {
+        const updatedActor = { ...existingActor, status: 'finish', lpjNominal: numNominal, lpjDoneAt };
+        updateStatsOnStatusChange(database, existingActor, updatedActor, updatedActor).catch(e => console.error(e));
+      });
+    }
     
     logActivity({
       query: `SIMPAN LPJ: ${fullName} (Rp${numNominal})`,

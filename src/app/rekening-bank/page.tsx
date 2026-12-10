@@ -248,6 +248,18 @@ function RekeningBankContent() {
       }
     })
 
+    // Update global stats sequentially so detailedStatus.lpj reflects forwarded data immediately
+    import("@/lib/stats-service").then(async ({ updateStatsOnStatusChange }) => {
+      for (const actor of targetActors) {
+        try {
+          const updatedActor = { ...actor, readyForLPJ: true, lpjEntryDate: now, lpjNominal: undefined }
+          await updateStatsOnStatusChange(database, actor, updatedActor, updatedActor)
+        } catch (e) {
+          console.error(e)
+        }
+      }
+    })
+
     if (searchIndexData.some(item => targetIds.has(item.id))) {
       setSearchIndexData(prev => {
         const updated = prev.map(item =>
@@ -315,6 +327,11 @@ function RekeningBankContent() {
           return updated
         })
       }
+
+      import("@/lib/stats-service").then(({ updateStatsOnStatusChange }) => {
+        const updatedActor = { ...actor, readyForLPJ: true, lpjEntryDate: nowIso, lpjNominal: undefined }
+        updateStatsOnStatusChange(database, actor, updatedActor, updatedActor).catch(e => console.error(e))
+      })
     } else {
       const parsed = actor.lpjEntryDate ? new Date(actor.lpjEntryDate) : null
       submitDate = parsed && !isNaN(parsed.getTime()) ? parsed : new Date()

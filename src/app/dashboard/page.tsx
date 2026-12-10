@@ -26,7 +26,8 @@ import {
   Users,
   UserX,
   CreditCard,
-  MapPin
+  MapPin,
+  CheckCircle2
 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import React, { useEffect, useMemo, useState, useRef } from "react"
@@ -213,6 +214,9 @@ export default function DashboardStatsPage() {
     if (selectedFilter.filterType === 'verifikasi_dinas' || selectedFilter.filterType === 'hasil_verifikasi') {
       return query(baseRef, orderByChild('status'), equalTo('verified_dinas'))
     }
+    if (selectedFilter.filterType === 'lpj' || selectedFilter.filterType === 'data_selesai' || selectedFilter.filterType === 'selesai') {
+      return query(baseRef, orderByChild('status'), equalTo('finish'))
+    }
     return baseRef
   }, [database, selectedFilter])
 
@@ -231,6 +235,7 @@ export default function DashboardStatsPage() {
         verifikasiDinas: systemStats.detailedStatus?.verifikasi || 0,
         hasilVerifikasi: systemStats.detailedStatus?.hasilVerifikasi || 0,
         lpj: systemStats.detailedStatus?.lpj || 0,
+        selesaiLpj: systemStats.detailedStatus?.selesaiLpj || 0,
         selesai: (systemStats.detailedStatus?.selesai || 0) + (systemStats.detailedStatus?.lpj || 0) || systemStats.status?.finish || 0,
       }
     }
@@ -245,6 +250,7 @@ export default function DashboardStatsPage() {
       verifikasiDinas: 0,
       hasilVerifikasi: 0,
       lpj: 0,
+      selesaiLpj: 0,
       selesai: 0,
     }
   }, [systemStats])
@@ -274,10 +280,16 @@ export default function DashboardStatsPage() {
   handleSyncStatsRef.current = handleSyncStats;
 
   // Auto-Sync Execution synchronized with systemStats.lastUpdated (every 5 minutes)
+  // Also triggers immediate sync if detailedStatus.selesaiLpj is missing from cached stats
   useEffect(() => {
     const SYNC_INTERVAL_SEC = 300; // 5 menit
 
     const checkAndSync = () => {
+      if (!systemStats) return;
+      if (systemStats.detailedStatus?.selesaiLpj === undefined) {
+        handleSyncStatsRef.current(true);
+        return;
+      }
       if (!systemStats?.lastUpdated) return;
       const lastTime = new Date(systemStats.lastUpdated).getTime();
       if (isNaN(lastTime)) return;
@@ -291,7 +303,7 @@ export default function DashboardStatsPage() {
     checkAndSync();
     const timer = setInterval(checkAndSync, 30000); // Check every 30s
     return () => clearInterval(timer);
-  }, [systemStats?.lastUpdated, database]);
+  }, [systemStats?.lastUpdated, systemStats?.detailedStatus?.selesaiLpj, database]);
 
   const combinedKuotaData = useMemo(() => {
     if (!kuotaData) return []
@@ -386,6 +398,14 @@ export default function DashboardStatsPage() {
 
     if (type === "hasil_verifikasi") {
       return modalData.filter(d => (d.status || "") === 'verified_dinas' && d.hasilVerifikasiDinas === 'Lolos' && Boolean(d.berkasDinasVerified) && !isCancelDinas(d))
+    }
+
+    if (type === "lpj") {
+      return modalData.filter(d => (d.status || "") === 'finish' && Boolean(d.readyForLPJ) && (!d.lpjNominal || Number(d.lpjNominal) <= 0) && !isCancelDinas(d))
+    }
+
+    if (type === "data_selesai") {
+      return modalData.filter(d => (d.status || "") === 'finish' && Boolean(d.lpjNominal) && Number(d.lpjNominal) > 0 && !isCancelDinas(d))
     }
 
     if (type === "selesai") {
@@ -526,6 +546,40 @@ export default function DashboardStatsPage() {
         barPercent: Number(getPercentage(statsValues.selesai, verified)),
         filterType: "selesai",
         filterName: "Tahap 4: Input Rekening Bank Selesai"
+      },
+      {
+        id: "lpj",
+        title: "LPJ",
+        value: statsValues.lpj,
+        sublabel: "Menu Pelaporan LPJ",
+        percentage: `${getPercentage(statsValues.lpj, verified)}%`,
+        icon: BookOpen,
+        iconBg: "bg-amber-50 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-200/60 dark:border-amber-500/30",
+        badgeColor: "bg-amber-50 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300 border border-amber-200/60 dark:border-amber-500/30",
+        accentBorder: "hover:border-amber-400/80 dark:hover:border-amber-500/80 group-hover:shadow-amber-500/10",
+        barColor: "bg-amber-500",
+        barHex: "#f59e0b",
+        barPercent: Number(getPercentage(statsValues.lpj, verified)),
+        filterType: "lpj",
+        filterName: "Data Menu LPJ",
+        targetUrl: "/lpj"
+      },
+      {
+        id: "data_selesai",
+        title: "Selesai",
+        value: statsValues.selesaiLpj,
+        sublabel: "Menu Data Selesai",
+        percentage: `${getPercentage(statsValues.selesaiLpj, verified)}%`,
+        icon: CheckCircle2,
+        iconBg: "bg-teal-50 dark:bg-teal-500/20 text-teal-600 dark:text-teal-400 border border-teal-200/60 dark:border-teal-500/30",
+        badgeColor: "bg-teal-50 text-teal-700 dark:bg-teal-500/20 dark:text-teal-300 border border-teal-200/60 dark:border-teal-500/30",
+        accentBorder: "hover:border-teal-400/80 dark:hover:border-teal-500/80 group-hover:shadow-teal-500/10",
+        barColor: "bg-teal-500",
+        barHex: "#14b8a6",
+        barPercent: Number(getPercentage(statsValues.selesaiLpj, verified)),
+        filterType: "data_selesai",
+        filterName: "Data Menu Selesai",
+        targetUrl: "/finish"
       },
       {
         id: "rejected",
@@ -704,7 +758,7 @@ export default function DashboardStatsPage() {
       {/* ─── BOTTOM SECTION: CONDITIONAL VIEWS BY TAB ─── */}
       {activeTab === 'details' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch animate-in fade-in duration-300">
-          {/* ─── KIRI (lg:col-span-7): 8 KARTU STATISTIK REALTIME ─── */}
+          {/* ─── KIRI (lg:col-span-7): 10 KARTU STATISTIK REALTIME ─── */}
           <div className="lg:col-span-7 xl:col-span-7 rounded-2xl sm:rounded-[28px] bg-white dark:bg-slate-800/90 border border-slate-100 dark:border-slate-800 p-4 sm:p-6 space-y-3.5 sm:space-y-4 shadow-sm flex flex-col justify-between">
             <div>
               {/* Header */}
@@ -725,7 +779,7 @@ export default function DashboardStatsPage() {
                 </div>
               </div>
 
-              {/* 8 Grid Kartu Statistik */}
+              {/* 10 Grid Kartu Statistik */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 pt-3">
                 {metricCards.map((card, idx) => {
                   const Icon = card.icon
@@ -734,8 +788,8 @@ export default function DashboardStatsPage() {
                   return (
                     <div
                       key={card.id}
-                      onClick={() => setSelectedFilter({ name: card.filterName, filterType: card.filterType })}
-                      style={{ animationDelay: `${Math.min(idx, 8) * 45}ms` }}
+                      onClick={() => setSelectedFilter({ name: card.filterName, filterType: card.filterType, targetUrl: (card as any).targetUrl })}
+                      style={{ animationDelay: `${Math.min(idx, 10) * 45}ms` }}
                       className={cn(
                         "simpu-stat-card relative overflow-hidden p-3.5 rounded-2xl bg-card border transition-all duration-200 cursor-pointer active:scale-[0.97] group flex flex-col justify-between shadow-sm hover:shadow-lg hover:-translate-y-0.5",
                         isDanger ? "[--stat:var(--destructive)]" : "[--stat:var(--primary)]",
@@ -1228,6 +1282,14 @@ export default function DashboardStatsPage() {
                             ) : d.status === 'verified_dinas' && d.hasilVerifikasiDinas === 'Lolos' && d.berkasDinasVerified ? (
                               <span className="text-[10px] uppercase font-black tracking-wider px-2 py-0.5 rounded-full border bg-teal-100 text-teal-700 border-teal-300 dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-800">
                                 HASIL VERIFIKASI
+                              </span>
+                            ) : d.status === 'finish' && d.lpjNominal && Number(d.lpjNominal) > 0 ? (
+                              <span className="text-[10px] uppercase font-black tracking-wider px-2 py-0.5 rounded-full border bg-teal-100 text-teal-700 border-teal-300 dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-800">
+                                SELESAI (LPJ)
+                              </span>
+                            ) : d.status === 'finish' && d.readyForLPJ ? (
+                              <span className="text-[10px] uppercase font-black tracking-wider px-2 py-0.5 rounded-full border bg-amber-100 text-amber-700 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800">
+                                ANTRIAN LPJ
                               </span>
                             ) : d.status === 'finish' ? (
                               <span className="text-[10px] uppercase font-black tracking-wider px-2 py-0.5 rounded-full border bg-sky-100 text-sky-700 border-sky-300 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800">
