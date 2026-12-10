@@ -1,15 +1,15 @@
 "use client"
 
-import { useState, useEffect, Suspense } from "react"
+import { useState, useEffect, useRef, Suspense } from "react"
 import { useMemoFirebase, useList, useUser, useDatabase, updateDocumentNonBlocking, useObject, deleteDocumentNonBlocking } from "@/firebase"
-import { ref, query, equalTo, orderByChild } from "firebase/database"
+import { ref, query, equalTo, orderByChild, get } from "firebase/database"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
-import { Printer, Edit3, Loader2, Save, RotateCcw, User, CreditCard, History, Building2, MapPin, BadgeCheck, FileText, Search, Trash2, Folder, FileSpreadsheet, MessageCircle } from "lucide-react"
+import { Printer, Edit3, Loader2, Save, RotateCcw, User, CreditCard, History, Building2, MapPin, BadgeCheck, FileText, Search, Trash2, Folder, FileSpreadsheet, MessageCircle, FileDown } from "lucide-react"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { Skeleton } from "@/components/ui/skeleton"
 import { BusinessActor } from "../lib/types"
@@ -51,6 +51,8 @@ function FinishContent() {
   const [editNik, setEditNik] = useState("")
   const [editPob, setEditPob] = useState("")
   const [editDob, setEditDob] = useState("")
+  const [generatingPdfId, setGeneratingPdfId] = useState<string | null>(null)
+  const systemUsersCacheRef = useRef<any[] | null>(null)
 
   useEffect(() => {
     const t = setTimeout(() => setSearchQuery(searchInput), 250)
@@ -153,6 +155,71 @@ function FinishContent() {
         })
         .sort((a, b) => (a.fullName || "").localeCompare(b.fullName || ""))
     : undefined
+
+  // ── Generate PDF Data Pengajuan (A4 Lengkap + KOP Tunas Bangsa + Foto Survey) ──
+  const handleGeneratePdfPengajuan = async (actor: BusinessActor) => {
+    if (!database || generatingPdfId) return
+    setGeneratingPdfId(actor.id)
+    toast({
+      title: "Menyiapkan PDF Data Pengajuan",
+      description: `Mengambil data lengkap & foto survey untuk ${actor.fullName}...`,
+    })
+
+    try {
+      const [actorSnap, surveyPhoto, systemUsers] = await Promise.all([
+        get(ref(database, `businessActors/${actor.id}`)).catch(() => null),
+        import("@/lib/survey-photo-service").then(({ getSurveyPhoto }) =>
+          getSurveyPhoto(database, actor.id, actor)
+        ),
+        (async () => {
+          if (systemUsersCacheRef.current) return systemUsersCacheRef.current
+          try {
+            const usersSnap = await get(ref(database, "system_users"))
+            if (usersSnap.exists()) {
+              const val = usersSnap.val() || {}
+              const list = Object.entries(val).map(([id, item]: [string, any]) => ({
+                ...item,
+                id,
+              }))
+              systemUsersCacheRef.current = list
+              return list
+            }
+          } catch {}
+          return []
+        })(),
+      ])
+
+      const fullActor: BusinessActor = actorSnap?.exists()
+        ? { ...actor, ...actorSnap.val(), id: actor.id }
+        : actor
+
+      const finalPhoto =
+        surveyPhoto ||
+        (await import("@/lib/survey-photo-service").then(({ getSurveyPhoto }) =>
+          getSurveyPhoto(database, actor.id, fullActor)
+        ))
+
+      const { generateDataPengajuanPdf } = await import("@/lib/pengajuan-pdf-generator")
+      await generateDataPengajuanPdf(fullActor, {
+        surveyPhoto: finalPhoto,
+        systemUsers,
+      })
+
+      toast({
+        title: "PDF Berhasil Dibuat",
+        description: `Dokumen A4 Data Pengajuan untuk ${fullActor.fullName} telah diunduh.`,
+      })
+    } catch (error: any) {
+      console.error("Gagal generate PDF data pengajuan:", error)
+      toast({
+        variant: "destructive",
+        title: "Gagal Generate PDF",
+        description: error?.message || "Terjadi kesalahan saat menyusun PDF data pengajuan.",
+      })
+    } finally {
+      setGeneratingPdfId(null)
+    }
+  }
 
   // ── Print ─────────────────────────────────────────────────────────────────
   const handlePrintActor = (actor: BusinessActor) => {
@@ -730,6 +797,30 @@ ${(a.verificationLocationDinas || a.verificationLocation) ? `
                     <div className="text-[9px] font-black uppercase bg-green-500 text-white w-full justify-center shrink-0 mt-auto rounded-full py-0.5 px-2 flex items-center">
                       SELESAI
                     </div>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={generatingPdfId === actor.id}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        handleGeneratePdfPengajuan(actor)
+                      }}
+                      className="w-full h-auto min-h-[28px] py-1 px-2 text-[9.5px] leading-tight font-bold border-blue-200 bg-blue-50/70 text-blue-700 hover:bg-blue-600 hover:text-white hover:border-blue-600 dark:border-blue-800 dark:bg-blue-950/40 dark:text-blue-300 transition-all rounded-lg flex items-center justify-center gap-1 shrink-0 whitespace-normal text-center"
+                      title="Generate PDF Data Pengajuan Lengkap (A4)"
+                    >
+                      {generatingPdfId === actor.id ? (
+                        <>
+                          <Loader2 className="w-3 h-3 animate-spin shrink-0" />
+                          <span>Memproses PDF...</span>
+                        </>
+                      ) : (
+                        <>
+                          <FileDown className="w-3 h-3 shrink-0" />
+                          <span>Generate PDF Data Pengajuan</span>
+                        </>
+                      )}
+                    </Button>
                   </CardContent>
                 </Card>
               ))}
@@ -769,14 +860,29 @@ ${(a.verificationLocationDinas || a.verificationLocation) ? `
                 </DialogTitle>
                 <div className="flex flex-wrap gap-2">
                   {!isEditMode && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handlePrintActor(viewingActor)}
-                      className="border-green-600 text-green-700 font-bold hover:bg-green-50"
-                    >
-                      <Printer className="w-4 h-4 mr-2" /> Cetak Data Pengajuan
-                    </Button>
+                    <>
+                      <Button
+                        size="sm"
+                        disabled={generatingPdfId === viewingActor.id}
+                        onClick={() => handleGeneratePdfPengajuan(viewingActor)}
+                        className="bg-blue-600 hover:bg-blue-700 text-white font-bold"
+                      >
+                        {generatingPdfId === viewingActor.id ? (
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        ) : (
+                          <FileDown className="w-4 h-4 mr-2" />
+                        )}
+                        Generate PDF Data Pengajuan
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handlePrintActor(viewingActor)}
+                        className="border-green-600 text-green-700 font-bold hover:bg-green-50"
+                      >
+                        <Printer className="w-4 h-4 mr-2" /> Cetak Data Pengajuan
+                      </Button>
+                    </>
                   )}
                   {isAdmin && (
                     <Button
