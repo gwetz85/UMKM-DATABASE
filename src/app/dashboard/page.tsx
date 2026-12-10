@@ -113,6 +113,7 @@ export default function DashboardStatsPage() {
   const [expandedActorId, setExpandedActorId] = useState<string | null>(null)
   const [detailActor, setDetailActor] = useState<BusinessActor | null>(null)
   const [activeTab, setActiveTab] = useState<'details' | 'alur' | 'kuota' | 'aktivitas'>('details')
+  const [metricCategory, setMetricCategory] = useState<'all' | 'berkas' | 'keuangan' | 'gender'>('all')
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -469,96 +470,102 @@ export default function DashboardStatsPage() {
     return [
       {
         id: "total",
+        category: "berkas" as const,
         title: "Total Berkas",
         value: statsValues.total,
         sublabel: "Data Terkini",
         percentage: "100%",
         icon: Building2,
-        iconBg: "bg-indigo-50 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-500/30",
-        badgeColor: "bg-indigo-50 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-500/30",
-        accentBorder: "hover:border-indigo-400/80 dark:hover:border-indigo-500/80 group-hover:shadow-indigo-500/10",
-        barColor: "bg-indigo-500",
-        barHex: "#6366f1",
+        cardBorder: "border-blue-200/80 dark:border-blue-800/60 hover:border-blue-400 dark:hover:border-blue-500",
+        cornerGlow: "bg-blue-500/[0.06]",
+        iconBg: "bg-blue-50 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-200/60 dark:border-blue-500/30",
+        badgeColor: "bg-blue-50 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300",
+        barColor: "bg-blue-600",
         barPercent: 100,
         filterType: "total",
         filterName: "Total Seluruh Berkas UMKM"
       },
       {
         id: "verified",
+        category: "berkas" as const,
         title: "Terverifikasi",
         value: statsValues.verified,
         sublabel: "Lolos Verifikasi",
         percentage: `${getPercentage(statsValues.verified, total)}%`,
         icon: UserCheck,
+        cardBorder: "border-emerald-200/80 dark:border-emerald-800/60 hover:border-emerald-400 dark:hover:border-emerald-500",
+        cornerGlow: "bg-emerald-500/[0.06]",
         iconBg: "bg-emerald-50 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-500/30",
-        badgeColor: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-500/30",
-        accentBorder: "hover:border-emerald-400/80 dark:hover:border-emerald-500/80 group-hover:shadow-emerald-500/10",
+        badgeColor: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300",
         barColor: "bg-emerald-500",
-        barHex: "#10b981",
         barPercent: Number(getPercentage(statsValues.verified, total)),
         filterType: "verified",
         filterName: "Data Terverifikasi"
       },
       {
         id: "survey_dinas",
+        category: "berkas" as const,
         title: "Survey Dinas",
         value: statsValues.surveyDinas,
         sublabel: "Tahap 1 Lapangan",
         percentage: `${getPercentage(statsValues.surveyDinas, verified)}%`,
         icon: ClipboardCheck,
-        iconBg: "bg-purple-50 dark:bg-purple-500/20 text-purple-600 dark:text-purple-400 border border-purple-200/60 dark:border-purple-500/30",
-        badgeColor: "bg-purple-50 text-purple-700 dark:bg-purple-500/20 dark:text-purple-300 border border-purple-200/60 dark:border-purple-500/30",
-        accentBorder: "hover:border-purple-400/80 dark:hover:border-purple-500/80 group-hover:shadow-purple-500/10",
-        barColor: "bg-purple-500",
-        barHex: "#a855f7",
+        cardBorder: "border-slate-200/90 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500",
+        cornerGlow: "bg-slate-400/[0.07]",
+        iconBg: "bg-slate-100 dark:bg-slate-700/60 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-600",
+        badgeColor: "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300",
+        barColor: "bg-slate-400",
         barPercent: Number(getPercentage(statsValues.surveyDinas, verified)),
         filterType: "survey_dinas",
         filterName: "Tahap 1: Survey Dinas Lapangan"
       },
       {
         id: "verifikasi_dinas",
+        category: "berkas" as const,
         title: "Verifikasi Dinas",
         value: statsValues.verifikasiDinas,
         sublabel: "Tahap 2 Cek Berkas",
         percentage: `${getPercentage(statsValues.verifikasiDinas, verified)}%`,
         icon: FileText,
-        iconBg: "bg-blue-50 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-200/60 dark:border-blue-500/30",
-        badgeColor: "bg-blue-50 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300 border border-blue-200/60 dark:border-blue-500/30",
-        accentBorder: "hover:border-blue-400/80 dark:hover:border-blue-500/80 group-hover:shadow-blue-500/10",
-        barColor: "bg-blue-500",
-        barHex: "#3b82f6",
+        cardBorder: "border-slate-200/90 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500",
+        cornerGlow: "bg-slate-400/[0.07]",
+        iconBg: "bg-slate-100 dark:bg-slate-700/60 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-600",
+        badgeColor: "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300",
+        barColor: "bg-slate-400",
         barPercent: Number(getPercentage(statsValues.verifikasiDinas, verified)),
         filterType: "verifikasi_dinas",
         filterName: "Tahap 2: Verifikasi Berkas Dinas"
       },
       {
         id: "selesai",
+        category: "keuangan" as const,
         title: "Input Rekening",
         value: statsValues.selesai,
         sublabel: "Tahap 4 Final Bank",
         percentage: `${getPercentage(statsValues.selesai, verified)}%`,
         icon: CreditCard,
-        iconBg: "bg-sky-50 dark:bg-sky-500/20 text-sky-600 dark:text-sky-400 border border-sky-200/60 dark:border-sky-500/30",
-        badgeColor: "bg-sky-50 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300 border border-sky-200/60 dark:border-sky-500/30",
-        accentBorder: "hover:border-sky-400/80 dark:hover:border-sky-500/80 group-hover:shadow-sky-500/10",
-        barColor: "bg-sky-500",
-        barHex: "#0ea5e9",
+        cardBorder: "border-blue-200/80 dark:border-blue-800/60 hover:border-blue-400 dark:hover:border-blue-500",
+        cornerGlow: "bg-blue-500/[0.06]",
+        iconBg: "bg-blue-50 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-200/60 dark:border-blue-500/30",
+        badgeColor: "bg-blue-50 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300",
+        barColor: "bg-blue-600",
         barPercent: Number(getPercentage(statsValues.selesai, verified)),
         filterType: "selesai",
         filterName: "Tahap 4: Input Rekening Bank Selesai"
       },
       {
         id: "lpj",
+        category: "keuangan" as const,
         title: "LPJ",
         value: statsValues.lpj,
         sublabel: "Menu Pelaporan LPJ",
         percentage: `${getPercentage(statsValues.lpj, verified)}%`,
         icon: BookOpen,
-        iconBg: "bg-amber-50 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-200/60 dark:border-amber-500/30",
-        badgeColor: "bg-amber-50 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300 border border-amber-200/60 dark:border-amber-500/30",
-        accentBorder: "hover:border-amber-400/80 dark:hover:border-amber-500/80 group-hover:shadow-amber-500/10",
-        barColor: "bg-amber-500",
-        barHex: "#f59e0b",
+        cardBorder: "border-indigo-200/80 dark:border-indigo-800/60 hover:border-indigo-400 dark:hover:border-indigo-500",
+        cornerGlow: "bg-indigo-500/[0.06]",
+        iconBg: "bg-indigo-50 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-500/30",
+        badgeColor: "bg-indigo-50 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300",
+        barColor: "bg-indigo-600",
         barPercent: Number(getPercentage(statsValues.lpj, verified)),
         filterType: "lpj",
         filterName: "Data Menu LPJ",
@@ -566,16 +573,17 @@ export default function DashboardStatsPage() {
       },
       {
         id: "data_selesai",
+        category: "keuangan" as const,
         title: "Selesai",
         value: statsValues.selesaiLpj,
         sublabel: "Menu Data Selesai",
         percentage: `${getPercentage(statsValues.selesaiLpj, verified)}%`,
         icon: CheckCircle2,
-        iconBg: "bg-teal-50 dark:bg-teal-500/20 text-teal-600 dark:text-teal-400 border border-teal-200/60 dark:border-teal-500/30",
-        badgeColor: "bg-teal-50 text-teal-700 dark:bg-teal-500/20 dark:text-teal-300 border border-teal-200/60 dark:border-teal-500/30",
-        accentBorder: "hover:border-teal-400/80 dark:hover:border-teal-500/80 group-hover:shadow-teal-500/10",
-        barColor: "bg-teal-500",
-        barHex: "#14b8a6",
+        cardBorder: "border-emerald-200/80 dark:border-emerald-800/60 hover:border-emerald-400 dark:hover:border-emerald-500",
+        cornerGlow: "bg-emerald-500/[0.06]",
+        iconBg: "bg-emerald-50 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-500/30",
+        badgeColor: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300",
+        barColor: "bg-emerald-500",
         barPercent: Number(getPercentage(statsValues.selesaiLpj, verified)),
         filterType: "data_selesai",
         filterName: "Data Menu Selesai",
@@ -583,54 +591,66 @@ export default function DashboardStatsPage() {
       },
       {
         id: "rejected",
+        category: "keuangan" as const,
         title: "Cancell / Ditolak",
         value: statsValues.rejected,
         sublabel: "Admin & Dinas",
         percentage: `${getPercentage(statsValues.rejected, total)}%`,
         icon: UserX,
-        iconBg: "bg-rose-50 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-200/60 dark:border-rose-500/30",
-        badgeColor: "bg-rose-50 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300 border border-rose-200/60 dark:border-rose-500/30",
-        accentBorder: "hover:border-rose-400/80 dark:hover:border-rose-500/80 group-hover:shadow-rose-500/10",
+        cardBorder: "border-rose-200/90 dark:border-rose-800/60 bg-rose-50/25 dark:bg-rose-950/15 hover:border-rose-400 dark:hover:border-rose-500",
+        cornerGlow: "bg-rose-500/[0.07]",
+        iconBg: "bg-rose-50 dark:bg-rose-500/20 text-rose-500 dark:text-rose-400 border border-rose-200/60 dark:border-rose-500/30",
+        badgeColor: "bg-rose-50 text-rose-600 dark:bg-rose-500/20 dark:text-rose-300",
         barColor: "bg-rose-500",
-        barHex: "#f43f5e",
         barPercent: Number(getPercentage(statsValues.rejected, total)),
         filterType: "rejected",
         filterName: "Data Dibatalkan & Ditolak"
       },
       {
         id: "laki",
+        category: "gender" as const,
         title: "Laki-Laki",
         value: statsValues.laki,
         sublabel: "Proporsi Gender",
         percentage: `${getPercentage(statsValues.laki, total)}%`,
         icon: Users,
-        iconBg: "bg-cyan-50 dark:bg-cyan-500/20 text-cyan-600 dark:text-cyan-400 border border-cyan-200/60 dark:border-cyan-500/30",
-        badgeColor: "bg-cyan-50 text-cyan-700 dark:bg-cyan-500/20 dark:text-cyan-300 border border-cyan-200/60 dark:border-cyan-500/30",
-        accentBorder: "hover:border-cyan-400/80 dark:hover:border-cyan-500/80 group-hover:shadow-cyan-500/10",
-        barColor: "bg-cyan-500",
-        barHex: "#06b6d4",
+        cardBorder: "border-sky-200/80 dark:border-sky-800/60 hover:border-sky-400 dark:hover:border-sky-500",
+        cornerGlow: "bg-sky-500/[0.06]",
+        iconBg: "bg-sky-50 dark:bg-sky-500/20 text-sky-600 dark:text-sky-400 border border-sky-200/60 dark:border-sky-500/30",
+        badgeColor: "bg-sky-50 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300",
+        barColor: "bg-sky-500",
         barPercent: Number(getPercentage(statsValues.laki, total)),
         filterType: "laki",
         filterName: "Pelaku Usaha Laki-Laki"
       },
       {
         id: "perempuan",
+        category: "gender" as const,
         title: "Perempuan",
         value: statsValues.perempuan,
         sublabel: "Proporsi Gender",
         percentage: `${getPercentage(statsValues.perempuan, total)}%`,
         icon: Users,
+        cardBorder: "border-pink-200/80 dark:border-pink-800/60 hover:border-pink-400 dark:hover:border-pink-500",
+        cornerGlow: "bg-pink-500/[0.06]",
         iconBg: "bg-pink-50 dark:bg-pink-500/20 text-pink-600 dark:text-pink-400 border border-pink-200/60 dark:border-pink-500/30",
-        badgeColor: "bg-pink-50 text-pink-700 dark:bg-pink-500/20 dark:text-pink-300 border border-pink-200/60 dark:border-pink-500/30",
-        accentBorder: "hover:border-pink-400/80 dark:hover:border-pink-500/80 group-hover:shadow-pink-500/10",
+        badgeColor: "bg-pink-50 text-pink-700 dark:bg-pink-500/20 dark:text-pink-300",
         barColor: "bg-pink-500",
-        barHex: "#ec4899",
         barPercent: Number(getPercentage(statsValues.perempuan, total)),
         filterType: "perempuan",
         filterName: "Pelaku Usaha Perempuan"
       }
     ]
   }, [statsValues])
+
+  const visibleMetricCards = useMemo(() => {
+    if (metricCategory === 'all') return metricCards
+    return metricCards.filter(card => card.category === metricCategory)
+  }, [metricCards, metricCategory])
+
+  const maxKelurahanCount = useMemo(() => {
+    return Math.max(1, ...kelurahanStats.map(k => k.count))
+  }, [kelurahanStats])
 
 
   const dinasStageCards = [
@@ -702,41 +722,33 @@ export default function DashboardStatsPage() {
 
   return (
     <div className="w-full space-y-4 sm:space-y-6 animate-in fade-in duration-500">
-      {/* ─── TOP SECTION: HERO BANNER + STATISTICS OVERVIEW ─── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-6 items-stretch">
-        {/* Left Bento: Real-time Weather & Air Quality Widget */}
+      {/* ─── TOP SECTION: WEATHER & PRAYER WIDGETS ─── */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
         <div className="lg:col-span-6 xl:col-span-6 flex flex-col">
           <WeatherWidget className="w-full h-full min-h-[170px] sm:min-h-[220px]" />
         </div>
 
-        {/* Right Bento: Real-time Prayer Times Widget (Tanjungpinang, Kepri) */}
         <div className="lg:col-span-6 xl:col-span-6 flex flex-col">
           <PrayerWidget className="w-full h-full min-h-[170px] sm:min-h-[220px]" />
         </div>
       </div>
 
-      {/* ─── MIDDLE SECTION: TAB PILLS ─── */}
-      <div className="pt-1">
-        {/* Tab Pills */}
+      {/* ─── SUB-VIEW SWITCHER (Shown when viewing Alur or Kuota tabs) ─── */}
+      {activeTab !== 'details' && (
         <div className="flex items-center gap-2 overflow-x-auto pb-1 pt-1 no-scrollbar">
           <button
             onClick={() => setActiveTab('details')}
-            className={cn(
-              "px-5 py-2 rounded-full text-xs font-bold transition-all shrink-0 active:scale-95 shadow-2xs",
-              activeTab === 'details'
-                ? "bg-sky-500 text-white dark:bg-sky-600 dark:text-white shadow-sm font-extrabold"
-                : "bg-slate-100 text-slate-700 hover:bg-slate-200 hover:text-slate-900 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white border border-slate-200/80 dark:border-slate-700"
-            )}
+            className="px-4 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 active:scale-95 bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700"
           >
-            Statistik & Kelurahan
+            &larr; Statistik & Kelurahan
           </button>
           <button
             onClick={() => setActiveTab('alur')}
             className={cn(
-              "px-5 py-2 rounded-full text-xs font-bold transition-all shrink-0 active:scale-95 shadow-2xs",
+              "px-4 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 active:scale-95",
               activeTab === 'alur'
-                ? "bg-sky-500 text-white dark:bg-sky-600 dark:text-white shadow-sm font-extrabold"
-                : "bg-slate-100 text-slate-700 hover:bg-slate-200 hover:text-slate-900 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white border border-slate-200/80 dark:border-slate-700"
+                ? "bg-blue-700 text-white shadow-xs font-extrabold"
+                : "bg-white text-slate-600 hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700"
             )}
           >
             Alur Berkas & Verifikasi
@@ -744,32 +756,32 @@ export default function DashboardStatsPage() {
           <button
             onClick={() => setActiveTab('kuota')}
             className={cn(
-              "px-5 py-2 rounded-full text-xs font-bold transition-all shrink-0 active:scale-95 shadow-2xs",
+              "px-4 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 active:scale-95",
               activeTab === 'kuota'
-                ? "bg-sky-500 text-white dark:bg-sky-600 dark:text-white shadow-sm font-extrabold"
-                : "bg-slate-100 text-slate-700 hover:bg-slate-200 hover:text-slate-900 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white border border-slate-200/80 dark:border-slate-700"
+                ? "bg-blue-700 text-white shadow-xs font-extrabold"
+                : "bg-white text-slate-600 hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700"
             )}
           >
             Data Wilayah & Kuota
           </button>
         </div>
-      </div>
+      )}
 
       {/* ─── BOTTOM SECTION: CONDITIONAL VIEWS BY TAB ─── */}
       {activeTab === 'details' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch animate-in fade-in duration-300">
-          {/* ─── KIRI (lg:col-span-7): 10 KARTU STATISTIK REALTIME ─── */}
-          <div className="lg:col-span-7 xl:col-span-7 rounded-2xl sm:rounded-[28px] bg-white dark:bg-slate-800/90 border border-slate-100 dark:border-slate-800 p-4 sm:p-6 space-y-3.5 sm:space-y-4 shadow-sm flex flex-col justify-between">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch animate-in fade-in duration-300">
+          {/* ─── KIRI (lg:col-span-8): 10 KARTU STATISTIK REALTIME ─── */}
+          <div className="lg:col-span-8 rounded-[24px] bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 space-y-4 shadow-sm flex flex-col justify-between">
             <div>
-              {/* Header */}
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+              {/* Header with Category Filter Pills */}
+              <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2">
-                    <h3 className="text-base font-black text-slate-900 dark:text-white">
+                    <h3 className="text-base font-black text-slate-900 dark:text-white tracking-tight">
                       Statistik Data UMKM
                     </h3>
-                    <span className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-500/30 shadow-2xs">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0 inline-block shadow-xs shadow-emerald-500/50" />
+                    <span className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-500/30">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0 inline-block" />
                       Realtime
                     </span>
                   </div>
@@ -777,56 +789,77 @@ export default function DashboardStatsPage() {
                     Klik kartu metrik untuk melihat daftar data pelaku usaha secara langsung
                   </p>
                 </div>
+
+                {/* Category Filter Pills */}
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                  {[
+                    { key: 'all' as const, label: 'Semua (10)' },
+                    { key: 'berkas' as const, label: 'Berkas & Verifikasi (4)' },
+                    { key: 'keuangan' as const, label: 'Keuangan & LPJ (4)' },
+                    { key: 'gender' as const, label: 'Demografi Gender (2)' },
+                  ].map(pill => (
+                    <button
+                      key={pill.key}
+                      onClick={() => setMetricCategory(pill.key)}
+                      className={cn(
+                        "px-3 py-1.5 rounded-full text-[11px] font-bold transition-all shrink-0 active:scale-95 border",
+                        metricCategory === pill.key
+                          ? "bg-blue-700 text-white border-blue-700 shadow-xs"
+                          : "bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700"
+                      )}
+                    >
+                      {pill.label}
+                    </button>
+                  ))}
+                </div>
               </div>
 
-              {/* 10 Grid Kartu Statistik */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 pt-3">
-                {metricCards.map((card, idx) => {
+              {/* 10 Grid Kartu Statistik (5 per row on desktop) */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2.5 sm:gap-3 pt-3.5">
+                {visibleMetricCards.map((card, idx) => {
                   const Icon = card.icon
                   const isSelected = selectedFilter?.filterType === card.filterType
-                  const isDanger = card.id === "rejected"
                   return (
                     <div
                       key={card.id}
                       onClick={() => setSelectedFilter({ name: card.filterName, filterType: card.filterType, targetUrl: (card as any).targetUrl })}
-                      style={{ animationDelay: `${Math.min(idx, 10) * 45}ms` }}
+                      style={{ animationDelay: `${Math.min(idx, 10) * 35}ms` }}
                       className={cn(
-                        "simpu-stat-card relative overflow-hidden p-3.5 rounded-2xl bg-card border transition-all duration-200 cursor-pointer active:scale-[0.97] group flex flex-col justify-between shadow-sm hover:shadow-lg hover:-translate-y-0.5",
-                        isDanger ? "[--stat:var(--destructive)]" : "[--stat:var(--primary)]",
-                        isSelected
-                          ? "border-[hsl(var(--stat))] ring-2 ring-[hsl(var(--stat)/0.25)]"
-                          : "border-border hover:border-[hsl(var(--stat)/0.5)]"
+                        "simpu-stat-card relative overflow-hidden p-3.5 rounded-2xl bg-white dark:bg-slate-900/60 border transition-all duration-200 cursor-pointer active:scale-[0.97] group flex flex-col justify-between shadow-2xs hover:shadow-md hover:-translate-y-0.5",
+                        card.cardBorder,
+                        isSelected && "ring-2 ring-blue-500/30 border-blue-500"
                       )}
                     >
-                      <div aria-hidden className="pointer-events-none absolute -right-6 -top-6 w-20 h-20 rounded-full bg-[hsl(var(--stat)/0.10)] transition-transform duration-300 group-hover:scale-125" />
-                      <div className="relative flex items-center justify-between gap-1 mb-3">
-                        <div className="p-2 rounded-xl shrink-0 bg-[hsl(var(--stat)/0.12)] text-[hsl(var(--stat))] transition-transform group-hover:scale-110">
-                          <Icon className="w-4 h-4" />
+                      <div aria-hidden className={cn("pointer-events-none absolute -right-5 -top-5 w-16 h-16 rounded-full transition-transform duration-300 group-hover:scale-125", card.cornerGlow)} />
+
+                      <div className="relative flex items-center justify-between gap-1 mb-2.5">
+                        <div className={cn("p-1.5 rounded-xl shrink-0 transition-transform group-hover:scale-110", card.iconBg)}>
+                          <Icon className="w-3.5 h-3.5" />
                         </div>
                         {card.percentage && (
-                          <span className="text-[10px] font-black px-2 py-0.5 rounded-full truncate font-mono bg-[hsl(var(--stat)/0.12)] text-[hsl(var(--stat))]">
+                          <span className={cn("text-[10px] font-black px-2 py-0.5 rounded-full truncate font-mono", card.badgeColor)}>
                             {card.percentage}
                           </span>
                         )}
                       </div>
 
                       <div className="relative space-y-0.5">
-                        <div className="text-2xl sm:text-3xl font-black text-foreground font-mono tracking-tight leading-none">
-                          {isStatsLoading ? "..." : card.value.toLocaleString('id-ID')}
-                        </div>
-                        <div className="text-xs font-bold text-foreground/90 truncate pt-1">
+                        <div className="text-[11px] font-bold text-slate-700 dark:text-slate-200 truncate">
                           {card.title}
                         </div>
-                        <div className="text-[10px] font-semibold text-muted-foreground truncate">
+                        <div className="text-2xl sm:text-[26px] font-black text-slate-900 dark:text-white font-mono tracking-tight leading-tight">
+                          {isStatsLoading ? "..." : card.value.toLocaleString('id-ID')}
+                        </div>
+                        <div className="text-[10px] font-medium text-slate-400 truncate">
                           {card.sublabel}
                         </div>
                       </div>
 
                       {/* Mini Progress Bar Indicator */}
-                      <div className="relative w-full bg-muted rounded-full h-1.5 mt-3 overflow-hidden metric-progress-track">
+                      <div className="relative w-full bg-slate-100 dark:bg-slate-800 rounded-full h-1.5 mt-3 overflow-hidden">
                         <div
-                          className="h-full rounded-full transition-all duration-700 metric-progress-bar bg-[hsl(var(--stat))]"
-                          style={{ width: `${Math.min(100, Math.max(5, card.barPercent))}%` }}
+                          className={cn("h-full rounded-full transition-all duration-700", card.barColor)}
+                          style={{ width: `${Math.min(100, Math.max(4, card.barPercent))}%` }}
                         />
                       </div>
                     </div>
@@ -835,26 +868,42 @@ export default function DashboardStatsPage() {
               </div>
             </div>
 
-            {/* Hint Footer */}
+            {/* Hint & Quick Switcher Footer */}
             <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 font-semibold">
               <span className="flex items-center gap-1.5">
-                <Globe className="w-3.5 h-3.5 text-primary" />
+                <Globe className="w-3.5 h-3.5 text-blue-600" />
                 Data terintegrasi Firebase Realtime DB
               </span>
-              <span className="text-primary font-bold hover:underline cursor-pointer" onClick={() => setSelectedFilter({ name: 'Total Seluruh Berkas UMKM', filterType: 'total' })}>
-                Buka Semua Data &rarr;
-              </span>
+              <div className="flex items-center gap-3 flex-wrap">
+                <button
+                  onClick={() => setActiveTab('alur')}
+                  className="text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 font-bold transition-colors"
+                >
+                  Alur Verifikasi
+                </button>
+                <span className="text-slate-300 dark:text-slate-700">•</span>
+                <button
+                  onClick={() => setActiveTab('kuota')}
+                  className="text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 font-bold transition-colors"
+                >
+                  Wilayah & Kuota
+                </button>
+                <span className="text-slate-300 dark:text-slate-700">•</span>
+                <span className="text-blue-700 dark:text-blue-400 font-bold hover:underline cursor-pointer" onClick={() => setSelectedFilter({ name: 'Total Seluruh Berkas UMKM', filterType: 'total' })}>
+                  Buka Semua Data &rarr;
+                </span>
+              </div>
             </div>
           </div>
 
-          {/* ─── KANAN (lg:col-span-5): PEMBAGIAN PER KELURAHAN ─── */}
-          <div className="lg:col-span-5 xl:col-span-5 rounded-2xl sm:rounded-[28px] bg-white dark:bg-slate-800/90 border border-slate-100 dark:border-slate-800 p-4 sm:p-6 space-y-3.5 shadow-sm flex flex-col justify-between">
+          {/* ─── KANAN (lg:col-span-4): SEBARAN PER KELURAHAN ─── */}
+          <div className="lg:col-span-4 rounded-[24px] bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 space-y-3 shadow-sm flex flex-col justify-between">
             <div>
               {/* Header */}
               <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-slate-800">
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2">
-                    <h3 className="text-base font-black text-slate-900 dark:text-white">
+                    <h3 className="text-base font-black text-slate-900 dark:text-white tracking-tight">
                       Sebaran Per Kelurahan
                     </h3>
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800">
@@ -867,59 +916,48 @@ export default function DashboardStatsPage() {
                 </div>
               </div>
 
-              {/* Scrollable List of 18 Kelurahan */}
-              <div className="max-h-[350px] overflow-y-auto pr-1 space-y-1.5 custom-scrollbar pt-2">
+              {/* Scrollable List of 18 Kelurahan with Horizontal Progress Bars */}
+              <div className="max-h-[340px] overflow-y-auto pr-1 space-y-2 custom-scrollbar pt-2.5">
                 {kelurahanStats.map((item, idx) => {
+                  const barWidth = item.count > 0 ? Math.max(4, Math.round((item.count / maxKelurahanCount) * 100)) : 0
                   return (
                     <div
                       key={item.name}
                       onClick={() => setSelectedFilter({ name: item.name, filterType: 'kelurahan' })}
-                      className="flex items-center justify-between p-2 sm:p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer group transition-all duration-150 active:scale-[0.99] border border-transparent hover:border-slate-200 dark:hover:border-slate-700"
+                      className="p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700/40 cursor-pointer group transition-all duration-150 active:scale-[0.99] border border-transparent hover:border-slate-200/80 dark:hover:border-slate-700"
                     >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        {/* Rank Badge */}
-                        <div className={cn(
-                          "w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-black shrink-0",
-                          idx === 0 ? "bg-amber-400 text-slate-950 shadow-xs" :
-                          idx === 1 ? "bg-slate-300 text-slate-900 shadow-xs" :
-                          idx === 2 ? "bg-amber-600 text-white shadow-xs" :
-                          "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
-                        )}>
-                          {idx + 1}
-                        </div>
-
-                        <div className="min-w-0">
-                          <span className="text-xs font-bold text-slate-800 dark:text-slate-100 group-hover:text-primary transition-colors truncate block">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className={cn(
+                            "w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black shrink-0",
+                            idx === 0 ? "bg-amber-400 text-slate-950 shadow-2xs" :
+                            idx === 1 ? "bg-slate-200 text-slate-800 shadow-2xs" :
+                            idx === 2 ? "bg-amber-500 text-white shadow-2xs" :
+                            "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
+                          )}>
+                            {idx + 1}
+                          </div>
+                          <span className="text-xs font-bold text-slate-800 dark:text-slate-100 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors truncate">
                             {item.name}
                           </span>
                         </div>
-                      </div>
 
-                      {/* Segmented meter & count */}
-                      <div className="flex items-center gap-2.5 shrink-0">
-                        {/* Segmented dot meters matching Growly LMS */}
-                        <div className="flex items-center gap-0.5 hidden xs:flex">
-                          {Array.from({ length: 8 }).map((_, dotIdx) => {
-                            const isFilled = dotIdx < Math.round((item.percent / 100) * 8);
-                            return (
-                              <div
-                                key={dotIdx}
-                                className={cn(
-                                  "w-1 h-2.5 rounded-full transition-colors",
-                                  isFilled ? "bg-emerald-500" : "bg-slate-200 dark:bg-slate-700"
-                                )}
-                              />
-                            );
-                          })}
-                        </div>
-
-                        <div className="text-right">
+                        <div className="text-right shrink-0">
                           <span className="text-xs font-black font-mono text-slate-900 dark:text-white">
                             {item.count}
                           </span>
                           <span className="text-[10px] text-slate-400 ml-1 font-mono">
                             ({item.percent}%)
                           </span>
+                        </div>
+                      </div>
+
+                      <div className="pl-7 mt-1.5">
+                        <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-blue-600 dark:bg-blue-500 transition-all duration-500"
+                            style={{ width: `${barWidth}%` }}
+                          />
                         </div>
                       </div>
                     </div>

@@ -468,7 +468,7 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
               )}
 
               <main className={cn(
-                "flex-1 bg-white dark:bg-slate-900 [[data-theme=liquid-glass]_&]:bg-transparent print:bg-white relative z-0 isolate flex flex-col custom-scrollbar",
+                pathname === '/dashboard' ? "flex-1 bg-slate-50/80 dark:bg-slate-950 [[data-theme=liquid-glass]_&]:bg-transparent print:bg-white relative z-0 isolate flex flex-col custom-scrollbar" : "flex-1 bg-white dark:bg-slate-900 [[data-theme=liquid-glass]_&]:bg-transparent print:bg-white relative z-0 isolate flex flex-col custom-scrollbar",
                 isLoginPage ? "overflow-y-auto overflow-x-hidden lg:overflow-hidden" : isPortalSurveyPage ? "overflow-y-auto overflow-x-hidden" : isSpecialFullscreenPage ? "overflow-hidden" : "overflow-y-auto overflow-x-hidden"
               )}>
                 <div key={pathname} className={cn(

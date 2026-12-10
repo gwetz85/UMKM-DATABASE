@@ -414,61 +414,31 @@ export function WeatherWidget({ className }: WeatherWidgetProps) {
     <>
     <div
       className={cn(
-        "w-full bg-white dark:bg-[#07161A] rounded-[24px] sm:rounded-[28px] border border-slate-200/90 dark:border-slate-800 px-3.5 sm:px-4 py-3 sm:py-3.5 shadow-sm flex flex-col justify-between transition-all duration-300 relative group overflow-hidden",
+        "w-full bg-white dark:bg-[#07161A] rounded-[24px] border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 shadow-sm flex flex-col justify-between transition-all duration-300 relative group overflow-hidden",
         className
       )}
     >
-      {/* ─── 1. HEADER (Compact & Elegant) ─── */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 sm:pb-2.5 shrink-0">
-        <div className="flex items-center gap-2 min-w-0">
-          <WeatherEmblem code={weather.weatherCode} isDay={weather.isDay} />
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <h3 className="font-extrabold text-slate-900 dark:text-white text-sm sm:text-base tracking-tight leading-tight">
-                {CITY_NAME}
-              </h3>
-              <span className="px-1.5 py-0.5 rounded-full text-[8.5px] font-bold bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20 whitespace-nowrap shrink-0">
-                Pusat Pemerintahan
-              </span>
-            </div>
-            <div className="flex items-center gap-1 text-[9px] sm:text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mt-0.5 truncate">
-              <span className="truncate">{PROVINCE} • REALTIME MONITORING</span>
-            </div>
+      {/* ─── 1. HEADER ─── */}
+      <div className="flex items-center justify-between gap-2 pb-2.5 shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-xl bg-sky-50 dark:bg-sky-950/60 border border-sky-200/80 dark:border-sky-800/60 flex items-center justify-center shrink-0">
+            <Cloud className="w-4 h-4 text-sky-500" />
           </div>
-        </div>
-
-        <div className="flex items-center gap-1.5 shrink-0">
-          {/* Detail Cuaca Button */}
-          <button
-            onClick={() => setIsDetailOpen(true)}
-            className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[9.5px] sm:text-[10px] font-bold uppercase tracking-wider bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 transition-all shadow-2xs group-hover:border-primary/50 whitespace-nowrap shrink-0"
-            title="Klik untuk membuka jendela detail cuaca"
-          >
-            <Maximize2 className="w-2.5 h-2.5 text-primary shrink-0" />
-            <span className="hidden sm:inline">DETAIL CUACA</span>
-            <span className="sm:hidden">DETAIL</span>
-          </button>
-
-          {/* Next Update Beacon */}
-          <div 
-            className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:text-amber-300 text-[11px] sm:text-xs font-bold shadow-2xs whitespace-nowrap shrink-0"
-            title="Waktu hingga sinkronisasi otomatis berikutnya"
-          >
-            <span className="relative flex h-1.5 w-1.5 shrink-0">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-amber-500" />
-            </span>
-            <span className="font-mono font-black tracking-tight tabular-nums">
-              {updateMin}:{String(updateSec).padStart(2, '0')}
+          <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+            <h3 className="font-black text-slate-800 dark:text-white text-xs sm:text-sm tracking-tight uppercase truncate">
+              STASIUN CUACA {CITY_NAME}
+            </h3>
+            <span className="text-[10px] sm:text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider truncate">
+              • REALTIME MONITORING
             </span>
           </div>
         </div>
       </div>
 
-      {/* ─── 2. AREA UTAMA INFORMASI CUACA (Hero Pemandangan Masjid Pesisir & Arch Mihrab) ─── */}
-      <div className="my-1.5 sm:my-2 rounded-[18px] sm:rounded-[20px] overflow-hidden relative shadow-sm border border-slate-200/80 dark:border-slate-800 min-h-[135px] sm:min-h-[145px] flex items-center">
+      {/* ─── 2. AREA UTAMA INFORMASI CUACA ─── */}
+      <div className="my-1.5 rounded-2xl overflow-hidden relative shadow-xs border border-slate-200/80 dark:border-slate-800 min-h-[140px] sm:min-h-[155px] flex items-center">
         {/* Background Photograph */}
-        <div 
+        <div
           className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
           style={{
             backgroundImage: "url('/images/weather-hero-mosque.jpg'), url('/images/prayer-hero-mosque.jpg')",
@@ -476,194 +446,162 @@ export function WeatherWidget({ className }: WeatherWidgetProps) {
           }}
         />
 
-        {/* Cinematic Gradient Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#041D22]/95 via-[#082E36]/75 to-transparent pointer-events-none" />
+        {/* Subtle Left-Side Gradient for Readability */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#041D22]/75 via-[#082E36]/30 to-transparent pointer-events-none" />
 
         {/* Content Inside Hero Banner */}
-        <div className="relative z-10 w-full h-full p-2.5 sm:p-3.5 flex items-center justify-between gap-3">
-          {/* Islamic Mihrab Arch Box */}
-          <div className="relative rounded-t-[36px] rounded-b-xl border-t-2 border-x-2 border-amber-300/40 bg-gradient-to-r from-[#092B32]/95 via-[#051C20]/95 to-[#031114]/98 backdrop-blur-md shadow-xl p-2.5 sm:p-3.5 flex items-center gap-3 shrink-0">
-            {/* Weather Condition Icon */}
-            <HeroWeatherIcon code={weather.weatherCode} />
+        <div className="relative z-10 w-full h-full p-3 sm:p-4 flex items-center justify-between gap-3">
+          <div className="relative rounded-2xl border border-white/15 bg-[#071D22]/80 backdrop-blur-md shadow-xl px-4 py-3 flex items-center gap-3.5 shrink-0">
+            <HeroWeatherIcon code={weather.weatherCode} className="w-10 h-10 sm:w-11 sm:h-11" />
 
-            {/* Temperature & Description */}
             <div className="flex flex-col">
               <div className="flex items-baseline">
-                <span className="text-3xl sm:text-4xl lg:text-[42px] font-black text-white tracking-tight leading-none drop-shadow-md">
+                <span className="text-3xl sm:text-4xl font-black text-white tracking-tight leading-none drop-shadow-sm">
                   {weather.temperature}
                 </span>
-                <span className="text-xl sm:text-2xl font-black text-amber-300 ml-0.5 leading-none">
+                <span className="text-lg sm:text-xl font-black text-amber-300 ml-0.5 leading-none">
                   °C
                 </span>
               </div>
-              <div className="mt-1">
-                <span className="inline-block px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-wider bg-[#0D7465] text-white shadow-sm border border-emerald-400/30">
+              <div className="mt-1.5">
+                <span className="inline-block px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-wider bg-[#0D7465] text-white shadow-xs border border-emerald-400/30">
                   {desc.label}
                 </span>
               </div>
             </div>
 
-            {/* Divider */}
             <div className="hidden sm:block w-px h-10 bg-white/20 mx-0.5" />
 
-            {/* Feels Like & Rain Intensity */}
-            <div className="hidden sm:flex flex-col justify-center gap-1 text-left text-[11px] font-bold text-white/90">
+            <div className="hidden sm:flex flex-col justify-center gap-1.5 text-left text-[11px] font-semibold text-white/95">
               <div className="flex items-center gap-1.5">
                 <Thermometer className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                 <span>Terasa {weather.feelsLike}°C</span>
               </div>
-              <div className="flex items-center gap-1.5 text-sky-300">
-                <CloudRain className="w-3.5 h-3.5 shrink-0" />
+              <div className="flex items-center gap-1.5 text-sky-200">
+                <CloudRain className="w-3.5 h-3.5 shrink-0 text-sky-300" />
                 <span>Curah Hujan {weather.precipitation} mm</span>
               </div>
             </div>
           </div>
-
-          {/* Right Spacer */}
-          <div className="w-6 sm:w-12 shrink-0" />
         </div>
       </div>
 
-      {/* ─── 3. PANEL KUALITAS UDARA (Compact Banner) ─── */}
-      <div className="my-1.5 rounded-xl bg-gradient-to-r from-amber-50/90 via-white to-amber-50/90 dark:from-[#0A2328] dark:via-[#0E2D33] dark:to-[#0A2328] border border-amber-200/80 dark:border-teal-700/50 p-2 sm:p-2.5 shadow-2xs flex items-center justify-between gap-2.5 relative overflow-hidden">
-        {/* Left: Wind/Air Emblem + AQI Category */}
-        <div className="flex items-center gap-2 min-w-0">
-          <div className="w-7.5 h-7.5 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 shadow-2xs">
+      {/* ─── 3. PANEL KUALITAS UDARA ─── */}
+      <div className="my-1.5 rounded-xl bg-amber-50/75 dark:bg-[#0A2328] border border-amber-200/75 dark:border-teal-800/50 px-3 py-2 flex items-center justify-between gap-2.5">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
             <Wind className="w-3.5 h-3.5" />
           </div>
           <div className="flex flex-col min-w-0">
             <div className="flex items-center gap-1.5 leading-tight">
-              <span className="text-[11px] sm:text-xs font-black uppercase tracking-tight text-slate-800 dark:text-slate-100">
+              <span className="text-[11px] font-black uppercase tracking-tight text-slate-800 dark:text-slate-100">
                 UDARA {tier.category}
               </span>
-              <span className="px-1.5 py-0.2 rounded-full text-[8.5px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30">
+              <span className="px-1.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-400/30">
                 AQI {aqiValue}
               </span>
             </div>
-            <span className="text-[9px] sm:text-[10px] font-semibold text-slate-500 dark:text-slate-400 truncate mt-0.5">
+            <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 truncate mt-0.5">
               PM2.5: {airQuality?.pm25 ?? 10.7} µg/m³ • {tier.shortAdvice}
             </span>
           </div>
         </div>
 
-        {/* Right: Live Spectrum Meter Bar */}
-        <div className="hidden sm:flex flex-col items-end shrink-0 pl-1.5">
-          <span className="text-[8.5px] font-black uppercase tracking-wider mb-0.5" style={{ color: tier.accentHex }}>
+        <div className="hidden sm:flex flex-col items-end shrink-0 pl-2">
+          <span className="text-[9px] font-black uppercase tracking-wider mb-1" style={{ color: tier.accentHex }}>
             • {tier.label}
           </span>
-          <div className="w-20 sm:w-28 h-1.5 rounded-full bg-slate-200 dark:bg-slate-700/60 relative overflow-hidden shadow-inner">
-            <div 
+          <div className="w-24 sm:w-28 h-1.5 rounded-full bg-slate-200 dark:bg-slate-700/60 relative overflow-hidden">
+            <div
               className="absolute inset-0 rounded-full"
               style={{
                 background: 'linear-gradient(to right, #10B981, #F59E0B, #F97316, #EF4444, #881337)'
               }}
             />
-            <div 
-              className="absolute -top-0.5 w-2 h-2.5 -translate-x-1/2 rounded-full border border-white dark:border-slate-900 shadow-sm"
-              style={{ 
+            <div
+              className="absolute -top-0.5 w-2 h-2.5 -translate-x-1/2 rounded-full border border-white dark:border-slate-900 shadow-xs"
+              style={{
                 left: `${meterPos}%`,
-                backgroundColor: tier.accentHex 
+                backgroundColor: tier.accentHex
               }}
             />
           </div>
         </div>
       </div>
 
-      {/* ─── 4. KARTU PARAMETER CUACA (4 Kartu Sejajar Compact) ─── */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 my-1.5">
-        {/* Kelembaban */}
-        <div className="p-2 sm:p-2.5 rounded-xl bg-white dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800 shadow-2xs flex items-center gap-2 relative overflow-hidden group/card hover:border-sky-300 dark:hover:border-sky-700 transition-all">
-          <MosqueArchWatermark className="opacity-[0.04]" />
-          <div className="w-7.5 h-7.5 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0 border border-sky-500/20 shadow-2xs">
+      {/* ─── 4. KARTU PARAMETER CUACA ─── */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 my-1.5">
+        <div className="p-2.5 rounded-xl bg-white dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-800 flex items-center gap-2.5 hover:border-sky-300 dark:hover:border-sky-700 transition-all">
+          <div className="w-7.5 h-7.5 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
             <Droplets className="w-3.5 h-3.5" />
           </div>
           <div className="flex flex-col leading-tight min-w-0">
             <span className="text-xs sm:text-sm font-black text-slate-800 dark:text-slate-100">
               {weather.humidity}%
             </span>
-            <span className="text-[7.5px] sm:text-[8px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">
+            <span className="text-[8px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">
               KELEMBABAN
             </span>
           </div>
         </div>
 
-        {/* Angin */}
-        <div className="p-2 sm:p-2.5 rounded-xl bg-white dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800 shadow-2xs flex items-center gap-2 relative overflow-hidden group/card hover:border-teal-300 dark:hover:border-teal-700 transition-all">
-          <MosqueArchWatermark className="opacity-[0.04]" />
-          <div className="w-7.5 h-7.5 rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0 border border-teal-500/20 shadow-2xs">
+        <div className="p-2.5 rounded-xl bg-white dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-800 flex items-center gap-2.5 hover:border-teal-300 dark:hover:border-teal-700 transition-all">
+          <div className="w-7.5 h-7.5 rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
             <Wind className="w-3.5 h-3.5" />
           </div>
           <div className="flex flex-col leading-tight min-w-0">
             <span className="text-xs sm:text-sm font-black text-slate-800 dark:text-slate-100 truncate">
-              {weather.windSpeed} km/h <span className="text-[8px] font-bold text-teal-600 dark:text-teal-400">({windDir})</span>
+              {weather.windSpeed} km/h <span className="text-[9px] font-bold text-teal-600 dark:text-teal-400">{windDir}</span>
             </span>
-            <span className="text-[7.5px] sm:text-[8px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">
+            <span className="text-[8px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">
               ANGIN
             </span>
           </div>
         </div>
 
-        {/* Tekanan Udara */}
-        <div className="p-2 sm:p-2.5 rounded-xl bg-white dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800 shadow-2xs flex items-center gap-2 relative overflow-hidden group/card hover:border-indigo-300 dark:hover:border-indigo-700 transition-all">
-          <MosqueArchWatermark className="opacity-[0.04]" />
-          <div className="w-7.5 h-7.5 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 border border-indigo-500/20 shadow-2xs">
+        <div className="p-2.5 rounded-xl bg-white dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-800 flex items-center gap-2.5 hover:border-indigo-300 dark:hover:border-indigo-700 transition-all">
+          <div className="w-7.5 h-7.5 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
             <Gauge className="w-3.5 h-3.5" />
           </div>
           <div className="flex flex-col leading-tight min-w-0">
             <span className="text-xs sm:text-sm font-black text-slate-800 dark:text-slate-100">
               {weather.pressure} hPa
             </span>
-            <span className="text-[7.5px] sm:text-[8px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">
+            <span className="text-[8px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">
               TEKANAN
             </span>
           </div>
         </div>
 
-        {/* Awan */}
-        <div className="p-2 sm:p-2.5 rounded-xl bg-white dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800 shadow-2xs flex items-center gap-2 relative overflow-hidden group/card hover:border-slate-400 dark:hover:border-slate-600 transition-all">
-          <MosqueArchWatermark className="opacity-[0.04]" />
-          <div className="w-7.5 h-7.5 rounded-lg bg-slate-500/10 text-slate-600 dark:text-slate-400 flex items-center justify-center shrink-0 border border-slate-500/20 shadow-2xs">
+        <div className="p-2.5 rounded-xl bg-white dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-800 flex items-center gap-2.5 hover:border-slate-300 dark:hover:border-slate-600 transition-all">
+          <div className="w-7.5 h-7.5 rounded-lg bg-slate-500/10 text-slate-600 dark:text-slate-400 flex items-center justify-center shrink-0">
             <Cloud className="w-3.5 h-3.5" />
           </div>
           <div className="flex flex-col leading-tight min-w-0">
             <span className="text-xs sm:text-sm font-black text-slate-800 dark:text-slate-100">
               {weather.cloudCover}%
             </span>
-            <span className="text-[7.5px] sm:text-[8px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">
+            <span className="text-[8px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">
               AWAN
             </span>
           </div>
         </div>
       </div>
 
-      {/* ─── 5. FOOTER (Stasiun Cuaca Tanjungpinang & Sync Bar) ─── */}
-      <div className="mt-2 rounded-2xl bg-gradient-to-r from-[#041D22] via-[#092E36] to-[#041D22] text-white border border-teal-800/50 shadow-inner p-2.5 sm:px-3.5 sm:py-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 relative overflow-hidden text-xs">
-        <IslamicCornerPattern className="absolute top-0 left-0 w-6 h-6" />
-        <IslamicCornerPattern className="absolute bottom-0 right-0 w-6 h-6 rotate-180" />
-
-        {/* Left Side: Stasiun & Realtime Clock */}
-        <div className="flex items-center justify-between sm:justify-start gap-2 relative z-10 flex-wrap">
-          <div className="flex items-center gap-1.5 font-bold">
-            <div className="w-5 h-5 rounded-lg bg-teal-500/20 border border-teal-400/30 flex items-center justify-center text-teal-300 shrink-0">
-              <MapPin className="w-3 h-3" />
-            </div>
-            <span className="text-white uppercase tracking-wider text-[10px] sm:text-[11px] font-black">STASIUN CUACA TANJUNGPINANG</span>
-          </div>
-
-          <div className="flex items-center gap-1 font-mono text-emerald-400 font-bold text-xs bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-500/30 shrink-0">
-            <Clock className="w-3 h-3 text-emerald-400 shrink-0" />
-            <span>{timeString} WIB</span>
-          </div>
+      {/* ─── 5. FOOTER (Light Bar matching mockup) ─── */}
+      <div className="mt-2 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="flex items-center gap-1.5 font-mono text-slate-600 dark:text-slate-300 font-bold text-xs">
+          <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+          <span>{timeString} WIB</span>
         </div>
 
-        {/* Right Side: Detail Button & Sync Action */}
-        <div className="flex items-center justify-end gap-2 relative z-10 pt-1 sm:pt-0 border-t border-teal-800/40 sm:border-t-0">
+        <div className="flex items-center gap-2">
           <button
             onClick={() => setIsDetailOpen(true)}
-            className="flex items-center gap-1 text-amber-300 hover:text-amber-200 transition-colors uppercase font-bold text-[10px] sm:text-[11px] px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-400/30 active:scale-95"
+            className="flex items-center gap-1.5 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors font-bold text-[11px] px-3 py-1.5 rounded-full bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 shadow-2xs active:scale-95"
           >
+            <Cloud className="w-3 h-3 text-slate-500 dark:text-slate-400" />
             <span>Detail Cuaca</span>
-            <Maximize2 className="w-2.5 h-2.5" />
           </button>
 
           <button
@@ -672,10 +610,10 @@ export function WeatherWidget({ className }: WeatherWidgetProps) {
               fetchWeather(true)
             }}
             disabled={isRefreshing}
-            className="flex items-center gap-1 text-slate-200 hover:text-white transition-colors text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/10 border border-white/20 active:scale-95"
+            className="flex items-center gap-1.5 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors font-bold text-[11px] px-3 py-1.5 rounded-full bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 shadow-2xs active:scale-95"
             title="Perbarui Cuaca & Kualitas Udara"
           >
-            <RefreshCw className={cn("w-3 h-3 text-teal-400", isRefreshing && "animate-spin text-amber-400")} />
+            <RefreshCw className={cn("w-3 h-3 text-slate-500 dark:text-slate-400", isRefreshing && "animate-spin text-emerald-500")} />
             <span>Sinkronisasi</span>
           </button>
         </div>
