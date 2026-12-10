@@ -595,27 +595,51 @@ export async function generateDataPengajuanPdf(
 
   // Digital QR Verification Footer Block
   try {
-    const qrPayload = `SIMPU TUNAS BANGSA KEPRI\nReg: ${regCode}\nNama: ${actor.fullName || '-'}\nNIK: ${actor.nik || '-'}\nUsaha: ${actor.businessName || '-'}\nRek: ${actor.bankName || '-'} ${actor.bankNumber || '-'}\nLPJ: Rp ${Number(actor.lpjNominal || 0).toLocaleString('id-ID')}`;
-    const qrBase64 = await generateQRCodeBase64(qrPayload);
+    const origin =
+      typeof window !== 'undefined' && window.location?.origin
+        ? window.location.origin
+        : 'https://umkm-database.workers.dev';
+    const verifyParams = new URLSearchParams();
+    if (actor.nik && String(actor.nik).trim()) {
+      verifyParams.set('type', 'nik');
+      verifyParams.set('q', String(actor.nik).trim());
+    } else if (regCode !== '-') {
+      verifyParams.set('type', 'reg');
+      verifyParams.set('q', regCode);
+    } else {
+      verifyParams.set('type', 'nama');
+      verifyParams.set('q', actor.fullName || '');
+    }
+    verifyParams.set('verify', '1');
+    if (regCode !== '-') verifyParams.set('reg', regCode);
+    if (actor.id) verifyParams.set('id', actor.id);
+
+    const qrVerifyUrl = `${origin}/cek-data?${verifyParams.toString()}`;
+    const qrBase64 = await generateQRCodeBase64(qrVerifyUrl);
     if (qrBase64) {
-      if (curY + 22 > maxUsableBottom) {
+      if (curY + 24 > maxUsableBottom) {
         doc.addPage();
         drawContinuationHeader(doc, marginX, pageWidth, actor.fullName, actor.nik);
         curY = 22;
       }
-      doc.addImage(qrBase64, 'PNG', marginX, curY, 18, 18);
+      doc.addImage(qrBase64, 'PNG', marginX, curY, 19, 19);
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(7.5);
       doc.setTextColor(15, 23, 42);
-      doc.text('VERIFIKASI ARSIP DIGITAL SIMPU', marginX + 22, curY + 5);
+      doc.text('VERIFIKASI ARSIP DIGITAL SIMPU', marginX + 22, curY + 4.5);
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(6.8);
       doc.setTextColor(100, 116, 139);
       doc.text(
         `Kode Registrasi: ${regCode}  •  NIK: ${actor.nik || '-'}\nStatus: SELESAI & LPJ TERVERIFIKASI (Rp ${Number(actor.lpjNominal || 0).toLocaleString('id-ID')})`,
         marginX + 22,
-        curY + 10
+        curY + 9
       );
+      doc.setTextColor(21, 101, 192);
+      doc.setFontSize(6.3);
+      doc.textWithLink('Scan QR atau klik di sini untuk verifikasi otomatis data pelaku usaha', marginX + 22, curY + 17.5, {
+        url: qrVerifyUrl,
+      });
     }
   } catch {
     // ignore QR generation errors

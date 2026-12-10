@@ -206,6 +206,12 @@ export async function GET(req: NextRequest) {
         return name.includes(queryLower);
       }
 
+      if (type === 'reg') {
+        const regCode = String(item.registrationCode || '').trim().toLowerCase();
+        const itemId = String(item._id || item.id || '').trim().toLowerCase();
+        return (!!regCode && regCode === queryLower) || (!!itemId && itemId === queryLower);
+      }
+
       if (type === 'nik') {
         const nikDigits = String(item._displayNik || '').replace(/[^0-9]/g, '');
         if (!nikDigits) return false;
