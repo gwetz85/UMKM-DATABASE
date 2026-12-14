@@ -41,16 +41,20 @@ import { formatTanggalIndonesia } from "@/lib/generate-berita-acara-pdf"
 import { useToast } from "@/hooks/use-toast"
 import { KtpKkScannerDialog } from "@/components/ktp-kk-scanner-dialog"
 
-type SearchType = "nik" | "noKK" | "nama" | "phone"
+type SearchType = "nik" | "noKK" | "nama" | "phone" | "reg"
 
 function CekDataContent() {
   const searchParams = useSearchParams()
   const router = useRouter()
   const { toast } = useToast()
 
+  const isQrVerify = searchParams.get("verify") === "1"
+  const verifyReg = searchParams.get("reg") || ""
+  const verifyId = searchParams.get("id") || ""
+
   const [searchType, setSearchType] = useState<SearchType>(() => {
     const t = searchParams.get("type") as SearchType
-    if (t && ["nik", "noKK", "nama", "phone"].includes(t)) return t
+    if (t && ["nik", "noKK", "nama", "phone", "reg"].includes(t)) return t === "reg" ? "nik" : t
     return "nik"
   })
   const [inputValue, setInputValue] = useState<string>(() => searchParams.get("q") || "")
@@ -69,15 +73,22 @@ function CekDataContent() {
   useEffect(() => {
     const urlQ = searchParams.get("q")
     const urlType = searchParams.get("type") as SearchType
+    const urlVerify = searchParams.get("verify") === "1"
+    const urlReg = searchParams.get("reg") || ""
+    const urlId = searchParams.get("id") || ""
     if (urlQ && urlQ.trim().length > 0) {
-      const validType = ["nik", "noKK", "nama", "phone"].includes(urlType) ? urlType : "nik"
-      setSearchType(validType)
+      const validType: SearchType = ["nik", "noKK", "nama", "phone", "reg"].includes(urlType) ? urlType : "nik"
+      setSearchType(validType === "reg" ? "nik" : validType)
       setInputValue(urlQ.trim())
-      executeSearch(validType, urlQ.trim())
+      executeSearch(validType, urlQ.trim(), { autoVerify: urlVerify, reg: urlReg, id: urlId })
     }
   }, [searchParams])
 
-  const executeSearch = async (type: SearchType, val: string) => {
+  const executeSearch = async (
+    type: SearchType,
+    val: string,
+    verifyMeta?: { autoVerify?: boolean; reg?: string; id?: string }
+  ) => {
     const cleanVal = val.trim()
     if (!cleanVal) return
 
@@ -99,6 +110,17 @@ function CekDataContent() {
 
       if (json.success && Array.isArray(json.results)) {
         setSearchResults(json.results)
+        if (verifyMeta?.autoVerify && json.results.length > 0) {
+          const matched =
+            json.results.find((r: any) =>
+              (verifyMeta.id && (r._id === verifyMeta.id || r.id === verifyMeta.id)) ||
+              (verifyMeta.reg && String(r.registrationCode || "").trim().toLowerCase() === verifyMeta.reg.trim().toLowerCase()) ||
+              r._sourceType === "actors"
+            ) || json.results[0]
+          if (matched) {
+            setSelectedItem(matched)
+          }
+        }
       } else {
         setSearchResults([])
       }
@@ -380,6 +402,65 @@ Dicek melalui Portal SIMPU Dinas Koperasi dan UKM
         <div className="space-y-5">
           {searchResults.length > 0 ? (
             <div className="space-y-4">
+              {/* Verified QR Banner (when opened via QR scan) */}
+              {isQrVerify && (() => {
+                const verifiedRecord =
+                  searchResults.find((r: any) =>
+                    (verifyId && (r._id === verifyId || r.id === verifyId)) ||
+                    (verifyReg && String(r.registrationCode || "").trim().toLowerCase() === verifyReg.trim().toLowerCase()) ||
+                    r._sourceType === "actors"
+                  ) || searchResults[0]
+                if (!verifiedRecord) return null
+                const isBlacklistRec = verifiedRecord._sourceType === "blacklist"
+                return (
+                  <div className={cn(
+                    "p-4 sm:p-5 rounded-2xl border shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4",
+                    isBlacklistRec
+                      ? "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-900 dark:text-red-100"
+                      : "bg-gradient-to-r from-emerald-50 via-teal-50/70 to-emerald-50 dark:from-emerald-950/50 dark:to-teal-950/40 border-emerald-300 dark:border-emerald-700 text-emerald-950 dark:text-emerald-100"
+                  )}>
+                    <div className="flex items-start gap-3">
+                      <div className={cn(
+                        "w-10 h-10 rounded-xl flex items-center justify-center shrink-0",
+                        isBlacklistRec ? "bg-red-600 text-white" : "bg-emerald-600 text-white"
+                      )}>
+                        <ShieldCheck className="w-5 h-5" />
+                      </div>
+                      <div className="space-y-0.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-xs sm:text-sm font-black uppercase tracking-tight">
+                            {isBlacklistRec ? "Data Terdaftar (Blacklist / Ditolak)" : "Dokumen & Data Terverifikasi Resmi SIMPU"}
+                          </span>
+                          {(verifiedRecord.registrationCode || verifyReg) && (
+                            <Badge className="bg-emerald-700 text-white text-[10px] font-mono">
+                              Reg: {verifiedRecord.registrationCode || verifyReg}
+                            </Badge>
+                          )}
+                        </div>
+                        <p className="text-xs font-bold uppercase">
+                          {verifiedRecord._displayName} • {verifiedRecord._displayBusiness}
+                        </p>
+                        <p className="text-[11px] opacity-80">
+                          Status: <strong>{String(verifiedRecord._displayStatus || "").replace(/_/g, " ").toUpperCase()}</strong>
+                          {verifiedRecord._displayNominal > 0 ? ` • LPJ: ${formatCurrency(verifiedRecord._displayNominal)}` : ""}
+                        </p>
+                      </div>
+                    </div>
+                    <Button
+                      size="sm"
+                      onClick={() => setSelectedItem(verifiedRecord)}
+                      className={cn(
+                        "shrink-0 font-bold text-xs rounded-xl",
+                        isBlacklistRec ? "bg-red-600 hover:bg-red-700 text-white" : "bg-emerald-600 hover:bg-emerald-700 text-white"
+                      )}
+                    >
+                      <Eye className="w-3.5 h-3.5 mr-1.5" />
+                      Lihat Rincian Verifikasi
+                    </Button>
+                  </div>
+                )
+              })()}
+
               {/* Results Banner */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200">
                 <div className="flex items-center gap-3">

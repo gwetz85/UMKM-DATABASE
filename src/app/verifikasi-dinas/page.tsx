@@ -1530,12 +1530,12 @@ export default function VerifikasiDinasPage() {
   if (!isAdmin && !isDinas && !isPetugas && !isAdminLoading) return <div className="p-20 flex flex-col items-center justify-center space-y-4 text-center"><ShieldAlert className="w-16 h-16 text-destructive" /><h1 className="text-2xl font-bold">Akses Ditolak</h1></div>
 
   return (
-    <div className="p-4 md:p-8 space-y-6 animate-in fade-in-up duration-700">
+    <div className="p-0.5 sm:p-4 md:p-8 space-y-4 sm:space-y-6 animate-in fade-in duration-300">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-3">
             <SidebarTrigger className="text-primary hover:bg-primary/10 transition-colors" />
-            <h1 className="text-3xl font-bold text-primary font-headline">Survey Dinas</h1>
+            <h1 className="text-xl sm:text-3xl font-bold text-primary font-headline">Survey Dinas</h1>
             {filteredActors && (
               <div className="bg-primary/10 text-primary px-3 py-1 rounded-full text-xs font-bold border border-primary/20 shadow-sm flex items-center gap-2">
                 <span>Total Data:</span>
@@ -1583,7 +1583,7 @@ export default function VerifikasiDinasPage() {
 
           {/* Dropdown Filter Petugas Survey - Admin / Dinas */}
           {(isAdmin || isDinas || !isPetugas) && (surveyorOptions.length > 0 || unassignedCount > 0) && (
-            <div className="flex items-center gap-2 min-w-[210px]">
+            <div className="flex items-center gap-2 w-full sm:w-auto sm:min-w-[210px]">
               <Select value={selectedPetugasFilter} onValueChange={setSelectedPetugasFilter}>
                 <SelectTrigger className="h-11 rounded-xl border-emerald-300 bg-emerald-50/90 text-emerald-950 font-bold focus:ring-emerald-500 shadow-sm hover:bg-emerald-100/70 transition-colors">
                   <div className="flex items-center gap-2 truncate">

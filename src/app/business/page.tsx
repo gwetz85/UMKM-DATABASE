@@ -37,10 +37,10 @@ export default function BusinessListPage() {
   const businesses = rawBusinesses ? [...rawBusinesses].sort((a: any, b: any) => (b.createdAt || 0) - (a.createdAt || 0)) : []
 
   return (
-    <div className="p-8 space-y-6">
+    <div className="p-0.5 sm:p-4 md:p-8 space-y-4 sm:space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-primary font-headline">Pelaku Usaha</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-primary font-headline">Pelaku Usaha</h1>
           <p className="text-muted-foreground">Kelola basis data pelaku usaha Anda melalui Firebase Realtime Database.</p>
         </div>
         <a href="/business/new">

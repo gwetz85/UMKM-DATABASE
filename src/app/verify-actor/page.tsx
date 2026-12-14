@@ -653,7 +653,7 @@ export default function VerifyActorPage() {
   if (!isAdmin && !isMonitoring && !isPetugas && !isAdminLoading) return <div className="p-20 flex flex-col items-center justify-center space-y-4 text-center"><ShieldAlert className="w-16 h-16 text-destructive" /><h1 className="text-2xl font-bold">Akses Ditolak</h1></div>
 
   return (
-    <div className="p-4 md:p-8 space-y-6">
+    <div className="p-0.5 sm:p-4 md:p-8 space-y-4 sm:space-y-6">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-3">

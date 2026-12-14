@@ -1010,7 +1010,7 @@ export default function InputDataPage() {
   return (
     <div className="w-full max-w-5xl lg:max-w-6xl mx-auto space-y-4 sm:space-y-5 pb-16 animate-in fade-in duration-300">
       {/* Header Bar & 4-Step Wizard */}
-      <div className="bg-white/95 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-3.5 sm:px-6 sm:py-4 shadow-sm flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3 sm:gap-4">
+      <div className="bg-white dark:bg-slate-900 md:bg-white/95 md:dark:bg-slate-900/90 md:backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-3.5 sm:px-6 sm:py-4 shadow-sm flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3 sm:gap-4">
         <div className="flex items-center gap-2.5 sm:gap-3">
           <SidebarTrigger className="text-primary hover:bg-primary/10 transition-colors rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 p-1.5 h-8 w-8 sm:h-9 sm:w-9 shadow-xs shrink-0" />
           <div>

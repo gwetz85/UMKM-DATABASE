@@ -538,7 +538,7 @@ function RekapanDataContent() {
 
   // ── render ────────────────────────────────────────────────────────────────
   return (
-    <div className="p-4 md:p-8 space-y-8 max-w-[100vw] overflow-x-hidden">
+    <div className="p-0.5 sm:p-4 md:p-8 space-y-5 sm:space-y-8 max-w-full overflow-x-hidden">
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div className="space-y-1">
@@ -570,7 +570,7 @@ function RekapanDataContent() {
             <div className="absolute -right-4 -top-4 opacity-10"><Users className="w-24 h-24" /></div>
             <CardContent className="p-5 relative z-10">
               <p className="text-[10px] font-black uppercase tracking-widest opacity-80">Total Pelaku Usaha</p>
-              <p className="text-4xl font-black mt-1">{actors.length.toLocaleString('id-ID')}</p>
+              <p className="text-2xl sm:text-4xl font-black mt-1">{actors.length.toLocaleString('id-ID')}</p>
               <p className="text-[10px] font-bold opacity-70 mt-1">Gabungan Unik (Tanpa Duplikat)</p>
             </CardContent>
           </Card>
@@ -578,7 +578,7 @@ function RekapanDataContent() {
             <div className="absolute -right-4 -top-4 opacity-10"><MapIcon className="w-24 h-24" /></div>
             <CardContent className="p-5 relative z-10">
               <p className="text-[10px] font-black uppercase tracking-widest opacity-80">Kecamatan</p>
-              <p className="text-4xl font-black mt-1">{kecamatanList.length}</p>
+              <p className="text-2xl sm:text-4xl font-black mt-1">{kecamatanList.length}</p>
               <p className="text-[10px] font-bold opacity-70 mt-1">Wilayah Kecamatan</p>
             </CardContent>
           </Card>
@@ -586,7 +586,7 @@ function RekapanDataContent() {
             <div className="absolute -right-4 -top-4 opacity-10"><MapPin className="w-24 h-24" /></div>
             <CardContent className="p-5 relative z-10">
               <p className="text-[10px] font-black uppercase tracking-widest opacity-80">Hasil Filter</p>
-              <p className="text-4xl font-black mt-1">{filtered.length.toLocaleString('id-ID')}</p>
+              <p className="text-2xl sm:text-4xl font-black mt-1">{filtered.length.toLocaleString('id-ID')}</p>
               <p className="text-[10px] font-bold opacity-70 mt-1">Data Sesuai Filter</p>
             </CardContent>
           </Card>
@@ -594,7 +594,7 @@ function RekapanDataContent() {
             <div className="absolute -right-4 -top-4 opacity-10"><Building2 className="w-24 h-24" /></div>
             <CardContent className="p-5 relative z-10">
               <p className="text-[10px] font-black uppercase tracking-widest opacity-80">Filter Aktif</p>
-              <p className="text-4xl font-black mt-1">{activeFilters}</p>
+              <p className="text-2xl sm:text-4xl font-black mt-1">{activeFilters}</p>
               <p className="text-[10px] font-bold opacity-70 mt-1">dari 5 Tingkat Filter</p>
             </CardContent>
           </Card>

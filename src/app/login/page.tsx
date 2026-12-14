@@ -472,7 +472,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="h-[100dvh] max-h-[100dvh] w-full relative flex flex-col justify-between overflow-hidden font-sans bg-[#042111] text-slate-100 selection:bg-emerald-500 selection:text-white select-none">
+    <div className="min-h-[100dvh] lg:h-[100dvh] lg:max-h-[100dvh] w-full relative flex flex-col justify-between overflow-x-hidden overflow-y-auto lg:overflow-hidden font-sans bg-[#042111] text-slate-100 selection:bg-emerald-500 selection:text-white select-none pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)] lg:pt-0 lg:pb-0">
       {/* =========================================================================
           BACKGROUND GRAPHIC & GLOWING AMBIENT LAYER (Flutter-Style Mesh Blobs)
           ========================================================================= */}
@@ -489,19 +489,20 @@ export default function LoginPage() {
           />
         </picture>
 
-        {/* Ambient Moving Gradient Blobs */}
+        {/* Ambient Moving Gradient Blobs (GPU-heavy blurs restricted to md+ for smooth mobile typing) */}
         <div 
-          className="absolute -top-32 -left-32 w-96 sm:w-[520px] h-96 sm:h-[520px] rounded-full bg-emerald-500/20 blur-[100px] animate-blob-1"
+          className="hidden md:block absolute -top-32 -left-32 w-96 sm:w-[520px] h-96 sm:h-[520px] rounded-full bg-emerald-500/20 blur-[100px] animate-blob-1"
           style={{ willChange: "transform" }}
         />
         <div 
-          className="absolute top-1/3 -right-24 w-80 sm:w-[480px] h-80 sm:h-[480px] rounded-full bg-emerald-600/25 blur-[110px] animate-blob-2"
+          className="hidden md:block absolute top-1/3 -right-24 w-80 sm:w-[480px] h-80 sm:h-[480px] rounded-full bg-emerald-600/25 blur-[110px] animate-blob-2"
           style={{ willChange: "transform" }}
         />
         <div 
-          className="absolute -bottom-36 left-1/3 w-96 sm:w-[500px] h-96 sm:h-[500px] rounded-full bg-amber-400/15 blur-[120px] animate-blob-3"
+          className="hidden md:block absolute -bottom-36 left-1/3 w-96 sm:w-[500px] h-96 sm:h-[500px] rounded-full bg-amber-400/15 blur-[120px] animate-blob-3"
           style={{ willChange: "transform" }}
         />
+        <div className="md:hidden absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(16,185,129,0.22),_transparent_60%),radial-gradient(ellipse_at_bottom_right,_rgba(245,158,11,0.12),_transparent_55%)]" />
 
         {/* Subtle Tech Grid Overlay */}
         <div 
@@ -519,7 +520,7 @@ export default function LoginPage() {
       {/* =========================================================================
           MAIN CONTAINER: 2-COLUMN SPLIT (Desktop) / 1-COLUMN (Mobile) - FIT NO SCROLL
           ========================================================================= */}
-      <div className="relative z-10 w-full flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-12 overflow-hidden">
+      <div className="relative z-10 w-full flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-12 lg:overflow-hidden">
         
         {/* =======================================================================
             AREA KIRI / VISUAL (Desktop Showcase: Living Animation & Branding)
@@ -534,7 +535,7 @@ export default function LoginPage() {
         {/* =======================================================================
             AREA KANAN / LOGIN (Interactive Animated Card & Form)
             ======================================================================= */}
-        <section className="flex-1 min-h-0 h-full lg:col-span-5 xl:col-span-5 flex flex-col items-center justify-center p-3 sm:p-5 lg:p-6 relative z-20 overflow-hidden">
+        <section className="flex-1 min-h-0 lg:h-full lg:col-span-5 xl:col-span-5 flex flex-col items-center justify-center px-3.5 py-5 sm:p-5 lg:p-6 relative z-20 lg:overflow-hidden">
           
           {/* Mobile Top Header (Visible on Mobile & Tablet only) */}
           <div className="lg:hidden w-full max-w-[400px] flex flex-col items-center text-center mb-3 pt-2 animate-entrance-scale shrink-0">

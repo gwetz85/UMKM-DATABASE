@@ -1286,13 +1286,13 @@ export default function VerifikasiDinasBerkasPage() {
   }
 
   return (
-    <div className="p-4 md:p-8 space-y-6 animate-in fade-in-up duration-700">
+    <div className="p-0.5 sm:p-4 md:p-8 space-y-4 sm:space-y-6 animate-in fade-in duration-300">
       {/* Header & Controls */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-3">
             <SidebarTrigger className="text-primary hover:bg-primary/10 transition-colors" />
-            <h1 className="text-3xl font-bold text-primary font-headline">VERIFIKASI DINAS</h1>
+            <h1 className="text-xl sm:text-3xl font-bold text-primary font-headline">VERIFIKASI DINAS</h1>
             <div className="bg-primary/10 text-primary px-3 py-1 rounded-full text-xs font-bold border border-primary/20 shadow-sm flex items-center gap-2">
               <span>Total Berkas:</span>
               <span className="bg-primary text-white px-2 py-0.5 rounded-full min-w-[24px] inline-flex items-center justify-center text-center">
@@ -1333,7 +1333,7 @@ export default function VerifikasiDinasBerkasPage() {
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto flex-wrap">
           {/* Dropdown Filter Verifikator - Hanya Admin */}
           {isAdmin && verifikatorOptions.length > 0 && (
-            <div className="flex items-center gap-2 min-w-[200px]">
+            <div className="flex items-center gap-2 w-full sm:w-auto sm:min-w-[200px]">
               <Select value={selectedVerifikatorFilter} onValueChange={setSelectedVerifikatorFilter}>
                 <SelectTrigger className="h-11 rounded-xl border-purple-200 bg-purple-50/50 text-purple-900 font-semibold focus:ring-purple-500">
                   <div className="flex items-center gap-2 truncate">

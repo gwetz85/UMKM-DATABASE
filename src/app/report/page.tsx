@@ -852,7 +852,7 @@ function ReportContent() {
   const hasActiveGlobalFilter = selectedCoordinator !== "ALL" || selectedKecamatan !== "ALL"
 
   return (
-    <div className="p-3 sm:p-6 md:p-8 space-y-6 max-w-7xl mx-auto animate-in fade-in duration-400">
+    <div className="p-0.5 sm:p-6 md:p-8 space-y-4 sm:space-y-6 max-w-7xl mx-auto animate-in fade-in duration-300">
       {/* ── HEADER ──────────────────────────────────────────────────────────── */}
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-4">
         <div className="space-y-1.5">

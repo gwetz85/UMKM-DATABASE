@@ -103,22 +103,22 @@ export default function CheckDataPage() {
 
 
   return (
-    <div className="p-4 md:p-8 max-w-[95rem] mx-auto space-y-8">
-      <div className="text-center space-y-3">
-        <div className="flex items-center justify-center gap-3">
+    <div className="p-1 sm:p-4 md:p-8 max-w-[95rem] mx-auto space-y-5 sm:space-y-8">
+      <div className="text-center space-y-2 sm:space-y-3">
+        <div className="flex items-center justify-center gap-2.5 sm:gap-3">
           <SidebarTrigger className="text-primary hover:bg-primary/10 transition-colors" />
-          <div className="inline-flex items-center justify-center p-3 bg-primary/10 rounded-2xl">
-            <Database className="w-8 h-8 text-primary" />
+          <div className="inline-flex items-center justify-center p-2 sm:p-3 bg-primary/10 rounded-xl sm:rounded-2xl shrink-0">
+            <Database className="w-6 h-6 sm:w-8 sm:h-8 text-primary" />
           </div>
-          <h1 className="text-4xl font-black text-primary font-headline">Cek Master Data & Blacklist</h1>
+          <h1 className="text-xl sm:text-3xl md:text-4xl font-black text-primary font-headline leading-tight">Cek Master Data & Blacklist</h1>
         </div>
-        <p className="text-muted-foreground max-w-xl mx-auto font-medium">
+        <p className="text-xs sm:text-sm md:text-base text-muted-foreground max-w-xl mx-auto font-medium">
           Validasi NIK, No KK, atau Nama terhadap Database Master UMKM dan Daftar Blacklist.
         </p>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-12">
-        <Card className="lg:col-span-3 border border-slate-200/80 dark:border-slate-800 shadow-xl dark:shadow-2xl h-fit bg-white/90 dark:bg-[#0B132B] backdrop-blur-md">
+      <div className="grid gap-5 sm:gap-8 lg:grid-cols-12">
+        <Card className="lg:col-span-3 border border-slate-200/80 dark:border-slate-800 shadow-md md:shadow-xl dark:shadow-2xl h-fit bg-white dark:bg-[#0B132B] md:bg-white/90 md:backdrop-blur-md">
           <CardHeader>
             <CardTitle className="text-lg">Parameter Pencarian</CardTitle>
             <CardDescription>Pilih metode validasi data.</CardDescription>

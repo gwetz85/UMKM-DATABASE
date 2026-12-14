@@ -115,7 +115,7 @@ export default function EventSettingsPage() {
   }
 
   return (
-    <div className="p-4 md:p-8 max-w-4xl mx-auto space-y-8 animate-in fade-in-up duration-700 pb-24">
+    <div className="p-0.5 sm:p-4 md:p-8 max-w-4xl mx-auto space-y-5 sm:space-y-8 animate-in fade-in duration-300 pb-24">
       <div className="flex flex-col gap-2">
         <div className="flex items-center gap-3">
           <SidebarTrigger className="text-primary hover:bg-primary/10 transition-colors" />

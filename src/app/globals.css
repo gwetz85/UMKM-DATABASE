@@ -1859,6 +1859,14 @@ h1, h2, h3, h4 {
 /* ==========================================================================
    MOBILE WEB & PWA NATIVE APP POLISH (< md & standalone mode)
    ========================================================================== */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 @media (max-width: 767px) {
   html, body {
     -webkit-tap-highlight-color: transparent;
@@ -1866,6 +1874,30 @@ h1, h2, h3, h4 {
   }
   button, a, [role="button"] {
     touch-action: manipulation;
+  }
+  /* Prevent iOS Safari auto-zoom on form focus */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+  /* Eliminate per-row animation jank on large mobile tables */
+  tbody tr {
+    animation: none !important;
+  }
+  /* Ensure tables & wide containers scroll cleanly without expanding viewport */
+  main {
+    -webkit-overflow-scrolling: touch;
+  }
+  /* Keep heavy glassmorphism lightweight on mobile GPUs */
+  .glass-card {
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+  }
+  .backdrop-blur-xl,
+  .backdrop-blur-2xl,
+  .backdrop-blur-3xl {
+    --tw-backdrop-blur: blur(8px);
   }
 }
 

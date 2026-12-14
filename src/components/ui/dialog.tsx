@@ -21,7 +21,7 @@ const DialogOverlay = React.forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      "fixed inset-0 z-50 bg-black/50 backdrop-blur-md data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 duration-200 ease-out motion-reduce:animate-none",
+      "fixed inset-0 z-50 bg-black/55 md:bg-black/50 md:backdrop-blur-md data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 duration-200 ease-out motion-reduce:animate-none",
       className
     )}
     {...props}
@@ -38,7 +38,7 @@ const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed left-[50%] top-[50%] z-50 grid w-[calc(100%-2rem)] max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border border-white/60 dark:border-white/10 bg-white/85 dark:bg-slate-900/90 backdrop-blur-2xl text-slate-900 dark:text-slate-100 p-5 sm:p-7 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.25)] duration-200 ease-smooth max-h-[90dvh] overflow-y-auto data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] rounded-[28px] motion-reduce:animate-none",
+        "fixed left-[50%] top-[50%] z-50 grid w-[calc(100%-1.25rem)] sm:w-[calc(100%-2rem)] max-w-lg translate-x-[-50%] translate-y-[-50%] gap-3.5 sm:gap-4 border border-slate-200/90 md:border-white/60 dark:border-white/10 bg-white dark:bg-[#0d1916] md:bg-white/85 md:dark:bg-slate-900/90 md:backdrop-blur-2xl text-slate-900 dark:text-slate-100 p-4 sm:p-7 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.28)] duration-200 ease-smooth max-h-[90dvh] overflow-y-auto overscroll-contain data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] rounded-2xl sm:rounded-[28px] motion-reduce:animate-none",
         className
       )}
       {...props}
@@ -88,7 +88,7 @@ const DialogTitle = React.forwardRef<
   <DialogPrimitive.Title
     ref={ref}
     className={cn(
-      "text-xl sm:text-2xl font-black leading-snug tracking-tight text-slate-900 dark:text-white uppercase",
+      "text-base sm:text-xl md:text-2xl font-black leading-snug tracking-tight text-slate-900 dark:text-white uppercase pr-8",
       className
     )}
     {...props}

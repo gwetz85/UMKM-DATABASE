@@ -249,7 +249,7 @@ export default function ProfilePage() {
     "bg-slate-700 text-white border-slate-600"
 
   return (
-    <div className="p-4 sm:p-6 md:p-8 max-w-5xl mx-auto space-y-6 animate-in fade-in duration-300">
+    <div className="p-1 sm:p-6 md:p-8 max-w-5xl mx-auto space-y-4 sm:space-y-6 animate-in fade-in duration-300">
       {/* Top Breadcrumb & Page Title Bar */}
       <div className="flex items-center justify-between gap-4 pb-2 border-b border-slate-200 dark:border-slate-800">
         <div className="flex items-center gap-3">

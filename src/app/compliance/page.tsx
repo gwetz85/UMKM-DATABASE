@@ -39,12 +39,12 @@ export default function ComplianceGuidePage() {
   }
 
   return (
-    <div className="p-8 max-w-5xl mx-auto space-y-8">
+    <div className="p-0.5 sm:p-4 md:p-8 max-w-5xl mx-auto space-y-5 sm:space-y-8">
       <div className="text-center space-y-2">
         <div className="inline-flex items-center justify-center p-2 bg-accent/20 rounded-full mb-2">
           <Sparkles className="w-6 h-6 text-accent" />
         </div>
-        <h1 className="text-3xl font-bold text-primary font-headline">AI Business Compliance Guide</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold text-primary font-headline">AI Business Compliance Guide</h1>
         <p className="text-muted-foreground max-w-2xl mx-auto">
           Dapatkan panduan kepatuhan dan perizinan bisnis secara otomatis berdasarkan klasifikasi usaha dan lokasi Anda.
         </p>

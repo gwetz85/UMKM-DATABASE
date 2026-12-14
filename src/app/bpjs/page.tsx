@@ -882,10 +882,10 @@ export default function BpjsPage() {
       />
 
       {/* Modern Frosted Canvas Container */}
-      <div className="bg-white/85 dark:bg-slate-900/90 backdrop-blur-xl border border-white/80 dark:border-slate-800 rounded-3xl p-4 sm:p-6 lg:p-8 shadow-2xl shadow-slate-300/40 dark:shadow-none space-y-6">
+      <div className="bg-white dark:bg-slate-900 md:bg-white/85 md:backdrop-blur-xl border border-slate-200/80 md:border-white/80 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-3 sm:p-6 lg:p-8 shadow-sm md:shadow-2xl md:shadow-slate-300/40 dark:shadow-none space-y-4 sm:space-y-6">
         
         {/* Sticky Fixed Header & Controls */}
-        <div className="sticky -top-4 md:-top-8 z-30 -mx-4 -mt-4 sm:-mx-6 sm:-mt-6 lg:-mx-8 lg:-mt-8 p-4 sm:p-6 lg:p-8 bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border-b border-slate-200/80 dark:border-slate-800 rounded-t-3xl shadow-xs space-y-4 print:static print:p-0 print:border-none print:shadow-none">
+        <div className="md:sticky md:-top-8 z-30 -mx-3 -mt-3 sm:-mx-6 sm:-mt-6 lg:-mx-8 lg:-mt-8 p-3 sm:p-6 lg:p-8 bg-white dark:bg-slate-900 md:bg-white/95 md:dark:bg-slate-900/95 md:backdrop-blur-2xl border-b border-slate-200/80 dark:border-slate-800 rounded-t-2xl sm:rounded-t-3xl shadow-xs space-y-3 sm:space-y-4 print:static print:p-0 print:border-none print:shadow-none">
           {/* Header Row */}
           <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
             <div className="space-y-1">
@@ -903,7 +903,7 @@ export default function BpjsPage() {
 
             {/* Actions Toolbar */}
             <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
-              <div className="relative flex-1 sm:w-64">
+              <div className="relative w-full sm:flex-1 sm:w-64">
                 <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                 <Input
                   placeholder="Cari Nama atau NIK..."

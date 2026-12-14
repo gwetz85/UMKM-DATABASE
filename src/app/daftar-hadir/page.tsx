@@ -2999,7 +2999,7 @@ function DaftarHadirContent() {
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-3">
             <SidebarTrigger className="text-primary hover:bg-primary/10 transition-colors" />
-            <h1 className="text-3xl font-black text-slate-900 dark:text-slate-100 font-headline tracking-tight">
+            <h1 className="text-xl sm:text-3xl font-black text-slate-900 dark:text-slate-100 font-headline tracking-tight">
               Daftar Hadir
             </h1>
           </div>
@@ -3009,7 +3009,7 @@ function DaftarHadirContent() {
         </div>
 
         {/* Sisi Tengah: Tab Pills Kehadiran (Persis Seperti Tab Gambar 2) */}
-        <div className="flex items-center gap-2 bg-slate-100 dark:bg-zinc-800/80 p-1 rounded-xl w-full xl:w-auto overflow-x-auto shadow-2xs">
+        <div className="flex items-center gap-2 bg-slate-100 dark:bg-zinc-800/80 p-1 rounded-xl w-full xl:w-auto overflow-x-auto no-scrollbar shadow-2xs">
           {[
             { id: 'semua', label: 'Semua', count: counts.semua },
             { id: 'hadir', label: 'Hadir', count: counts.hadir },
@@ -4615,7 +4615,7 @@ function DaftarHadirContent() {
                 </div>
 
                 {/* Tabel Preview (15 baris pertama) */}
-                <div className="border border-slate-200 dark:border-zinc-700 rounded-xl overflow-hidden max-h-56 overflow-y-auto">
+                <div className="border border-slate-200 dark:border-zinc-700 rounded-xl overflow-x-auto max-h-56 overflow-y-auto">
                   <table className="w-full text-[11px] text-left">
                     <thead className="bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-slate-300 font-bold sticky top-0">
                       <tr>

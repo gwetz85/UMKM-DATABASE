@@ -790,7 +790,7 @@ export default function PembagianPetugasSurveyPage() {
   }
 
   return (
-    <div className="p-4 md:p-8 space-y-8 max-w-7xl mx-auto">
+    <div className="p-0.5 sm:p-4 md:p-8 space-y-5 sm:space-y-8 max-w-7xl mx-auto">
       {/* Page Header */}
       <div className="flex items-center gap-3">
         <SidebarTrigger className="text-primary hover:bg-primary/10 transition-colors" />

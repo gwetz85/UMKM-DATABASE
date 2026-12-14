@@ -242,7 +242,7 @@ export default function SettingsMaintenance() {
   };
 
   return (
-    <div className="p-4 md:p-8 space-y-6 max-w-4xl mx-auto">
+    <div className="p-0.5 sm:p-4 md:p-8 space-y-4 sm:space-y-6 max-w-4xl mx-auto">
       <Card className="border-none shadow-2xl bg-white/80 backdrop-blur-xl rounded-3xl overflow-hidden">
         <CardHeader className="bg-red-500 text-white p-8">
           <div className="flex items-center gap-4">

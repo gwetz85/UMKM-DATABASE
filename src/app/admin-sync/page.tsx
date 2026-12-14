@@ -54,7 +54,7 @@ export default function AdminSyncPage() {
         totalActors: 0,
         gender: { 'Laki-laki': 0, 'Perempuan': 0, unknown: 0 },
         status: { pending: 0, verified: 0, rejected: 0, finish: 0 },
-        detailedStatus: { survey: 0, verifikasi: 0, hasilVerifikasi: 0, lpj: 0, selesai: 0 },
+        detailedStatus: { survey: 0, verifikasi: 0, hasilVerifikasi: 0, lpj: 0, selesai: 0, selesaiLpj: 0 },
         kelurahan: {} as Record<string, number>,
         coordinator: {} as Record<string, number>,
         coordinatorRekening: {} as Record<string, number>,
@@ -90,8 +90,9 @@ export default function AdminSyncPage() {
               stats.detailedStatus.verifikasi++
             }
           }
-          if (s === 'finish' && actor.readyForLPJ && !actor.lpjNominal) stats.detailedStatus.lpj++
-          if (s === 'finish' && (!actor.readyForLPJ || actor.lpjNominal)) stats.detailedStatus.selesai++
+          if (s === 'finish' && actor.readyForLPJ && (!actor.lpjNominal || Number(actor.lpjNominal) <= 0)) stats.detailedStatus.lpj++
+          if (s === 'finish' && (!actor.readyForLPJ || (actor.lpjNominal && Number(actor.lpjNominal) > 0))) stats.detailedStatus.selesai++
+          if (s === 'finish' && actor.lpjNominal && Number(actor.lpjNominal) > 0) stats.detailedStatus.selesaiLpj++
           
           if (actor.coordinator) {
             const rawCoord = actor.coordinator.toUpperCase().trim()
@@ -157,16 +158,16 @@ export default function AdminSyncPage() {
   }
 
   return (
-    <div className="p-8 max-w-4xl mx-auto space-y-8">
+    <div className="p-0.5 sm:p-4 md:p-8 max-w-4xl mx-auto space-y-5 sm:space-y-8">
       <div className="flex items-center gap-3">
         <SidebarTrigger className="text-primary" />
-        <h1 className="text-3xl font-black text-primary uppercase flex items-center gap-3">
+        <h1 className="text-xl sm:text-3xl font-black text-primary uppercase flex items-center gap-2.5 sm:gap-3">
           <RefreshCcw className={status === "loading" ? "animate-spin" : ""} /> SINKRONISASI DATA PUSAT
         </h1>
       </div>
 
       <Card className="border-none shadow-xl bg-white/80 backdrop-blur-sm overflow-hidden">
-        <CardHeader className="bg-primary text-white p-6">
+        <CardHeader className="bg-primary text-white p-4 sm:p-6">
           <CardTitle className="flex items-center gap-2">
             <ShieldCheck className="w-6 h-6" /> Tool Pemulihan Statistik
           </CardTitle>
@@ -174,13 +175,13 @@ export default function AdminSyncPage() {
             Gunakan tool ini jika angka pada Dashboard atau kuota Koordinator tidak sesuai dengan jumlah data yang sebenarnya.
           </p>
         </CardHeader>
-        <CardContent className="p-8 space-y-6">
+        <CardContent className="p-4 sm:p-8 space-y-5 sm:space-y-6">
           <div className="flex justify-center">
             <Button 
               size="lg" 
               onClick={handleSync} 
               disabled={status === "loading"}
-              className="bg-primary hover:bg-primary/90 h-16 px-10 text-lg font-black rounded-2xl shadow-lg shadow-primary/20"
+              className="w-full sm:w-auto bg-primary hover:bg-primary/90 h-12 sm:h-16 px-6 sm:px-10 text-sm sm:text-lg font-black rounded-2xl shadow-lg shadow-primary/20"
             >
               {status === "loading" ? <Loader2 className="w-6 h-6 mr-3 animate-spin" /> : <RefreshCcw className="w-6 h-6 mr-3" />}
               MULAI SINKRONISASI DATA

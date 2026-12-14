@@ -72,13 +72,13 @@ export default function NewBusinessPage() {
   }
 
   return (
-    <div className="p-8 max-w-4xl mx-auto space-y-6">
+    <div className="p-0.5 sm:p-4 md:p-8 max-w-4xl mx-auto space-y-4 sm:space-y-6">
       <a href="/business" className="flex items-center text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
         <ChevronLeft className="w-4 h-4 mr-1" /> Kembali ke Daftar
       </a>
 
-      <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold text-primary font-headline">Input Data Pelaku Usaha</h1>
+      <div className="flex flex-col gap-1.5 sm:gap-2">
+        <h1 className="text-2xl sm:text-3xl font-bold text-primary font-headline">Input Data Pelaku Usaha</h1>
         <p className="text-muted-foreground">Silakan lengkapi formulir di bawah ini dengan data yang valid.</p>
       </div>
 

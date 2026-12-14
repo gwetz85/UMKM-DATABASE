@@ -1244,7 +1244,7 @@ export default function PortalSurveyPage() {
   const officerCode = (userProfile?.id || userProfile?.username || "KTK2026001").toUpperCase()
 
   return (
-    <div className="min-h-screen bg-[#f1f5f9] text-slate-800 antialiased flex justify-center py-0 sm:py-6 overflow-x-hidden">
+    <div className="min-h-[100dvh] bg-[#f1f5f9] text-slate-800 antialiased flex justify-center py-0 sm:py-6 overflow-x-hidden">
       
       {/* Hidden File Input for Avatar Upload */}
       <input 
@@ -1275,7 +1275,13 @@ export default function PortalSurveyPage() {
       />
 
       {/* Main Container Mockup (Persis Gambar 2: edge-to-edge mobile, max-w-md on desktop) */}
-      <div className="w-full max-w-md bg-[#f1f5f9] min-h-screen flex flex-col px-3.5 sm:px-4 pt-7 sm:pt-4 pb-28 sm:pb-20 space-y-3.5 box-border overflow-x-hidden">
+      <div
+        className="w-full max-w-md bg-[#f1f5f9] min-h-[100dvh] flex flex-col px-3.5 sm:px-4 sm:pt-4 sm:pb-20 space-y-3.5 box-border overflow-x-hidden"
+        style={{
+          paddingTop: 'calc(14px + env(safe-area-inset-top, 0px))',
+          paddingBottom: 'calc(96px + env(safe-area-inset-bottom, 0px))',
+        }}
+      >
         
         {/* ================= TOP HEADER BAR (Sesuai Gambar 2) ================= */}
         <header className="flex items-center justify-between pt-1 pb-1">

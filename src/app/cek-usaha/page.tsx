@@ -419,7 +419,7 @@ export default function CekUsahaPage() {
   }
 
   return (
-    <div className="p-4 md:p-8 max-w-[98rem] mx-auto space-y-6">
+    <div className="p-0.5 sm:p-4 md:p-8 max-w-[98rem] mx-auto space-y-4 sm:space-y-6">
       {/* Top Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-slate-200 dark:border-slate-800">
         <div className="flex items-center gap-3">

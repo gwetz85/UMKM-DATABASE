@@ -569,7 +569,7 @@ export default function KuotaKorlapDewanAktifPage() {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-4 gap-2 bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-2xl border border-slate-100 dark:border-slate-800 text-center">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-2xl border border-slate-100 dark:border-slate-800 text-center">
                       <div className="space-y-0.5">
                         <span className="text-[10px] font-bold uppercase text-slate-400 block">Kuota</span>
                         <span className="font-black text-base text-slate-800 dark:text-slate-100">
@@ -609,7 +609,7 @@ export default function KuotaKorlapDewanAktifPage() {
                     <span className="text-xs font-black uppercase text-slate-700 dark:text-slate-300 block">
                       Total Keseluruhan Kuota
                     </span>
-                    <div className="grid grid-cols-4 gap-2 text-center text-xs">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
                       <div>
                         <span className="text-[10px] font-bold text-slate-400 block uppercase">Kuota</span>
                         <span className="font-black text-slate-800 dark:text-slate-100 text-base">{totalQuota}</span>
