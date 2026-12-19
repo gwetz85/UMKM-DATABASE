@@ -20,7 +20,8 @@ import {
   Printer,
   ChevronRight,
   Search,
-  RotateCcw
+  RotateCcw,
+  X
 } from "lucide-react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { BusinessActor } from "../lib/types"
@@ -70,6 +71,7 @@ export default function LPJPage() {
   const [mounted, setMounted] = useState(false)
   const [nowMs, setNowMs] = useState<number>(() => Date.now())
   const [filterCoordinator, setFilterCoordinator] = useState<string>("all")
+  const [searchQuery, setSearchQuery] = useState<string>("")
   const [pageLimit, setPageLimit] = useState(50)
   const [printDate, setPrintDate] = useState<string>("")
   const [showUnblacklistDialog, setShowUnblacklistDialog] = useState(false)
@@ -91,7 +93,7 @@ export default function LPJPage() {
 
   useEffect(() => {
     setPageLimit(50)
-  }, [filterCoordinator])
+  }, [filterCoordinator, searchQuery])
 
   const roleStr = String(userProfile?.role || '').toLowerCase().trim()
   const isAdmin = (user?.email?.toLowerCase() === 'agus@umkm.id') || 
@@ -123,17 +125,28 @@ export default function LPJPage() {
         if (!baseFilter) return false;
 
         if (isKoordinator) {
-          return a.coordinator?.toLowerCase() === userProfile?.fullName?.toLowerCase();
+          if (a.coordinator?.toLowerCase() !== userProfile?.fullName?.toLowerCase()) {
+            return false;
+          }
+        } else if (filterCoordinator !== "all") {
+          if (a.coordinator !== filterCoordinator) {
+            return false;
+          }
         }
 
-        if (filterCoordinator !== "all") {
-          return a.coordinator === filterCoordinator;
+        if (searchQuery.trim()) {
+          const q = searchQuery.toLowerCase().trim();
+          const qClean = q.replace(/[\s-]/g, "");
+          const matchName = (a.fullName || "").toLowerCase().includes(q);
+          const matchNik = qClean ? (a.nik || "").toLowerCase().replace(/[\s-]/g, "").includes(qClean) : false;
+          const matchBankNumber = qClean ? (a.bankNumber || "").toLowerCase().replace(/[\s-]/g, "").includes(qClean) : false;
+          if (!matchName && !matchNik && !matchBankNumber) return false;
         }
 
         return true;
       }) || [];
       return filtered;
-  }, [allActorsRaw, filterCoordinator, isKoordinator, userProfile?.fullName])
+  }, [allActorsRaw, filterCoordinator, searchQuery, isKoordinator, userProfile?.fullName])
 
   const coordinators = useMemo(() => {
     const unique = Array.from(new Set(allActorsRaw?.map(a => a.coordinator).filter(Boolean))) as string[];
@@ -307,27 +320,50 @@ export default function LPJPage() {
       </div>
 
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 print:hidden">
-        {isAdmin || isPetugas || isMonitoring ? (
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 w-full md:w-auto">
-            <Label className="text-[10px] font-black uppercase text-slate-400 shrink-0">Filter Koordinator</Label>
-            <Select value={filterCoordinator} onValueChange={setFilterCoordinator}>
-              <SelectTrigger className="w-full sm:w-[250px] h-10 rounded-xl border-primary/20 bg-white/50 backdrop-blur-sm font-bold text-xs">
-                <SelectValue placeholder="Pilih Koordinator" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all" className="font-bold text-xs uppercase">Semua Koordinator</SelectItem>
-                {coordinators.map(c => (
-                  <SelectItem key={c} value={c} className="font-bold text-xs uppercase">{c}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 w-full md:w-auto flex-wrap">
+          {isAdmin || isPetugas || isMonitoring ? (
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 w-full sm:w-auto">
+              <Label className="text-[10px] font-black uppercase text-slate-400 shrink-0">Filter Koordinator</Label>
+              <Select value={filterCoordinator} onValueChange={setFilterCoordinator}>
+                <SelectTrigger className="w-full sm:w-[220px] h-10 rounded-xl border-primary/20 bg-white/50 backdrop-blur-sm font-bold text-xs">
+                  <SelectValue placeholder="Pilih Koordinator" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all" className="font-bold text-xs uppercase">Semua Koordinator</SelectItem>
+                  {coordinators.map(c => (
+                    <SelectItem key={c} value={c} className="font-bold text-xs uppercase">{c}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          ) : isKoordinator ? (
+            <div className="flex items-center gap-3 px-4 py-2 bg-primary/5 rounded-2xl border border-primary/10">
+              <div className="w-2 h-2 bg-primary rounded-full animate-pulse" />
+              <span className="text-[10px] font-black uppercase text-primary tracking-widest">KOORDINATOR: {userProfile?.fullName}</span>
+            </div>
+          ) : null}
+
+          <div className="relative w-full sm:w-[280px]">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground w-4 h-4 pointer-events-none" />
+            <Input
+              type="text"
+              placeholder="Cari nama, NIK, atau no. rekening..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-9 pr-9 h-10 rounded-xl border-primary/20 bg-white/50 backdrop-blur-sm font-bold text-xs focus-visible:ring-primary"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors p-0.5 rounded-full"
+                aria-label="Hapus pencarian"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
-        ) : isKoordinator ? (
-          <div className="flex items-center gap-3 px-4 py-2 bg-primary/5 rounded-2xl border border-primary/10">
-            <div className="w-2 h-2 bg-primary rounded-full animate-pulse" />
-            <span className="text-[10px] font-black uppercase text-primary tracking-widest">KOORDINATOR: {userProfile?.fullName}</span>
-          </div>
-        ) : <div />}
+        </div>
 
         <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
           <Link href="/blacklist">
@@ -484,8 +520,17 @@ export default function LPJPage() {
                 })}
                 {(!actors || actors.length === 0) && (
                   <div className="text-center py-16 opacity-30">
-                    <CheckCircle2 className="w-12 h-12 mx-auto mb-2" />
-                    <p className="font-black uppercase tracking-widest text-xs">SEMUA DATA LPJ TELAH DISELESAIKAN</p>
+                    {searchQuery.trim() ? (
+                      <>
+                        <Search className="w-12 h-12 mx-auto mb-2" />
+                        <p className="font-black uppercase tracking-widest text-xs">DATA &quot;{searchQuery.trim()}&quot; TIDAK DITEMUKAN</p>
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle2 className="w-12 h-12 mx-auto mb-2" />
+                        <p className="font-black uppercase tracking-widest text-xs">SEMUA DATA LPJ TELAH DISELESAIKAN</p>
+                      </>
+                    )}
                   </div>
                 )}
               </div>
@@ -621,8 +666,17 @@ export default function LPJPage() {
                       <TableRow>
                         <TableCell colSpan={6} className="text-center py-24">
                           <div className="flex flex-col items-center opacity-20">
-                              <CheckCircle2 className="w-16 h-16 mb-4" />
-                              <p className="font-black uppercase tracking-widest text-xs">SEMUA DATA LPJ TELAH DISELESAIKAN</p>
+                            {searchQuery.trim() ? (
+                              <>
+                                <Search className="w-16 h-16 mb-4" />
+                                <p className="font-black uppercase tracking-widest text-xs">DATA &quot;{searchQuery.trim()}&quot; TIDAK DITEMUKAN</p>
+                              </>
+                            ) : (
+                              <>
+                                <CheckCircle2 className="w-16 h-16 mb-4" />
+                                <p className="font-black uppercase tracking-widest text-xs">SEMUA DATA LPJ TELAH DISELESAIKAN</p>
+                              </>
+                            )}
                           </div>
                         </TableCell>
                       </TableRow>
