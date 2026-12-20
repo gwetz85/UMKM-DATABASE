@@ -1912,3 +1912,41 @@ h1, h2, h3, h4 {
     user-select: text;
   }
 }
+
+/* ==========================================================================
+   SOFT AMBIENT COLORED BACKDROP FOR ALL MENU PAGES
+   Subtle, low-intensity pastel/tinted mesh so pages aren't plain white
+   while keeping cards, tables, and typography crisp & readable.
+   ========================================================================== */
+.app-menu-backdrop {
+  background-color: #f4f7fc;
+  background-image:
+    radial-gradient(ellipse 65% 55% at 8% 10%, hsl(var(--primary) / 0.12) 0%, transparent 62%),
+    radial-gradient(ellipse 55% 50% at 92% 14%, rgba(56, 189, 248, 0.11) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 55% at 82% 88%, rgba(167, 139, 250, 0.11) 0%, transparent 62%),
+    radial-gradient(ellipse 50% 45% at 15% 86%, rgba(244, 114, 182, 0.08) 0%, transparent 58%),
+    linear-gradient(135deg, #f3f7fc 0%, #f7f9fe 48%, #f6f3fb 100%);
+}
+
+.dark .app-menu-backdrop {
+  background-color: #0b1120;
+  background-image:
+    radial-gradient(ellipse 65% 55% at 8% 10%, hsl(var(--primary) / 0.16) 0%, transparent 62%),
+    radial-gradient(ellipse 55% 50% at 92% 14%, rgba(56, 189, 248, 0.10) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 55% at 82% 88%, rgba(139, 92, 246, 0.11) 0%, transparent 62%),
+    radial-gradient(ellipse 50% 45% at 15% 86%, rgba(236, 72, 153, 0.07) 0%, transparent 58%),
+    linear-gradient(135deg, #090f1d 0%, #0d1424 50%, #111327 100%);
+}
+
+html[data-theme="liquid-glass"] .app-menu-backdrop,
+html.theme-liquid-glass .app-menu-backdrop {
+  background: transparent !important;
+  background-image: none !important;
+}
+
+@media print {
+  .app-menu-backdrop {
+    background: #ffffff !important;
+    background-image: none !important;
+  }
+}

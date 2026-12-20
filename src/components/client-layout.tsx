@@ -276,7 +276,7 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
               <AppSidebar />
             )}
 
-            <div className="flex flex-col flex-1 min-w-0 h-full overflow-hidden bg-white dark:bg-slate-900 [[data-theme=liquid-glass]_&]:bg-transparent">
+            <div className="flex flex-col flex-1 min-w-0 h-full overflow-hidden app-menu-backdrop [[data-theme=liquid-glass]_&]:bg-transparent">
               {user && !isLoginPage && <GlobalStatsAutoSync />}
               {user && !isLoginPage && <MessageNotification />}
               <Toaster />
@@ -469,7 +469,7 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
               )}
 
               <main className={cn(
-                pathname === '/dashboard' ? "flex-1 bg-slate-50/80 dark:bg-slate-950 [[data-theme=liquid-glass]_&]:bg-transparent print:bg-white relative z-0 isolate flex flex-col custom-scrollbar" : "flex-1 bg-white dark:bg-slate-900 [[data-theme=liquid-glass]_&]:bg-transparent print:bg-white relative z-0 isolate flex flex-col custom-scrollbar",
+                "flex-1 bg-transparent print:bg-white relative z-0 isolate flex flex-col custom-scrollbar",
                 isLoginPage ? "overflow-y-auto overflow-x-hidden lg:overflow-hidden" : isPortalSurveyPage ? "overflow-y-auto overflow-x-hidden" : isSpecialFullscreenPage ? "overflow-hidden" : "overflow-y-auto overflow-x-hidden"
               )}>
                 <div key={pathname} className={cn(
@@ -489,7 +489,7 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
                     )}>
                       <button
                         onClick={() => router.push('/')}
-                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-all active:scale-95 text-xs font-bold"
+                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm border border-slate-200/70 dark:border-slate-700/70 hover:bg-white dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 shadow-2xs transition-all active:scale-95 text-xs font-bold"
                       >
                         <ArrowLeft className="w-3.5 h-3.5 text-primary" />
                         <span>Kembali ke Dashboard</span>
