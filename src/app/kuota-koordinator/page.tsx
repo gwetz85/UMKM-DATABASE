@@ -446,7 +446,7 @@ export default function KuotaKorlapDewanAktifPage() {
   }
 
   return (
-    <div className="p-8 space-y-6 max-w-6xl mx-auto">
+    <div className="p-3 sm:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div className="flex items-center gap-3">
           <SidebarTrigger className="text-primary hover:bg-primary/10 transition-colors" />
@@ -634,8 +634,8 @@ export default function KuotaKorlapDewanAktifPage() {
               </div>
 
               {/* Desktop Table View */}
-              <div className="hidden md:block overflow-x-auto">
-                <Table>
+              <div className="hidden md:block w-full overflow-x-auto">
+                <Table className="w-full text-xs [&_th]:px-2 [&_td]:px-2 [&_th]:whitespace-nowrap">
                   <TableHeader className="bg-muted/30">
                     <TableRow>
                       <TableHead className="font-bold uppercase text-[10px] w-[50px] text-center">No</TableHead>
@@ -690,8 +690,8 @@ export default function KuotaKorlapDewanAktifPage() {
                          <TableCell className="text-center font-black text-lg text-slate-800 dark:text-slate-100">
                            {item.remaining}
                          </TableCell>
-                        <TableCell className="text-right">
-                          <div className="flex justify-end gap-2">
+                        <TableCell className="text-right whitespace-nowrap w-[1%]">
+                          <div className="flex justify-end gap-1 flex-nowrap">
                             <Button variant="outline" size="sm" onClick={() => setEditingData(item)} className="h-8 text-[10px] font-bold border-primary/20 hover:bg-primary/5 text-primary">
                               <Edit className="w-3 h-3 mr-1" /> EDIT
                             </Button>
@@ -709,7 +709,7 @@ export default function KuotaKorlapDewanAktifPage() {
                     ))}
                     {combinedKuotaData.length === 0 && (
                       <TableRow>
-                        <TableCell colSpan={7} className="text-center py-20 text-muted-foreground italic font-medium">
+                        <TableCell colSpan={8} className="text-center py-20 text-muted-foreground italic font-medium">
                           Belum ada data target kuota yang didaftarkan.
                         </TableCell>
                       </TableRow>

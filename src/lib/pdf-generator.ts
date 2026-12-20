@@ -344,8 +344,16 @@ const renderCoordinatorSectionTable = (
   doc: jsPDF,
   coordinator: string,
   actors: BusinessActor[],
-  resolver: ReturnType<typeof buildOfficerResolver>
+  resolver: ReturnType<typeof buildOfficerResolver>,
+  opts: { includeProcess?: boolean } = {}
 ) => {
+  const includeProcess = !!opts.includeProcess;
+  const fmtTgl = (v?: any) => {
+    if (!v) return '-';
+    const d = new Date(v);
+    if (isNaN(d.getTime())) return String(v);
+    return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+  };
   const pageWidth = doc.internal.pageSize.getWidth(); // 297mm on landscape A4
   const margin = 8;
   const coordUpper = (coordinator || 'TANPA KOORDINATOR').toUpperCase().trim();
@@ -360,6 +368,8 @@ const renderCoordinatorSectionTable = (
   let layakCount = 0;
   let rekeningCount = 0;
   let verifDinasCount = 0;
+  let lpjCount = 0;
+  let lpjTotal = 0;
 
   sortedActors.forEach((a) => {
     const sd = (a as any).surveyData || {};
@@ -373,6 +383,10 @@ const renderCoordinatorSectionTable = (
     }
     if (a.berkasDinasVerified || a.status === 'finish' || (a.status === 'verified_dinas' && a.hasilVerifikasiDinas === 'Lolos')) {
       verifDinasCount++;
+    }
+    if (a.lpjNominal && Number(a.lpjNominal) > 0) {
+      lpjCount++;
+      lpjTotal += Number(a.lpjNominal);
     }
   });
 
@@ -419,7 +433,8 @@ const renderCoordinatorSectionTable = (
   doc.setFontSize(7.2);
   doc.setTextColor(15, 23, 42); // slate-900
   doc.text(
-    `Total: ${sortedActors.length} Pelaku Usaha   |   Sudah Survey: ${surveyCount}   |   Layak/Lolos: ${layakCount}   |   Sudah Rekening: ${rekeningCount}   |   Lolos Verifikasi: ${verifDinasCount}`,
+    `Total: ${sortedActors.length} Pelaku Usaha   |   Sudah Survey: ${surveyCount}   |   Layak/Lolos: ${layakCount}   |   Sudah Rekening: ${rekeningCount}   |   Lolos Verifikasi: ${verifDinasCount}` +
+      (includeProcess ? `   |   Selesai LPJ: ${lpjCount}   |   Total LPJ: ${formatCurrency(lpjTotal)}` : ''),
     pageWidth - margin - 4,
     25.9,
     { align: 'right' }
@@ -568,7 +583,16 @@ const renderCoordinatorSectionTable = (
 
     rowMeta.push({ hasilSurvey: hasilSurveyDisplay, hasBank });
 
-    return [
+    const aAny = actor as any;
+    const colProses = [
+      `Input: ${fmtTgl(actor.createdAt)}`,
+      `Survey: ${fmtTgl(sd.tanggalSurvey)}`,
+      `Verif Dinas: ${fmtTgl(actor.verifiedDinasAt || actor.berkasDinasVerifiedAt)}`,
+      `Selesai LPJ: ${fmtTgl(aAny.lpjDoneAt)}`,
+      `Nominal LPJ: ${actor.lpjNominal ? formatCurrency(actor.lpjNominal) : '-'}`,
+    ].join('\n');
+
+    const row: any[] = [
       index + 1,
       colBiodata,
       colIdentitas,
@@ -581,6 +605,8 @@ const renderCoordinatorSectionTable = (
       colPetugas,
       colVerifikator,
     ];
+    if (includeProcess) row.push(colProses);
+    return row;
   });
 
   const initialPage = doc.getCurrentPageInfo().pageNumber;
@@ -599,6 +625,7 @@ const renderCoordinatorSectionTable = (
       'REKENING BANK',
       'PETUGAS SURVEY',
       'VERIFIKATOR DINAS',
+      ...(includeProcess ? ['PROSES & LPJ'] : []),
     ]],
     body: tableData,
     theme: 'grid',
@@ -628,19 +655,34 @@ const renderCoordinatorSectionTable = (
       fillColor: [248, 250, 252], // slate-50
     },
     // Sum of widths = 7 + 31 + 28 + 29 + 31 + 35 + 24 + 25 + 25 + 23 + 23 = 281mm (exact fit for 297mm - 16mm margins)
-    columnStyles: {
-      0: { halign: 'center', valign: 'middle', fontStyle: 'bold', cellWidth: 7 },
-      1: { cellWidth: 31 },
-      2: { cellWidth: 28 },
-      3: { cellWidth: 29 },
-      4: { cellWidth: 31 },
-      5: { cellWidth: 35 },
-      6: { cellWidth: 24 },
-      7: { cellWidth: 25 },
-      8: { cellWidth: 25 },
-      9: { cellWidth: 23 },
-      10: { cellWidth: 23 },
-    },
+    columnStyles: includeProcess
+      ? {
+          0: { halign: 'center', valign: 'middle', fontStyle: 'bold', cellWidth: 7 },
+          1: { cellWidth: 28 },
+          2: { cellWidth: 26 },
+          3: { cellWidth: 27 },
+          4: { cellWidth: 29 },
+          5: { cellWidth: 31 },
+          6: { cellWidth: 20 },
+          7: { cellWidth: 24 },
+          8: { cellWidth: 24 },
+          9: { cellWidth: 20 },
+          10: { cellWidth: 20 },
+          11: { cellWidth: 25, fillColor: [255, 251, 235], fontStyle: 'bold' },
+        }
+      : {
+          0: { halign: 'center', valign: 'middle', fontStyle: 'bold', cellWidth: 7 },
+          1: { cellWidth: 31 },
+          2: { cellWidth: 28 },
+          3: { cellWidth: 29 },
+          4: { cellWidth: 31 },
+          5: { cellWidth: 35 },
+          6: { cellWidth: 24 },
+          7: { cellWidth: 25 },
+          8: { cellWidth: 25 },
+          9: { cellWidth: 23 },
+          10: { cellWidth: 23 },
+        },
     margin: { top: 18, bottom: 11, left: margin, right: margin },
     didParseCell: (data) => {
       if (data.section === 'body') {
@@ -764,7 +806,8 @@ export const generateCoordinatorReport = (
 
 export const generateAllCoordinatorsReport = (
   groupedActors: Record<string, BusinessActor[]>,
-  systemUsers?: any[]
+  systemUsers?: any[],
+  opts: { includeProcess?: boolean; filenamePrefix?: string } = {}
 ) => {
   const doc = new jsPDF({
     orientation: 'landscape',
@@ -788,12 +831,12 @@ export const generateAllCoordinatorsReport = (
       doc.addPage();
     }
     isFirstSection = false;
-    renderCoordinatorSectionTable(doc, coordinator, actors, resolver);
+    renderCoordinatorSectionTable(doc, coordinator, actors, resolver, { includeProcess: opts.includeProcess });
   });
 
   addStandardLandscapeFooters(doc, `Laporan Lengkap Seluruh Koordinator (${sortedEntries.length} Koordinator)`);
 
-  const filename = `LAPORAN_KOORDINATOR_LENGKAP_${new Date().toISOString().split('T')[0]}.pdf`;
+  const filename = `${opts.filenamePrefix || 'LAPORAN_KOORDINATOR_LENGKAP'}_${new Date().toISOString().split('T')[0]}.pdf`;
   doc.save(filename);
 };
 

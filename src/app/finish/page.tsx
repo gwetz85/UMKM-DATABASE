@@ -597,8 +597,34 @@ ${(a.verificationLocationDinas || a.verificationLocation) ? `
         return
       }
       toast({ title: "⏳ Memproses PDF", description: `Menyusun PDF untuk ${actors.length} pelaku usaha...` })
-      const { generateFinishExportPdf } = await import("@/lib/finish-export-pdf")
-      generateFinishExportPdf(actors)
+      // Ambil data lengkap terbaru (agar survey, rekening, proses & LPJ tidak terpotong index pencarian)
+      let fullMap = new Map<string, BusinessActor>()
+      if (database) {
+        try {
+          const snap = await get(query(ref(database, 'businessActors'), orderByChild('status'), equalTo('finish')))
+          if (snap.exists()) {
+            const val = snap.val() || {}
+            Object.entries(val).forEach(([id, item]: [string, any]) => fullMap.set(id, { ...item, id } as BusinessActor))
+          }
+        } catch (e) { console.warn("Gagal mengambil data lengkap, memakai data tampil:", e) }
+      }
+      let systemUsers: any[] = []
+      try {
+        if (database) {
+          const usersSnap = await get(ref(database, "system_users"))
+          if (usersSnap.exists()) systemUsers = Object.entries(usersSnap.val() || {}).map(([id, item]: [string, any]) => ({ ...item, id }))
+        }
+      } catch {}
+
+      const grouped: Record<string, BusinessActor[]> = {}
+      actors.forEach(a => {
+        const full = fullMap.get(a.id) ? { ...a, ...fullMap.get(a.id)! } : a
+        const key = (full.coordinator || "TANPA KOORDINATOR").trim()
+        ;(grouped[key] ||= []).push(full)
+      })
+
+      const { generateAllCoordinatorsReport } = await import("@/lib/pdf-generator")
+      generateAllCoordinatorsReport(grouped, systemUsers, { includeProcess: true, filenamePrefix: "DATA_SELESAI_LENGKAP_UMKM" })
       toast({ title: "✅ Export Berhasil", description: `${actors.length} data pelaku usaha berhasil di-export ke PDF.` })
     } catch (error: any) {
       console.error("Export PDF Exception:", error)
