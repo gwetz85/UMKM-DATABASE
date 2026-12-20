@@ -9,6 +9,7 @@ import {
   UserCog,
   SearchCheck,
   MessageSquare,
+  MessageCircle,
   History,
   FileText,
   BarChart3,
@@ -308,6 +309,14 @@ export function useNavigation() {
       show: (isAdmin || isMonitoring || isKoordinator || isStaff) && !isDinas && !isVerifikatorDinas && !isPetugas,
       color: "#52525b",
       description: "Laporan Pertanggungjawaban"
+    },
+    {
+      name: "Chat Pemilik Usulan Data",
+      href: "/chat-pemilik-usulan",
+      icon: MessageCircle,
+      show: (isAdmin || isMonitoring || isStaff) && !isDinas && !isVerifikatorDinas && !isPetugas,
+      color: "#16a34a",
+      description: "Reminder LPJ ke Koordinator via WhatsApp"
     },
     {
       name: "Menu Blacklist",

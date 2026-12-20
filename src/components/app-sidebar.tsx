@@ -223,6 +223,7 @@ export function AppSidebar() {
           "/cetak-berkas",
           "/lpj-receipt",
           "/lpj",
+          "/chat-pemilik-usulan",
           "/blacklist",
           "/finish",
           "/report"

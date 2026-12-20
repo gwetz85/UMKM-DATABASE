@@ -251,6 +251,7 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
       case '/settings-music': return 'Music Backsound';
       case '/users': return 'Manajemen User';
       case '/lpj': return 'LPJ';
+      case '/chat-pemilik-usulan': return 'Chat Pemilik Usulan Data';
       case '/hasil-verifikasi': return 'Hasil Verifikasi';
       case '/messages': return 'Pesan Chat';
       case '/verifikasi-dinas-berkas': return 'Verifikasi Dinas';
