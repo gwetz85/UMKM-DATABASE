@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { 
   FileText, 
+  FileSpreadsheet,
   Loader2, 
   Save, 
   AlertCircle, 
@@ -29,7 +30,7 @@ import { useToast } from "@/hooks/use-toast"
 import { useState, useEffect, useMemo } from "react"
 import { Badge } from "@/components/ui/badge"
 import { SidebarTrigger } from "@/components/ui/sidebar"
-import { cn } from "@/lib/utils"
+import { cn, resolveRtRw, resolveKelurahan, resolveKecamatan } from "@/lib/utils"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import Link from "next/link"
 
@@ -64,6 +65,30 @@ function getLpjCountdownInfo(entryDateStr?: string, nowMs: number = Date.now()) 
   }
 }
 
+function formatFullAddress(actor: BusinessActor): string {
+  const base = (actor.address || actor.surveyData?.alamatRumah || "").trim()
+  const parts: string[] = []
+  if (base && base !== "-") parts.push(base)
+
+  const upperBase = base.toUpperCase()
+  const rtRw = resolveRtRw(actor)
+  if (rtRw && rtRw !== "-" && !/\bRT\b|\bRT\/RW\b/i.test(base)) {
+    parts.push(`RT/RW ${rtRw}`)
+  }
+
+  const kel = resolveKelurahan(actor)
+  if (kel && kel !== "-" && !upperBase.includes(kel.toUpperCase())) {
+    parts.push(`Kel. ${kel}`)
+  }
+
+  const kec = resolveKecamatan(actor, kel)
+  if (kec && kec !== "-" && !upperBase.includes(kec.toUpperCase())) {
+    parts.push(`Kec. ${kec}`)
+  }
+
+  return parts.length > 0 ? parts.join(", ").toUpperCase() : "-"
+}
+
 export default function LPJPage() {
   const { user, userProfile } = useUser()
   const { toast } = useToast()
@@ -79,6 +104,7 @@ export default function LPJPage() {
   const [showRevertDialog, setShowRevertDialog] = useState(false)
   const [revertPending, setRevertPending] = useState<{ id: string; fullName: string } | null>(null)
   const [isReverting, setIsReverting] = useState(false)
+  const [isExporting, setIsExporting] = useState(false)
   const [lpjInputs, setLpjInputs] = useState<Record<string, string>>({})
 
   useEffect(() => {
@@ -295,6 +321,138 @@ export default function LPJPage() {
     }
   }
 
+  const handleExportExcel = async () => {
+    if (!actors || actors.length === 0) {
+      toast({
+        variant: "destructive",
+        title: "Data Kosong",
+        description: "Tidak ada data pelaporan LPJ untuk diekspor."
+      })
+      return
+    }
+
+    setIsExporting(true)
+    try {
+      const ExcelJS = (await import("exceljs")).default || await import("exceljs")
+      const workbook = new ExcelJS.Workbook()
+      workbook.creator = "SIMPU"
+      workbook.created = new Date()
+
+      const worksheet = workbook.addWorksheet("Data Pelaporan LPJ", {
+        views: [{ state: "frozen", ySplit: 1 }]
+      })
+
+      worksheet.columns = [
+        { header: "Nomor", key: "nomor", width: 8 },
+        { header: "Nama", key: "nama", width: 32 },
+        { header: "NIK", key: "nik", width: 22 },
+        { header: "Alamat", key: "alamat", width: 48 },
+        { header: "Nomor HP", key: "nomorHp", width: 18 },
+        { header: "Koordinator", key: "koordinator", width: 26 },
+      ]
+
+      const headerRow = worksheet.getRow(1)
+      headerRow.font = { bold: true, color: { argb: "FFFFFFFF" }, size: 11 }
+      headerRow.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0D6E5E" } }
+      headerRow.height = 26
+      headerRow.alignment = { vertical: "middle", horizontal: "center" }
+      headerRow.eachCell((cell) => {
+        cell.border = {
+          top: { style: "thin", color: { argb: "FF0A5448" } },
+          left: { style: "thin", color: { argb: "FF0A5448" } },
+          bottom: { style: "thin", color: { argb: "FF0A5448" } },
+          right: { style: "thin", color: { argb: "FF0A5448" } },
+        }
+      })
+
+      actors.forEach((actor, index) => {
+        const nikValue = String(actor.nik || "-").trim()
+        const phoneValue = String(actor.phone || actor.surveyData?.noHp || "-").trim()
+
+        const row = worksheet.addRow({
+          nomor: index + 1,
+          nama: (actor.fullName || "-").trim().toUpperCase(),
+          nik: nikValue,
+          alamat: formatFullAddress(actor),
+          nomorHp: phoneValue,
+          koordinator: (actor.coordinator || "-").trim().toUpperCase(),
+        })
+
+        row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+          cell.border = {
+            top: { style: "thin", color: { argb: "FFE2E8F0" } },
+            left: { style: "thin", color: { argb: "FFE2E8F0" } },
+            bottom: { style: "thin", color: { argb: "FFE2E8F0" } },
+            right: { style: "thin", color: { argb: "FFE2E8F0" } },
+          }
+          if (index % 2 === 1) {
+            cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF8FAFC" } }
+          }
+          if (colNumber === 1 || colNumber === 3 || colNumber === 5) {
+            cell.alignment = { vertical: "middle", horizontal: "center" }
+          } else if (colNumber === 4) {
+            cell.alignment = { vertical: "middle", horizontal: "left", wrapText: true }
+          } else {
+            cell.alignment = { vertical: "middle", horizontal: "left" }
+          }
+          if (colNumber === 3 || colNumber === 5) {
+            cell.numFmt = "@"
+          }
+        })
+      })
+
+      worksheet.autoFilter = {
+        from: "A1",
+        to: "F1"
+      }
+
+      const buffer = await workbook.xlsx.writeBuffer()
+      const blob = new Blob([buffer], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement("a")
+      const dateStr = new Date().toISOString().split("T")[0]
+      const activeCoord = isKoordinator
+        ? userProfile?.fullName
+        : filterCoordinator !== "all"
+          ? filterCoordinator
+          : ""
+      const coordSuffix = activeCoord
+        ? `_${activeCoord.replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_|_$/g, "")}`
+        : ""
+      a.href = url
+      a.download = `Data_Pelaporan_LPJ${coordSuffix}_${dateStr}.xlsx`
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      setTimeout(() => URL.revokeObjectURL(url), 5000)
+
+      logActivity({
+        query: `EKSPOR EXCEL LPJ (${actors.length} data${activeCoord ? `, Koordinator: ${activeCoord}` : ""})`,
+        results: "Berhasil",
+        device: getDeviceType(navigator.userAgent),
+        source: 'Web',
+        method: 'DATA LPJ',
+        userId: user?.email || user?.uid || 'Admin'
+      })
+
+      toast({
+        title: "Ekspor Excel Berhasil",
+        description: `${actors.length} data pelaporan LPJ berhasil diekspor ke file Excel.`
+      })
+    } catch (error: any) {
+      console.error("Export Excel LPJ Error:", error)
+      toast({
+        variant: "destructive",
+        title: "Gagal Ekspor Excel",
+        description: error?.message || "Terjadi kesalahan saat mengekspor data ke Excel."
+      })
+    } finally {
+      setIsExporting(false)
+    }
+  }
+
   if (!mounted) return null
 
   if (!canAccess) {
@@ -374,6 +532,19 @@ export default function LPJPage() {
               <Ban className="w-4 h-4" /> MENU BLACKLIST
             </Button>
           </Link>
+          <Button
+            variant="outline"
+            onClick={handleExportExcel}
+            disabled={isExporting || isLoading || actors.length === 0}
+            className="border-emerald-500 text-emerald-700 hover:bg-emerald-50 font-black text-xs rounded-xl px-5 h-10 gap-2 shadow-sm"
+          >
+            {isExporting ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <FileSpreadsheet className="w-4 h-4" />
+            )}
+            {isExporting ? "MENGEKSPOR..." : "EKSPOR EXCEL"}
+          </Button>
           <Button 
             onClick={() => window.print()} 
             className="bg-primary hover:bg-primary/90 font-black text-xs rounded-xl px-6 h-10 shadow-lg shadow-primary/20 gap-2"
