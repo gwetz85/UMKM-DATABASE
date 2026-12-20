@@ -589,6 +589,23 @@ ${(a.verificationLocationDinas || a.verificationLocation) ? `
     }
   }
 
+  // ── PDF Export (rekap lengkap semua data selesai LPJ) ─────────────────────
+  const handleExportPdf = async () => {
+    try {
+      if (!actors || actors.length === 0) {
+        toast({ variant: "destructive", title: "Data Kosong", description: "Tidak ada data selesai untuk di-export." })
+        return
+      }
+      toast({ title: "⏳ Memproses PDF", description: `Menyusun PDF untuk ${actors.length} pelaku usaha...` })
+      const { generateFinishExportPdf } = await import("@/lib/finish-export-pdf")
+      generateFinishExportPdf(actors)
+      toast({ title: "✅ Export Berhasil", description: `${actors.length} data pelaku usaha berhasil di-export ke PDF.` })
+    } catch (error: any) {
+      console.error("Export PDF Exception:", error)
+      toast({ variant: "destructive", title: "Gagal Export", description: error?.message || "Terjadi kesalahan saat membuat file PDF." })
+    }
+  }
+
   // ── Edit ──────────────────────────────────────────────────────────────────
   const handleSaveFullEdit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -756,6 +773,18 @@ ${(a.verificationLocationDinas || a.verificationLocation) ? `
           >
             <FileSpreadsheet className="w-3.5 h-3.5 mr-1.5" />
             Export Excel
+          </Button>
+        )}
+        {isAdmin && (
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={handleExportPdf}
+            className="border-red-500 text-red-700 font-bold hover:bg-red-50 text-xs shrink-0"
+            disabled={!actors || actors.length === 0}
+          >
+            <FileDown className="w-3.5 h-3.5 mr-1.5" />
+            Export PDF
           </Button>
         )}
       </header>
