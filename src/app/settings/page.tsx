@@ -74,6 +74,7 @@ export default function SettingsPage() {
   const [showResetSheetDialog, setShowResetSheetDialog] = useState(false)
   const [resetSheetTarget, setResetSheetTarget] = useState<'2023' | '2024' | '2025' | 'blacklist' | 'bpjs' | null>(null)
   const [showLogoutDialog, setShowLogoutDialog] = useState(false)
+  const [activeTab, setActiveTab] = useState<'tampilan' | 'keamanan' | 'sistem' | 'data'>('tampilan')
 
   const adminRef = useMemoFirebase(() => {
     if (!user || !database) return null
@@ -942,11 +943,14 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="p-8 max-w-4xl mx-auto space-y-8">
+    <div className="p-4 sm:p-8 max-w-5xl mx-auto space-y-6 sm:space-y-8">
       <div className="flex flex-col gap-2">
         <div className="flex items-center gap-3">
           <SidebarTrigger className="text-primary hover:bg-primary/10 transition-colors" />
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-primary font-headline">Pengaturan</h1>
+          <div className="flex items-center justify-center w-11 h-11 rounded-2xl bg-primary/10 text-primary">
+            <Settings2 className="w-6 h-6" />
+          </div>
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-primary font-headline tracking-tight">Pengaturan</h1>
         </div>
         <p className="text-muted-foreground font-medium">Konfigurasi tampilan {isAdmin ? "dan manajemen data aplikasi." : "aplikasi Anda."}</p>
       </div>
@@ -963,54 +967,71 @@ export default function SettingsPage() {
       )}
 
       <div className="grid gap-6">
-        {/* Profile Card */}
-        <Card className="border-none shadow-sm overflow-hidden bg-gradient-to-br from-white to-slate-50 dark:from-slate-900 dark:to-slate-950">
-          <div className="h-24 bg-primary/10 w-full relative">
-            <div className="absolute -bottom-10 left-8">
-              <Avatar className="w-20 h-20 border-4 border-white dark:border-slate-900 shadow-xl">
+        {/* Profile Hero */}
+        <div className="relative overflow-hidden rounded-[2rem] shadow-2xl shadow-primary/20 bg-gradient-to-br from-primary via-primary/90 to-primary/70 text-white">
+          <div className="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-white/10 blur-2xl" />
+          <div className="absolute -bottom-20 -left-10 w-56 h-56 rounded-full bg-white/10 blur-3xl" />
+          <div className="relative p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="flex items-center gap-5">
+              <Avatar className="w-20 h-20 sm:w-24 sm:h-24 border-4 border-white/40 shadow-2xl ring-4 ring-white/10">
                 <AvatarImage src={user?.photoURL || ""} />
-                <AvatarFallback className="bg-primary text-white text-xl font-black">
+                <AvatarFallback className="bg-white/20 backdrop-blur text-white text-3xl font-black">
                   {userProfile?.fullName?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase() || "U"}
                 </AvatarFallback>
               </Avatar>
-            </div>
-          </div>
-          <CardContent className="pt-14 pb-8 px-8">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <h2 className="text-2xl font-black text-slate-800 dark:text-white uppercase tracking-tight">
-                    {userProfile?.fullName || user?.displayName || "Pengguna Baru"}
-                  </h2>
-                  <Badge variant="secondary" className="bg-primary/10 text-primary border-none font-bold uppercase text-[10px] px-2 py-0">
-                    {userProfile?.role || (isAdmin ? "Admin" : "User")}
-                  </Badge>
+              <div className="space-y-1.5 min-w-0">
+                <Badge className="bg-white/20 hover:bg-white/20 text-white border-none font-black uppercase text-[10px] tracking-widest backdrop-blur">
+                  {userProfile?.role || (isAdmin ? "Admin" : "User")}
+                </Badge>
+                <h2 className="text-xl sm:text-3xl font-black uppercase tracking-tight leading-tight truncate">
+                  {userProfile?.fullName || user?.displayName || "Pengguna Baru"}
+                </h2>
+                <div className="flex items-center gap-2 text-sm text-white/80 font-medium">
+                  <Mail className="w-3.5 h-3.5 shrink-0" /> <span className="truncate">{user?.email}</span>
                 </div>
-                <div className="flex flex-col gap-1">
-                  <div className="flex items-center gap-2 text-sm text-slate-500 font-medium">
-                    <Mail className="w-3.5 h-3.5" /> {user?.email}
-                  </div>
-                  <div className="flex items-center gap-2 text-sm text-slate-500 font-medium">
-                    <Shield className="w-3.5 h-3.5" /> ID: <span className="font-mono text-[10px]">{user?.uid}</span>
-                  </div>
+                <div className="flex items-center gap-2 text-white/60">
+                  <Shield className="w-3.5 h-3.5 shrink-0" /> <span className="font-mono text-[10px] truncate">ID: {user?.uid}</span>
                 </div>
               </div>
-
-              <Button 
-                variant="destructive" 
-                onClick={() => setShowLogoutDialog(true)}
-                className="h-12 px-6 rounded-2xl font-black uppercase tracking-widest shadow-lg shadow-rose-500/20 hover:scale-105 active:scale-95 transition-all gap-2"
-              >
-                <LogOut className="w-4 h-4" /> Keluar Akun
-              </Button>
             </div>
-          </CardContent>
-        </Card>
+            <Button
+              onClick={() => setShowLogoutDialog(true)}
+              className="h-12 px-6 rounded-2xl font-black uppercase tracking-widest bg-white text-rose-600 hover:bg-rose-50 shadow-xl hover:scale-105 active:scale-95 transition-all gap-2 shrink-0"
+            >
+              <LogOut className="w-4 h-4" /> Keluar Akun
+            </Button>
+          </div>
+        </div>
+
+        {/* Tab Navigation */}
+        <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+          {([
+            { id: 'tampilan', label: 'Tampilan', icon: Palette, show: true },
+            { id: 'keamanan', label: 'Keamanan', icon: Lock, show: true },
+            { id: 'sistem', label: 'Sistem', icon: Settings2, show: isAdmin },
+            { id: 'data', label: 'Manajemen Data', icon: DatabaseZap, show: isAdmin },
+          ] as const).filter(t => t.show).map(t => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setActiveTab(t.id)}
+              className={cn(
+                "flex items-center gap-2 px-5 h-11 rounded-2xl text-xs font-black uppercase tracking-wider whitespace-nowrap transition-all border",
+                activeTab === t.id
+                  ? "bg-primary text-primary-foreground border-primary shadow-lg shadow-primary/30 scale-[1.03]"
+                  : "bg-white/70 dark:bg-slate-900/60 text-slate-500 border-slate-200 dark:border-slate-800 hover:bg-primary/5 hover:text-primary"
+              )}
+            >
+              <t.icon className="w-4 h-4" /> {t.label}
+            </button>
+          ))}
+        </div>
 
 
-        <Card className="border-none shadow-sm">
-          <CardHeader>
-            <CardTitle className="text-lg flex items-center gap-2">
+        {activeTab === 'tampilan' && (
+        <Card className="border border-slate-200/70 dark:border-slate-800 shadow-xl shadow-slate-200/40 dark:shadow-none rounded-3xl overflow-hidden bg-white/90 dark:bg-slate-900/70 backdrop-blur">
+          <CardHeader className="bg-gradient-to-r from-primary/5 to-transparent border-b border-slate-100 dark:border-slate-800">
+            <CardTitle className="text-lg font-black flex items-center gap-2">
               <Palette className="w-5 h-5 text-primary" /> Tampilan & Tema
             </CardTitle>
             <CardDescription>Personalisasi antarmuka aplikasi Anda.</CardDescription>
@@ -1019,10 +1040,12 @@ export default function SettingsPage() {
             <AppearanceSettings />
           </CardContent>
         </Card>
+        )}
 
-        <Card className="border-none shadow-sm">
-          <CardHeader>
-            <CardTitle className="text-lg flex items-center gap-2">
+        {activeTab === 'keamanan' && (
+        <Card className="border border-slate-200/70 dark:border-slate-800 shadow-xl shadow-slate-200/40 dark:shadow-none rounded-3xl overflow-hidden bg-white/90 dark:bg-slate-900/70 backdrop-blur">
+          <CardHeader className="bg-gradient-to-r from-primary/5 to-transparent border-b border-slate-100 dark:border-slate-800">
+            <CardTitle className="text-lg font-black flex items-center gap-2">
               <Lock className="w-5 h-5 text-primary" /> Keamanan Akun
             </CardTitle>
             <CardDescription>Ganti kata sandi untuk mengamankan akses Anda.</CardDescription>
@@ -1095,11 +1118,12 @@ export default function SettingsPage() {
             </form>
           </CardContent>
         </Card>
+        )}
 
-        {isAdmin && (
-          <Card className="border-none shadow-sm">
-            <CardHeader>
-              <CardTitle className="text-lg flex items-center gap-2">
+        {isAdmin && activeTab === 'sistem' && (
+          <Card className="border border-slate-200/70 dark:border-slate-800 shadow-xl shadow-slate-200/40 dark:shadow-none rounded-3xl overflow-hidden bg-white/90 dark:bg-slate-900/70 backdrop-blur">
+            <CardHeader className="bg-gradient-to-r from-primary/5 to-transparent border-b border-slate-100 dark:border-slate-800">
+              <CardTitle className="text-lg font-black flex items-center gap-2">
                 <Settings2 className="w-5 h-5 text-primary" /> Konfigurasi Sistem & Kontak Admin
               </CardTitle>
               <CardDescription>Atur nama aplikasi, versi, kontak admin (Email & WhatsApp), dan teks hak cipta.</CardDescription>
@@ -1167,17 +1191,17 @@ export default function SettingsPage() {
           </Card>
         )}
 
-        {isAdmin && (
-          <Card className="border-none shadow-sm">
-            <CardHeader>
-              <CardTitle className="text-lg flex items-center gap-2">
+        {isAdmin && activeTab === 'data' && (
+          <Card className="border border-slate-200/70 dark:border-slate-800 shadow-xl shadow-slate-200/40 dark:shadow-none rounded-3xl overflow-hidden bg-white/90 dark:bg-slate-900/70 backdrop-blur">
+            <CardHeader className="bg-gradient-to-r from-primary/5 to-transparent border-b border-slate-100 dark:border-slate-800">
+              <CardTitle className="text-lg font-black flex items-center gap-2">
                 <RefreshCcw className="w-5 h-5 text-primary" /> Manajemen Data
               </CardTitle>
               <CardDescription>Ekspor, impor, dan bersihkan data database.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="grid sm:grid-cols-2 gap-4">
-                <div className="p-4 border rounded-xl space-y-3">
+                <div className="p-5 border border-slate-200 dark:border-slate-800 rounded-2xl space-y-3 bg-slate-50/50 dark:bg-slate-900/40 hover:shadow-md transition-shadow">
                   <div className="flex items-center gap-2 font-bold text-sm">
                     <Download className="w-4 h-4 text-emerald-600" /> Backup Data
                   </div>
@@ -1187,7 +1211,7 @@ export default function SettingsPage() {
                   </Button>
                 </div>
 
-                <div className="p-4 border rounded-xl space-y-3">
+                <div className="p-5 border border-slate-200 dark:border-slate-800 rounded-2xl space-y-3 bg-slate-50/50 dark:bg-slate-900/40 hover:shadow-md transition-shadow">
                   <div className="flex items-center gap-2 font-bold text-sm">
                     <Upload className="w-4 h-4 text-blue-600" /> Restore Data
                   </div>

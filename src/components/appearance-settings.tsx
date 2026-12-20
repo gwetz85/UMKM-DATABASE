@@ -22,8 +22,8 @@ const SIZES: { id: TextSize; label: string; sample: string }[] = [
 
 const optionCls = (active: boolean) =>
   cn(
-    'flex flex-col items-center justify-center gap-1.5 rounded-2xl border-2 px-3 py-3 text-sm font-bold transition-all active:scale-95',
-    active ? 'border-primary bg-primary/10 text-primary' : 'border-border hover:border-primary/40 text-muted-foreground'
+    'flex flex-col items-center justify-center gap-2 rounded-2xl border-2 px-3 py-4 text-sm font-bold transition-all active:scale-95 hover:-translate-y-0.5',
+    active ? 'border-primary bg-gradient-to-br from-primary/15 to-primary/5 text-primary shadow-lg shadow-primary/20' : 'border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40 hover:border-primary/40 hover:shadow-md text-muted-foreground'
   );
 
 export function AppearanceSettings() {
@@ -31,8 +31,8 @@ export function AppearanceSettings() {
 
   return (
     <div className="space-y-8">
-      <section className="space-y-3">
-        <Label className="font-bold">Tema</Label>
+      <section className="space-y-3 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/30 p-4 sm:p-5">
+        <Label className="font-black uppercase tracking-wider text-[11px] text-slate-500">Tema</Label>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {MODES.map(({ id, label, icon: Icon }) => (
             <button key={id} type="button" onClick={() => update({ mode: id })} className={optionCls(a.mode === id)}>
@@ -43,8 +43,8 @@ export function AppearanceSettings() {
         </div>
       </section>
 
-      <section className="space-y-3">
-        <Label className="font-bold">Warna Utama</Label>
+      <section className="space-y-3 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/30 p-4 sm:p-5">
+        <Label className="font-black uppercase tracking-wider text-[11px] text-slate-500">Warna Utama</Label>
         <div className="flex flex-wrap gap-3">
           {PRIMARY_COLORS.map((c) => (
             <button
@@ -66,8 +66,8 @@ export function AppearanceSettings() {
         <p className="text-[11px] text-muted-foreground">Mengubah tombol, header, dan aksen di seluruh aplikasi (hanya untuk akun Anda).</p>
       </section>
 
-      <section className="space-y-3">
-        <Label className="font-bold">Warna Sekunder <span className="font-normal text-muted-foreground">(opsional)</span></Label>
+      <section className="space-y-3 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/30 p-4 sm:p-5">
+        <Label className="font-black uppercase tracking-wider text-[11px] text-slate-500">Warna Sekunder <span className="font-normal text-muted-foreground">(opsional)</span></Label>
         <div className="flex flex-wrap gap-3 items-center">
           <button
             type="button"
@@ -95,8 +95,8 @@ export function AppearanceSettings() {
         </div>
       </section>
 
-      <section className="space-y-3">
-        <Label className="font-bold">Ukuran Teks</Label>
+      <section className="space-y-3 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/30 p-4 sm:p-5">
+        <Label className="font-black uppercase tracking-wider text-[11px] text-slate-500">Ukuran Teks</Label>
         <div className="grid grid-cols-3 gap-3 max-w-md">
           {SIZES.map((s) => (
             <button key={s.id} type="button" onClick={() => update({ textSize: s.id })} className={optionCls(a.textSize === s.id)}>
@@ -107,8 +107,8 @@ export function AppearanceSettings() {
         </div>
       </section>
 
-      <section className="space-y-3">
-        <Label className="font-bold">Font Judul</Label>
+      <section className="space-y-3 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/30 p-4 sm:p-5">
+        <Label className="font-black uppercase tracking-wider text-[11px] text-slate-500">Font Judul</Label>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {HEADING_FONTS.map((f) => (
             <button key={f.id} type="button" onClick={() => update({ headingFont: f.id })} className={cn(optionCls(a.headingFont === f.id), 'items-start text-left')}>
