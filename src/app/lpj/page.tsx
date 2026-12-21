@@ -22,7 +22,8 @@ import {
   ChevronRight,
   Search,
   RotateCcw,
-  X
+  X,
+  MessageCircle
 } from "lucide-react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { BusinessActor } from "../lib/types"
@@ -87,6 +88,44 @@ function formatFullAddress(actor: BusinessActor): string {
   }
 
   return parts.length > 0 ? parts.join(", ").toUpperCase() : "-"
+}
+
+function getActorPhone(actor: BusinessActor): string {
+  return String(actor.phone || actor.surveyData?.noHp || "").trim()
+}
+
+function normalizeWaNumber(phoneStr?: string): string | null {
+  if (!phoneStr) return null
+  let clean = String(phoneStr).replace(/\D/g, "")
+  if (!clean) return null
+  if (clean.startsWith("0")) clean = "62" + clean.slice(1)
+  else if (!clean.startsWith("62")) clean = "62" + clean
+  return clean.length >= 10 ? clean : null
+}
+
+function getActorBusinessLocation(actor: BusinessActor): string {
+  const location = (actor.businessLocation || actor.surveyData?.alamatUsaha || "").trim()
+  if (location && location !== "-") return location
+  return formatFullAddress(actor)
+}
+
+function buildLpjWhatsAppMessage(actor: BusinessActor, countdownLabel: string): string {
+  const fullName = (actor.fullName || "-").trim().toUpperCase()
+  const phone = getActorPhone(actor) || "-"
+  const businessLocation = getActorBusinessLocation(actor)
+
+  return [
+    "Terima kasih atas kerjasamanya dalam melengkapi dan memenuhi persyaratan pengajuan bantuan Modal Usaha UMKM Tunas Bangsa Tahun 2026",
+    "Berikut kami sampaikan bahwa , pengumpulan Nota Belanja dan LPJ sudah bisa di lakukan , berikut kami sampaikan data pelaku usaha :",
+    `Nama : ${fullName}`,
+    `Nomor Ponsel : ${phone}`,
+    `Countdown : ${countdownLabel}`,
+    `Lokasi Usaha : ${businessLocation}`,
+    "Silahkan dilengkapi dan diantar berkas nya berupa Fhotocopy LPJ dan Nota Belanja ke :",
+    "SEKRETARIAT DPC HANURA KOTA TANJUNGPINANG",
+    "JALAN GATOT SUBROTO KM 5 BAWAH ( SEBRANG GERBANG RAWASARI )",
+    "DEKAT CUCIAN MOBIL STARWASH",
+  ].join("\n")
 }
 
 export default function LPJPage() {
@@ -178,6 +217,24 @@ export default function LPJPage() {
     const unique = Array.from(new Set(allActorsRaw?.map(a => a.coordinator).filter(Boolean))) as string[];
     return unique;
   }, [allActorsRaw])
+
+  const handleSendWhatsApp = (actor: BusinessActor) => {
+    const rawPhone = getActorPhone(actor)
+    const waNumber = normalizeWaNumber(rawPhone)
+    if (!waNumber) {
+      toast({
+        variant: "destructive",
+        title: "Nomor WhatsApp Tidak Tersedia",
+        description: `Nomor ponsel ${actor.fullName || "pelaku usaha"} belum diisi atau tidak valid.`
+      })
+      return
+    }
+
+    const { countdownLabel } = getLpjCountdownInfo(actor.lpjEntryDate, Date.now())
+    const message = buildLpjWhatsAppMessage(actor, countdownLabel)
+    const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`
+    window.open(waUrl, "_blank", "noopener,noreferrer")
+  }
 
   const handleSaveLPJ = async (actorId: string, fullName: string, nominal?: string) => {
     const valueToUse = nominal !== undefined ? nominal : (lpjInputs[actorId] || "")
@@ -566,6 +623,8 @@ export default function LPJPage() {
                   const { deadlineDate, daysInLPJ, isOverdue, countdownLabel } = getLpjCountdownInfo(actor.lpjEntryDate, nowMs)
                   const isBlacklisted = actor.status === 'blacklist' || (isOverdue && actor.status === 'finish')
                   const statusLabel = isBlacklisted ? "BLACKLIST" : "Menunggu LPJ"
+                  const actorPhone = getActorPhone(actor)
+                  const waNumber = normalizeWaNumber(actorPhone)
 
                   return (
                     <div key={actor.id} className={cn("p-4 space-y-3", isBlacklisted && "bg-red-50/50 dark:bg-red-950/20")}>
@@ -630,7 +689,22 @@ export default function LPJPage() {
                       <div>
                         {isBlacklisted ? (
                           isAdmin ? (
-                            <div className="flex gap-2">
+                            <div className="flex flex-wrap gap-2">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className={cn(
+                                  "rounded-xl font-black text-xs h-9 px-3 shrink-0",
+                                  waNumber
+                                    ? "border-emerald-500 text-emerald-700 hover:bg-emerald-50"
+                                    : "border-slate-200 text-slate-400 cursor-not-allowed"
+                                )}
+                                disabled={!waNumber}
+                                title={waNumber ? `Kirim pesan WhatsApp ke ${actor.fullName} (${actorPhone})` : "Nomor WhatsApp tidak tersedia"}
+                                onClick={() => handleSendWhatsApp(actor)}
+                              >
+                                <MessageCircle className="w-3.5 h-3.5 mr-1.5" /> WA
+                              </Button>
                               <Button 
                                 size="sm" 
                                 variant="outline" 
@@ -650,40 +724,88 @@ export default function LPJPage() {
                               </Button>
                             </div>
                           ) : (
-                            <div className="text-center py-2 text-xs font-black text-red-500 uppercase bg-red-50 dark:bg-red-950/40 rounded-xl">
-                              HUBUNGI ADMIN
-                            </div>
-                          )
-                        ) : (
-                          !isMonitoring && (
-                            <div className="flex flex-wrap gap-2">
-                              <div className="relative flex-1 min-w-[120px]">
-                                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-black text-slate-400">RP</span>
-                                <Input 
-                                  value={lpjInputs[actor.id] || ""}
-                                  onChange={(e) => setLpjInputs(prev => ({ ...prev, [actor.id]: e.target.value }))}
-                                  placeholder="0" 
-                                  className="pl-9 h-9 rounded-xl font-black text-xs border-slate-200 focus:ring-primary shadow-inner" 
-                                />
-                              </div>
+                            <div className="flex items-center gap-2">
                               <Button
                                 size="sm"
                                 variant="outline"
-                                className="rounded-xl font-black text-xs border-amber-300 text-amber-600 hover:bg-amber-50 h-9 px-3 shrink-0"
-                                title="Batalkan LPJ dan kembalikan data ke tahapan sebelumnya (Rekening Bank)"
-                                onClick={() => handleRevertToPrevStage(actor.id, actor.fullName)}
+                                className={cn(
+                                  "rounded-xl font-black text-xs h-9 px-3 shrink-0",
+                                  waNumber
+                                    ? "border-emerald-500 text-emerald-700 hover:bg-emerald-50"
+                                    : "border-slate-200 text-slate-400 cursor-not-allowed"
+                                )}
+                                disabled={!waNumber}
+                                title={waNumber ? `Kirim pesan WhatsApp ke ${actor.fullName} (${actorPhone})` : "Nomor WhatsApp tidak tersedia"}
+                                onClick={() => handleSendWhatsApp(actor)}
                               >
-                                <RotateCcw className="w-3.5 h-3.5 mr-1.5" /> KEMBALI
+                                <MessageCircle className="w-3.5 h-3.5 mr-1.5" /> WA
                               </Button>
-                              <Button 
-                                size="sm" 
-                                className="bg-primary hover:bg-primary/90 font-black text-xs rounded-xl px-4 h-9 shadow-lg shadow-primary/20 shrink-0"
-                                onClick={() => handleSaveLPJ(actor.id, actor.fullName)}
-                              >
-                                <Save className="w-3.5 h-3.5 mr-1.5" /> SIMPAN
-                              </Button>
+                              <div className="flex-1 text-center py-2 text-xs font-black text-red-500 uppercase bg-red-50 dark:bg-red-950/40 rounded-xl">
+                                HUBUNGI ADMIN
+                              </div>
                             </div>
                           )
+                        ) : isMonitoring ? (
+                          <div className="flex justify-end">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className={cn(
+                                "rounded-xl font-black text-xs h-9 px-3 shrink-0",
+                                waNumber
+                                  ? "border-emerald-500 text-emerald-700 hover:bg-emerald-50"
+                                  : "border-slate-200 text-slate-400 cursor-not-allowed"
+                              )}
+                              disabled={!waNumber}
+                              title={waNumber ? `Kirim pesan WhatsApp ke ${actor.fullName} (${actorPhone})` : "Nomor WhatsApp tidak tersedia"}
+                              onClick={() => handleSendWhatsApp(actor)}
+                            >
+                              <MessageCircle className="w-3.5 h-3.5 mr-1.5" /> WA
+                            </Button>
+                          </div>
+                        ) : (
+                          <div className="flex flex-wrap gap-2">
+                            <div className="relative flex-1 min-w-[120px]">
+                              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-black text-slate-400">RP</span>
+                              <Input 
+                                value={lpjInputs[actor.id] || ""}
+                                onChange={(e) => setLpjInputs(prev => ({ ...prev, [actor.id]: e.target.value }))}
+                                placeholder="0" 
+                                className="pl-9 h-9 rounded-xl font-black text-xs border-slate-200 focus:ring-primary shadow-inner" 
+                              />
+                            </div>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className={cn(
+                                "rounded-xl font-black text-xs h-9 px-3 shrink-0",
+                                waNumber
+                                  ? "border-emerald-500 text-emerald-700 hover:bg-emerald-50"
+                                  : "border-slate-200 text-slate-400 cursor-not-allowed"
+                              )}
+                              disabled={!waNumber}
+                              title={waNumber ? `Kirim pesan WhatsApp ke ${actor.fullName} (${actorPhone})` : "Nomor WhatsApp tidak tersedia"}
+                              onClick={() => handleSendWhatsApp(actor)}
+                            >
+                              <MessageCircle className="w-3.5 h-3.5 mr-1.5" /> WA
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="rounded-xl font-black text-xs border-amber-300 text-amber-600 hover:bg-amber-50 h-9 px-3 shrink-0"
+                              title="Batalkan LPJ dan kembalikan data ke tahapan sebelumnya (Rekening Bank)"
+                              onClick={() => handleRevertToPrevStage(actor.id, actor.fullName)}
+                            >
+                              <RotateCcw className="w-3.5 h-3.5 mr-1.5" /> KEMBALI
+                            </Button>
+                            <Button 
+                              size="sm" 
+                              className="bg-primary hover:bg-primary/90 font-black text-xs rounded-xl px-4 h-9 shadow-lg shadow-primary/20 shrink-0"
+                              onClick={() => handleSaveLPJ(actor.id, actor.fullName)}
+                            >
+                              <Save className="w-3.5 h-3.5 mr-1.5" /> SIMPAN
+                            </Button>
+                          </div>
                         )}
                       </div>
                     </div>
@@ -724,6 +846,8 @@ export default function LPJPage() {
                       const { deadlineDate, daysInLPJ, isOverdue, countdownLabel } = getLpjCountdownInfo(actor.lpjEntryDate, nowMs)
                       const isBlacklisted = actor.status === 'blacklist' || (isOverdue && actor.status === 'finish')
                       const statusLabel = isBlacklisted ? "BLACKLIST" : "Menunggu LPJ"
+                      const actorPhone = getActorPhone(actor)
+                      const waNumber = normalizeWaNumber(actorPhone)
 
                       return (
                         <TableRow key={actor.id} className={cn("hover:bg-slate-50 transition-colors", isBlacklisted && "bg-red-50/50")}>
@@ -786,7 +910,22 @@ export default function LPJPage() {
                              )}
                           </TableCell>
                           <TableCell className="text-right">
-                            <div className="flex justify-end gap-2">
+                            <div className="flex justify-end items-center gap-2">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className={cn(
+                                  "rounded-xl font-black text-[10px] h-9 px-3 shrink-0",
+                                  waNumber
+                                    ? "border-emerald-500 text-emerald-700 hover:bg-emerald-50"
+                                    : "border-slate-200 text-slate-400 cursor-not-allowed"
+                                )}
+                                disabled={!waNumber}
+                                title={waNumber ? `Kirim pesan WhatsApp ke ${actor.fullName} (${actorPhone})` : "Nomor WhatsApp tidak tersedia"}
+                                onClick={() => handleSendWhatsApp(actor)}
+                              >
+                                <MessageCircle className="w-3.5 h-3.5 mr-1.5" /> WA
+                              </Button>
                               {isBlacklisted ? (
                                 isAdmin ? (
                                   <>
