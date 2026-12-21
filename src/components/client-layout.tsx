@@ -480,7 +480,7 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
                   isDaftarHadirPage ? "p-0 min-h-full w-full max-w-none" :
                   isCekDataPage ? "p-3 sm:p-6 md:p-8 min-h-full pb-32 sm:pb-28 md:pb-20 max-w-7xl mx-auto" :
                   isPendaftaranPage ? "p-3 sm:p-6 md:p-8 min-h-full pb-32 sm:pb-28 md:pb-20 max-w-5xl mx-auto" :
-                  pathname === '/dashboard' ? "p-2.5 sm:p-3.5 lg:p-4 min-h-full" : "p-3 sm:p-5 lg:p-6 min-h-full"
+                  pathname === '/dashboard' ? "p-2.5 sm:p-3.5 lg:p-3.5 min-h-full lg:h-full flex-1 flex flex-col" : "p-3 sm:p-5 lg:p-6 min-h-full"
                 )}>
                   {!isRootPage && pathname !== '/dashboard' && !isKoordinator && !isLoginPage && !isPortalSurveyPage && !isSpecialFullscreenPage && (
                     <div className={cn(

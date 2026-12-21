@@ -553,7 +553,7 @@ export function PrayerWidget({ className }: PrayerWidgetProps) {
         "rounded-xl overflow-hidden relative shadow-xs border border-slate-200/80 dark:border-slate-800 flex items-center",
         isFullscreen 
           ? "my-3 sm:my-5 flex-1 min-h-[220px] sm:min-h-[280px] md:min-h-[340px] rounded-2xl sm:rounded-3xl border-emerald-500/25" 
-          : "my-1 min-h-[82px] sm:min-h-[88px]"
+          : "my-1 min-h-[96px] sm:min-h-[108px]"
       )}>
         {/* Background Photograph */}
         <div 

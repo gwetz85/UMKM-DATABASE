@@ -459,7 +459,7 @@ export function WeatherWidget({ className }: WeatherWidgetProps) {
       </div>
 
       {/* ─── 2. AREA UTAMA INFORMASI CUACA ─── */}
-      <div className="my-1 rounded-xl overflow-hidden relative shadow-xs border border-slate-200/80 dark:border-slate-800 min-h-[82px] sm:min-h-[88px] flex items-center">
+      <div className="my-1 rounded-xl overflow-hidden relative shadow-xs border border-slate-200/80 dark:border-slate-800 min-h-[96px] sm:min-h-[108px] flex items-center">
         {/* Background Photograph */}
         <div
           className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
