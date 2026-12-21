@@ -429,12 +429,12 @@ export function PrayerWidget({ className }: PrayerWidgetProps) {
     <div
       ref={containerRef}
       className={cn(
-        "w-full bg-white/90 dark:bg-[#07161A]/90 backdrop-blur-sm transition-all duration-300 relative group flex flex-col justify-between",
+        "w-full bg-white/95 dark:bg-slate-900/90 backdrop-blur-md transition-all duration-300 relative group flex flex-col justify-between gap-2",
         isFullscreen ? [
           "fixed inset-0 z-[9999] rounded-none w-screen h-screen p-4 sm:p-6 md:p-8 lg:p-10",
           "bg-gradient-to-b from-[#03181C] via-[#06262D] to-[#021114] text-white border-0 shadow-none overflow-y-auto"
         ] : [
-          "rounded-[22px] border border-slate-200/70 dark:border-slate-800 p-3 sm:p-3.5 shadow-lg shadow-slate-200/40 dark:shadow-none overflow-hidden"
+          "rounded-[22px] border border-white/80 dark:border-slate-800 p-3 sm:p-3.5 shadow-lg shadow-blue-900/5 dark:shadow-none overflow-hidden"
         ],
         className
       )}
@@ -550,99 +550,92 @@ export function PrayerWidget({ className }: PrayerWidgetProps) {
 
       {/* ─── 2. AREA UTAMA: PANORAMIC MOSQUE HERO ─── */}
       <div className={cn(
-        "rounded-xl overflow-hidden relative shadow-xs border border-slate-200/80 dark:border-slate-800 flex items-center",
+        "rounded-2xl overflow-hidden relative shadow-sm border border-slate-200/70 dark:border-slate-800 flex items-center",
         isFullscreen 
           ? "my-3 sm:my-5 flex-1 min-h-[220px] sm:min-h-[280px] md:min-h-[340px] rounded-2xl sm:rounded-3xl border-emerald-500/25" 
-          : "my-1 min-h-[96px] sm:min-h-[108px]"
+          : "min-h-[86px] sm:min-h-[92px]"
       )}>
-        {/* Background Photograph */}
+        {/* Background Photograph (Clean mosque sunset only) */}
         <div 
           className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
           style={{
-            backgroundImage: "url('/images/prayer-hero-mosque.jpg'), url('/images/mosque-sunset.jpg')",
-            backgroundPosition: "center right"
+            backgroundImage: "url('/images/prayer-hero-mosque.jpg')",
+            backgroundPosition: "center 45%"
           }}
         />
 
-        {/* Cinematic Gradient Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#041D22]/80 via-[#082E36]/35 to-transparent pointer-events-none" />
+        {/* Warm Atmospheric Vignette */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/40 to-black/15 pointer-events-none" />
 
         {/* Content Inside Hero Banner */}
         <div className={cn(
-          "relative z-10 w-full h-full flex items-center justify-between gap-2",
-          isFullscreen ? "p-4 sm:p-6 md:p-8" : "px-3 py-2"
+          "relative z-10 w-full h-full flex items-center",
+          isFullscreen ? "p-4 sm:p-6 md:p-8 justify-between gap-3" : "px-3 py-2 flex-col justify-center gap-1 text-center"
         )}>
           {/* Frosted Glass Prayer Display Box */}
           <div className={cn(
-            "relative rounded-xl border border-white/15 bg-[#071E22]/85 backdrop-blur-md shadow-lg shrink-0",
+            "relative border border-white/20 bg-black/45 backdrop-blur-md shadow-lg shrink-0",
             isFullscreen 
               ? "min-w-[200px] sm:min-w-[280px] md:min-w-[360px] px-6 sm:px-10 py-4 sm:py-6 rounded-t-[44px] rounded-b-2xl border-amber-400/50 text-center flex flex-col items-center justify-center" 
-              : "px-3.5 py-2 flex items-center gap-3"
+              : "px-3.5 py-1 rounded-full flex items-center gap-2.5 flex-wrap justify-center"
           )}>
             <div className={cn(
-              "flex items-center gap-1.5 text-amber-300 font-semibold tracking-wide",
-              isFullscreen ? "text-xs sm:text-sm md:text-base mb-1" : "text-[10px]"
+              "flex items-center gap-1.5 text-amber-300 font-bold tracking-wide",
+              isFullscreen ? "text-xs sm:text-sm md:text-base mb-1" : "text-[10.5px]"
             )}>
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-300 shrink-0" />
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
               <span>{calculation.activeEnteredPrayer ? "Sedang Berlangsung" : "Menuju Waktu"}</span>
             </div>
 
             <h4 className={cn(
-              "font-black text-white tracking-tight mt-0.5",
-              isFullscreen ? "text-xl sm:text-3xl md:text-4xl" : "text-sm sm:text-base"
+              "font-black text-white tracking-tight",
+              isFullscreen ? "text-xl sm:text-3xl md:text-4xl mt-0.5" : "text-sm sm:text-base"
             )}>
               {calculation.activeEnteredPrayer ? calculation.activeEnteredPrayer.name : calculation.nextPrayer.name}
             </h4>
 
             <div className={cn(
               "font-mono font-black text-white tracking-tight leading-none drop-shadow-sm",
-              isFullscreen ? "text-4xl sm:text-6xl md:text-7xl lg:text-8xl my-2 sm:my-3 text-amber-300" : "text-xl sm:text-2xl"
+              isFullscreen ? "text-4xl sm:text-6xl md:text-7xl lg:text-8xl my-2 sm:my-3 text-amber-300" : "text-base sm:text-lg"
             )}>
               {calculation.activeEnteredPrayer ? calculation.activeEnteredPrayer.time : calculation.nextPrayer.time}
             </div>
 
-            <div className="mt-1">
+            <div className={cn(isFullscreen && "mt-1")}>
               {calculation.activeEnteredPrayer ? (
                 <span className={cn(
                   "inline-flex items-center gap-1 rounded-full font-black uppercase tracking-wider bg-yellow-400 text-slate-950 shadow-xs animate-pulse",
                   isFullscreen ? "text-xs sm:text-sm px-3.5 py-1" : "text-[8.5px] px-2.5 py-0.5"
                 )}>
                   <BellRing className={cn(isFullscreen ? "w-3.5 h-3.5" : "w-2.5 h-2.5")} />
-                  SUDAH MASUK WAKTU
+                  WAKTUNYA
                 </span>
               ) : (
                 <span className={cn(
-                  "inline-flex items-center gap-1 rounded-full font-black uppercase tracking-wider bg-emerald-500/90 text-white shadow-xs border border-emerald-300/30",
+                  "inline-flex items-center gap-1 rounded-full font-black uppercase tracking-wider bg-emerald-500 text-white shadow-xs",
                   isFullscreen ? "text-xs sm:text-sm px-3.5 py-1" : "text-[8.5px] px-2.5 py-0.5"
                 )}>
                   <Clock className={cn(isFullscreen ? "w-3.5 h-3.5" : "w-2.5 h-2.5")} />
-                  BERIKUTNYA
+                  BERIKUTNYA &rsaquo;
                 </span>
               )}
             </div>
           </div>
 
-          {/* Center/Right Motivational Quote */}
-          <div className={cn(
-            "flex flex-col items-center justify-center text-center px-4 py-3 bg-black/40 backdrop-blur-sm rounded-2xl border border-white/15",
-            isFullscreen 
-              ? "flex max-w-[320px] sm:max-w-[440px] md:max-w-[560px] p-4 sm:p-6 rounded-2xl border-white/15" 
-              : "hidden md:flex max-w-[260px] lg:max-w-[290px] mx-auto"
+          {/* Motivational Quote */}
+          <p className={cn(
+            "font-medium italic text-white/95 leading-snug drop-shadow",
+            isFullscreen ? "text-xs sm:text-base md:text-xl px-4 py-3 bg-black/40 backdrop-blur-sm rounded-2xl border border-white/15 max-w-[440px]" : "text-[10.5px] truncate max-w-full px-2"
           )}>
-            <p className={cn(
-              "font-medium text-white/95 leading-snug drop-shadow-sm",
-              isFullscreen ? "text-xs sm:text-base md:text-xl my-1 italic" : "text-[11px]"
-            )}>
-              Semoga setiap langkah kita dalam keberkahan Allah
-            </p>
-          </div>
+            &ldquo;Semoga setiap langkah kita dalam keberkahan Allah&rdquo;
+          </p>
         </div>
       </div>
 
       {/* ─── 3. LIMA KARTU WAKTU SHOLAT ─── */}
       <div className={cn(
         "grid grid-cols-5",
-        isFullscreen ? "gap-2 sm:gap-4 md:gap-5 my-3 sm:my-5" : "gap-1.5 mt-1.5"
+        isFullscreen ? "gap-2 sm:gap-4 md:gap-5 my-3 sm:my-5" : "gap-1.5"
       )}>
         {fivePrayers.map((prayer) => {
           const IconComp = prayer.icon
@@ -658,47 +651,47 @@ export function PrayerWidget({ className }: PrayerWidgetProps) {
             <div
               key={prayer.id}
               className={cn(
-                "border transition-all duration-300 flex flex-col justify-between text-center relative group/card overflow-hidden min-w-0",
-                isFullscreen ? "p-2 sm:p-4 md:p-5 rounded-2xl sm:rounded-3xl" : "px-1.5 py-1.5 rounded-xl",
+                "border transition-all duration-300 flex flex-col justify-center items-center text-center relative group/card overflow-hidden min-w-0",
+                isFullscreen ? "p-2 sm:p-4 md:p-5 rounded-2xl sm:rounded-3xl" : "px-1 py-1.5 rounded-2xl",
                 isCurrentActive || isNext
-                  ? "bg-gradient-to-b from-[#065F46] to-[#043629] text-white border-emerald-500/40 shadow-md shadow-emerald-950/15"
+                  ? "bg-gradient-to-b from-emerald-500 via-emerald-600 to-green-700 text-white border-emerald-400/50 shadow-md shadow-emerald-600/25"
                   : isPassed
                   ? isFullscreen 
                     ? "bg-white/5 border-white/10 opacity-70 text-slate-300" 
-                    : "bg-slate-50/80 dark:bg-slate-800/40 border-slate-200/80 dark:border-slate-800 opacity-75"
+                    : "bg-slate-50/80 dark:bg-slate-800/40 border-slate-200/70 dark:border-slate-800 opacity-75"
                   : isFullscreen
                   ? "bg-white/10 border-white/15 text-white shadow-2xs hover:border-emerald-400/50"
-                  : "bg-white dark:bg-slate-800/70 border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700"
+                  : "bg-slate-50/90 dark:bg-slate-800/70 border-slate-200/70 dark:border-slate-700/80 hover:border-emerald-300"
               )}
             >
-              {/* Card Header: Icon + Name */}
-              <div className="flex items-center justify-center gap-1 mb-1 relative z-10">
-                <IconComp
-                  className={cn(
-                    isFullscreen ? "w-4 h-4 sm:w-6 sm:h-6" : "w-3 h-3",
-                    isCurrentActive || isNext
-                      ? prayer.activeColor
-                      : isPassed
-                      ? "text-slate-400"
-                      : "text-amber-500 dark:text-amber-400"
-                  )}
-                />
-                <span
-                  className={cn(
-                    "font-extrabold tracking-tight truncate",
-                    isFullscreen ? "text-xs sm:text-base md:text-xl text-white" : "text-[10px] sm:text-xs",
-                    (isCurrentActive || isNext) ? "text-white" : "text-slate-700 dark:text-slate-200"
-                  )}
-                >
-                  {prayer.name}
-                </span>
-              </div>
+              {/* Icon */}
+              <IconComp
+                className={cn(
+                  isFullscreen ? "w-4 h-4 sm:w-6 sm:h-6 mb-1" : "w-3.5 h-3.5 mb-0.5",
+                  isCurrentActive || isNext
+                    ? "text-amber-200"
+                    : isPassed
+                    ? "text-slate-400"
+                    : "text-amber-500 dark:text-amber-400"
+                )}
+              />
 
-              {/* Card Time Display */}
+              {/* Name */}
+              <span
+                className={cn(
+                  "font-extrabold tracking-tight truncate",
+                  isFullscreen ? "text-xs sm:text-base md:text-xl text-white" : "text-[10.5px]",
+                  (isCurrentActive || isNext) ? "text-white" : "text-slate-700 dark:text-slate-200"
+                )}
+              >
+                {prayer.name}
+              </span>
+
+              {/* Time */}
               <div
                 className={cn(
-                  "font-mono font-black tracking-tight leading-none my-0.5 sm:my-1 relative z-10",
-                  isFullscreen ? "text-base sm:text-2xl md:text-4xl lg:text-5xl" : "text-xs sm:text-sm",
+                  "font-mono font-black tracking-tight leading-tight",
+                  isFullscreen ? "text-base sm:text-2xl md:text-4xl lg:text-5xl my-1" : "text-xs sm:text-[13px]",
                   isCurrentActive || isNext
                     ? "text-white"
                     : isFullscreen
@@ -709,40 +702,34 @@ export function PrayerWidget({ className }: PrayerWidgetProps) {
                 {prayer.time}
               </div>
 
-              {/* Card Status */}
-              <div className="mt-1 flex items-center justify-center relative z-10">
-                {isCurrentActive ? (
-                  <span className={cn(
-                    "font-black uppercase rounded-full bg-yellow-400 text-slate-950 shadow-xs animate-pulse",
-                    isFullscreen ? "text-[10px] sm:text-xs md:text-sm px-2.5 sm:px-3 py-0.5 sm:py-1" : "text-[7.5px] sm:text-[8px] px-2 py-0.5"
-                  )}>
-                    Waktunya
-                  </span>
-                ) : isNext ? (
-                  <span className={cn(
-                    "font-black uppercase rounded-full bg-emerald-400 text-slate-950 shadow-xs",
-                    isFullscreen ? "text-[10px] sm:text-xs md:text-sm px-2.5 sm:px-3 py-0.5 sm:py-1" : "text-[7.5px] sm:text-[8px] px-2 py-0.5"
-                  )}>
-                    Berikutnya
-                  </span>
-                ) : isPassed ? (
-                  <span className={cn(
-                    "font-semibold text-slate-400 rounded-full",
-                    isFullscreen && "bg-white/10 text-slate-300 text-[10px] sm:text-xs px-2.5 py-0.5",
-                    !isFullscreen && "text-[9px]"
-                  )}>
-                    Lewat
-                  </span>
-                ) : (
-                  <span className={cn(
-                    "font-semibold text-slate-400 dark:text-slate-400 rounded-full",
-                    isFullscreen && "bg-white/10 text-slate-200 text-[10px] sm:text-xs px-2.5 py-0.5",
-                    !isFullscreen && "text-[9px]"
-                  )}>
-                    Mendatang
-                  </span>
-                )}
-              </div>
+              {/* Status pill only on active/next in inline mode (clean look like mockup) */}
+              {(isCurrentActive || isNext || isFullscreen) && (
+                <div className="mt-0.5 flex items-center justify-center">
+                  {isCurrentActive ? (
+                    <span className={cn(
+                      "font-black uppercase rounded-full bg-yellow-400 text-slate-950 shadow-xs animate-pulse",
+                      isFullscreen ? "text-[10px] sm:text-xs md:text-sm px-2.5 sm:px-3 py-0.5 sm:py-1" : "text-[7px] px-1.5 py-0.5"
+                    )}>
+                      Waktunya
+                    </span>
+                  ) : isNext ? (
+                    <span className={cn(
+                      "font-black uppercase rounded-full bg-emerald-300/95 text-emerald-950 shadow-xs",
+                      isFullscreen ? "text-[10px] sm:text-xs md:text-sm px-2.5 sm:px-3 py-0.5 sm:py-1" : "text-[7px] px-1.5 py-0.5"
+                    )}>
+                      Berikutnya
+                    </span>
+                  ) : isPassed ? (
+                    <span className="bg-white/10 text-slate-300 text-[10px] sm:text-xs px-2.5 py-0.5 rounded-full font-semibold">
+                      Lewat
+                    </span>
+                  ) : (
+                    <span className="bg-white/10 text-slate-200 text-[10px] sm:text-xs px-2.5 py-0.5 rounded-full font-semibold">
+                      Mendatang
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
           )
         })}
@@ -779,34 +766,7 @@ export function PrayerWidget({ className }: PrayerWidgetProps) {
             <span className="tracking-tight text-sm sm:text-lg md:text-xl font-black text-amber-300">{timeString} WIB</span>
           </div>
         </div>
-      ) : (
-        <div className="mt-1.5 pt-1.5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
-          <div className="flex items-center gap-3 flex-wrap">
-            <div className="flex items-center gap-1">
-              <Calendar className="w-3 h-3 text-slate-400 shrink-0" />
-              <span>Imsak</span>
-              <strong className="font-mono text-slate-700 dark:text-slate-200 font-bold">{timings.Imsak}</strong>
-            </div>
-            <span className="text-slate-300 dark:text-slate-700">•</span>
-            <div className="flex items-center gap-1">
-              <Sun className="w-3 h-3 text-amber-500 shrink-0" />
-              <span>Terbit</span>
-              <strong className="font-mono text-slate-700 dark:text-slate-200 font-bold">{timings.Sunrise}</strong>
-            </div>
-            <span className="text-slate-300 dark:text-slate-700">•</span>
-            <div className="flex items-center gap-1">
-              <Moon className="w-3 h-3 text-amber-400 shrink-0" />
-              <span>Dhuha</span>
-              <strong className="font-mono text-slate-700 dark:text-slate-200 font-bold">{timings.Dhuha || "06:05"}</strong>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1.5 font-mono font-bold text-slate-600 dark:text-slate-300 text-xs shrink-0">
-            <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            <span>{timeString} WIB</span>
-          </div>
-        </div>
-      )}
+      ) : null}
     </div>
   )
 }

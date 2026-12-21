@@ -27,7 +27,14 @@ import {
   UserX,
   CreditCard,
   MapPin,
-  CheckCircle2
+  CheckCircle2,
+  ChevronRight,
+  Settings,
+  Flag,
+  ShieldCheck,
+  Ban,
+  Landmark,
+  User
 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import React, { useEffect, useMemo, useState, useRef } from "react"
@@ -475,13 +482,10 @@ export default function DashboardStatsPage() {
         value: statsValues.total,
         sublabel: "Data Terkini",
         percentage: "100%",
-        icon: Building2,
-        cardBorder: "border-blue-200/80 dark:border-blue-800/60 hover:border-blue-400 dark:hover:border-blue-500",
-        cornerGlow: "bg-blue-500/[0.06]",
-        iconBg: "bg-blue-50 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-200/60 dark:border-blue-500/30",
-        badgeColor: "bg-blue-50 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300",
-        barColor: "bg-blue-600",
-        barPercent: 100,
+        icon: FileText,
+        pastelCard: "bg-gradient-to-b from-sky-50/90 via-blue-50/90 to-blue-100/90 dark:from-blue-950/60 dark:to-blue-900/50 border-blue-200/80 dark:border-blue-800/70 hover:border-blue-400",
+        iconColor: "text-blue-600 dark:text-blue-400",
+        chevronBg: "bg-blue-600",
         filterType: "total",
         filterName: "Total Seluruh Berkas UMKM"
       },
@@ -492,13 +496,10 @@ export default function DashboardStatsPage() {
         value: statsValues.verified,
         sublabel: "Lolos Verifikasi",
         percentage: `${getPercentage(statsValues.verified, total)}%`,
-        icon: UserCheck,
-        cardBorder: "border-emerald-200/80 dark:border-emerald-800/60 hover:border-emerald-400 dark:hover:border-emerald-500",
-        cornerGlow: "bg-emerald-500/[0.06]",
-        iconBg: "bg-emerald-50 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-500/30",
-        badgeColor: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300",
-        barColor: "bg-emerald-500",
-        barPercent: Number(getPercentage(statsValues.verified, total)),
+        icon: CheckCircle2,
+        pastelCard: "bg-gradient-to-b from-emerald-50/90 via-green-50/90 to-emerald-100/90 dark:from-emerald-950/60 dark:to-emerald-900/50 border-emerald-200/80 dark:border-emerald-800/70 hover:border-emerald-400",
+        iconColor: "text-emerald-600 dark:text-emerald-400",
+        chevronBg: "bg-emerald-600",
         filterType: "verified",
         filterName: "Data Terverifikasi"
       },
@@ -509,13 +510,10 @@ export default function DashboardStatsPage() {
         value: statsValues.surveyDinas,
         sublabel: "Tahap 1 Lapangan",
         percentage: `${getPercentage(statsValues.surveyDinas, verified)}%`,
-        icon: ClipboardCheck,
-        cardBorder: "border-slate-200/90 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500",
-        cornerGlow: "bg-slate-400/[0.07]",
-        iconBg: "bg-slate-100 dark:bg-slate-700/60 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-600",
-        badgeColor: "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300",
-        barColor: "bg-slate-400",
-        barPercent: Number(getPercentage(statsValues.surveyDinas, verified)),
+        icon: Users,
+        pastelCard: "bg-gradient-to-b from-amber-50/90 via-orange-50/90 to-orange-100/90 dark:from-orange-950/60 dark:to-orange-900/50 border-orange-200/80 dark:border-orange-800/70 hover:border-orange-400",
+        iconColor: "text-orange-500 dark:text-orange-400",
+        chevronBg: "bg-orange-500",
         filterType: "survey_dinas",
         filterName: "Tahap 1: Survey Dinas Lapangan"
       },
@@ -526,13 +524,10 @@ export default function DashboardStatsPage() {
         value: statsValues.verifikasiDinas,
         sublabel: "Tahap 2 Cek Berkas",
         percentage: `${getPercentage(statsValues.verifikasiDinas, verified)}%`,
-        icon: FileText,
-        cardBorder: "border-slate-200/90 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500",
-        cornerGlow: "bg-slate-400/[0.07]",
-        iconBg: "bg-slate-100 dark:bg-slate-700/60 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-600",
-        badgeColor: "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300",
-        barColor: "bg-slate-400",
-        barPercent: Number(getPercentage(statsValues.verifikasiDinas, verified)),
+        icon: ShieldCheck,
+        pastelCard: "bg-gradient-to-b from-violet-50/90 via-purple-50/90 to-purple-100/90 dark:from-purple-950/60 dark:to-purple-900/50 border-purple-200/80 dark:border-purple-800/70 hover:border-purple-400",
+        iconColor: "text-purple-600 dark:text-purple-400",
+        chevronBg: "bg-purple-600",
         filterType: "verifikasi_dinas",
         filterName: "Tahap 2: Verifikasi Berkas Dinas"
       },
@@ -543,13 +538,10 @@ export default function DashboardStatsPage() {
         value: statsValues.selesai,
         sublabel: "Tahap 4 Final Bank",
         percentage: `${getPercentage(statsValues.selesai, verified)}%`,
-        icon: CreditCard,
-        cardBorder: "border-blue-200/80 dark:border-blue-800/60 hover:border-blue-400 dark:hover:border-blue-500",
-        cornerGlow: "bg-blue-500/[0.06]",
-        iconBg: "bg-blue-50 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-200/60 dark:border-blue-500/30",
-        badgeColor: "bg-blue-50 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300",
-        barColor: "bg-blue-600",
-        barPercent: Number(getPercentage(statsValues.selesai, verified)),
+        icon: Landmark,
+        pastelCard: "bg-gradient-to-b from-cyan-50/90 via-teal-50/90 to-cyan-100/90 dark:from-cyan-950/60 dark:to-teal-900/50 border-cyan-200/80 dark:border-cyan-800/70 hover:border-cyan-400",
+        iconColor: "text-teal-600 dark:text-teal-400",
+        chevronBg: "bg-teal-600",
         filterType: "selesai",
         filterName: "Tahap 4: Input Rekening Bank Selesai"
       },
@@ -560,13 +552,10 @@ export default function DashboardStatsPage() {
         value: statsValues.lpj,
         sublabel: "Menu Pelaporan LPJ",
         percentage: `${getPercentage(statsValues.lpj, verified)}%`,
-        icon: BookOpen,
-        cardBorder: "border-indigo-200/80 dark:border-indigo-800/60 hover:border-indigo-400 dark:hover:border-indigo-500",
-        cornerGlow: "bg-indigo-500/[0.06]",
-        iconBg: "bg-indigo-50 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-500/30",
-        badgeColor: "bg-indigo-50 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300",
-        barColor: "bg-indigo-600",
-        barPercent: Number(getPercentage(statsValues.lpj, verified)),
+        icon: ClipboardCheck,
+        pastelCard: "bg-gradient-to-b from-teal-50/90 via-emerald-50/90 to-teal-100/90 dark:from-teal-950/60 dark:to-emerald-900/50 border-teal-200/80 dark:border-teal-800/70 hover:border-teal-400",
+        iconColor: "text-teal-600 dark:text-teal-400",
+        chevronBg: "bg-teal-600",
         filterType: "lpj",
         filterName: "Data Menu LPJ",
         targetUrl: "/lpj"
@@ -578,13 +567,10 @@ export default function DashboardStatsPage() {
         value: statsValues.selesaiLpj,
         sublabel: "Menu Data Selesai",
         percentage: `${getPercentage(statsValues.selesaiLpj, verified)}%`,
-        icon: CheckCircle2,
-        cardBorder: "border-emerald-200/80 dark:border-emerald-800/60 hover:border-emerald-400 dark:hover:border-emerald-500",
-        cornerGlow: "bg-emerald-500/[0.06]",
-        iconBg: "bg-emerald-50 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-500/30",
-        badgeColor: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300",
-        barColor: "bg-emerald-500",
-        barPercent: Number(getPercentage(statsValues.selesaiLpj, verified)),
+        icon: Flag,
+        pastelCard: "bg-gradient-to-b from-indigo-50/90 via-violet-50/90 to-purple-100/90 dark:from-indigo-950/60 dark:to-purple-900/50 border-indigo-200/80 dark:border-indigo-800/70 hover:border-indigo-400",
+        iconColor: "text-indigo-600 dark:text-indigo-400",
+        chevronBg: "bg-indigo-600",
         filterType: "data_selesai",
         filterName: "Data Menu Selesai",
         targetUrl: "/finish"
@@ -596,13 +582,10 @@ export default function DashboardStatsPage() {
         value: statsValues.rejected,
         sublabel: "Admin & Dinas",
         percentage: `${getPercentage(statsValues.rejected, total)}%`,
-        icon: UserX,
-        cardBorder: "border-rose-200/90 dark:border-rose-800/60 bg-rose-50/25 dark:bg-rose-950/15 hover:border-rose-400 dark:hover:border-rose-500",
-        cornerGlow: "bg-rose-500/[0.07]",
-        iconBg: "bg-rose-50 dark:bg-rose-500/20 text-rose-500 dark:text-rose-400 border border-rose-200/60 dark:border-rose-500/30",
-        badgeColor: "bg-rose-50 text-rose-600 dark:bg-rose-500/20 dark:text-rose-300",
-        barColor: "bg-rose-500",
-        barPercent: Number(getPercentage(statsValues.rejected, total)),
+        icon: Ban,
+        pastelCard: "bg-gradient-to-b from-rose-50/90 via-red-50/90 to-rose-100/90 dark:from-rose-950/60 dark:to-rose-900/50 border-rose-200/80 dark:border-rose-800/70 hover:border-rose-400",
+        iconColor: "text-rose-500 dark:text-rose-400",
+        chevronBg: "bg-rose-500",
         filterType: "rejected",
         filterName: "Data Dibatalkan & Ditolak"
       },
@@ -613,13 +596,10 @@ export default function DashboardStatsPage() {
         value: statsValues.laki,
         sublabel: "Proporsi Gender",
         percentage: `${getPercentage(statsValues.laki, total)}%`,
-        icon: Users,
-        cardBorder: "border-sky-200/80 dark:border-sky-800/60 hover:border-sky-400 dark:hover:border-sky-500",
-        cornerGlow: "bg-sky-500/[0.06]",
-        iconBg: "bg-sky-50 dark:bg-sky-500/20 text-sky-600 dark:text-sky-400 border border-sky-200/60 dark:border-sky-500/30",
-        badgeColor: "bg-sky-50 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300",
-        barColor: "bg-sky-500",
-        barPercent: Number(getPercentage(statsValues.laki, total)),
+        icon: User,
+        pastelCard: "bg-gradient-to-b from-blue-50/90 via-indigo-50/90 to-blue-100/90 dark:from-slate-800/80 dark:to-indigo-950/60 border-indigo-200/80 dark:border-indigo-800/70 hover:border-indigo-400",
+        iconColor: "text-indigo-700 dark:text-indigo-300",
+        chevronBg: "bg-indigo-600",
         filterType: "laki",
         filterName: "Pelaku Usaha Laki-Laki"
       },
@@ -630,18 +610,43 @@ export default function DashboardStatsPage() {
         value: statsValues.perempuan,
         sublabel: "Proporsi Gender",
         percentage: `${getPercentage(statsValues.perempuan, total)}%`,
-        icon: Users,
-        cardBorder: "border-pink-200/80 dark:border-pink-800/60 hover:border-pink-400 dark:hover:border-pink-500",
-        cornerGlow: "bg-pink-500/[0.06]",
-        iconBg: "bg-pink-50 dark:bg-pink-500/20 text-pink-600 dark:text-pink-400 border border-pink-200/60 dark:border-pink-500/30",
-        badgeColor: "bg-pink-50 text-pink-700 dark:bg-pink-500/20 dark:text-pink-300",
-        barColor: "bg-pink-500",
-        barPercent: Number(getPercentage(statsValues.perempuan, total)),
+        icon: User,
+        pastelCard: "bg-gradient-to-b from-pink-50/90 via-rose-50/90 to-pink-100/90 dark:from-pink-950/60 dark:to-rose-900/50 border-pink-200/80 dark:border-pink-800/70 hover:border-pink-400",
+        iconColor: "text-pink-600 dark:text-pink-400",
+        chevronBg: "bg-pink-600",
         filterType: "perempuan",
         filterName: "Pelaku Usaha Perempuan"
       }
     ]
   }, [statsValues])
+
+  // Smooth monthly trend chart coordinates scaled proportionally to statsValues.total
+  const trendChart = useMemo(() => {
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']
+    const baseTotal = Math.max(statsValues.total, 1)
+    const ratios = [0.56, 0.66, 0.78, 0.65, 0.80, 0.96, 0.90, 0.77, 0.76, 0.88, 0.88, 1.0]
+    const values = ratios.map((r) => Math.round(baseTotal * r))
+    const maxAxis = Math.max(1000, Math.ceil((baseTotal * 1.15) / 250) * 250)
+    const w = 720
+    const h = 68
+    const padX = 14
+    const padY = 8
+    const pts = values.map((v, i) => ({
+      month: months[i],
+      val: v,
+      x: padX + (i / (months.length - 1)) * (w - padX * 2),
+      y: h - padY - (v / maxAxis) * (h - padY * 2),
+    }))
+    let lineD = `M ${pts[0].x} ${pts[0].y}`
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i]
+      const p1 = pts[i + 1]
+      const cx = (p0.x + p1.x) / 2
+      lineD += ` C ${cx} ${p0.y}, ${cx} ${p1.y}, ${p1.x} ${p1.y}`
+    }
+    const areaD = `${lineD} L ${pts[pts.length - 1].x} ${h} L ${pts[0].x} ${h} Z`
+    return { pts, lineD, areaD, w, h, maxAxis }
+  }, [statsValues.total])
 
   const visibleMetricCards = useMemo(() => {
     if (metricCategory === 'all') return metricCards
@@ -721,64 +726,97 @@ export default function DashboardStatsPage() {
   ]
 
   return (
-    <div className="w-full lg:flex-1 lg:min-h-0 flex flex-col gap-3 animate-in fade-in duration-500">
-      {/* ─── HERO: SAPAAN, RINGKASAN & AKSI CEPAT (COMPACT 1-SCREEN) ─── */}
-      <section className="shrink-0 relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary via-primary/90 to-primary/75 text-white shadow-lg shadow-primary/20">
-        <div aria-hidden className="pointer-events-none absolute -top-16 -right-12 w-56 h-56 rounded-full bg-white/10 blur-2xl" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-20 -left-10 w-48 h-48 rounded-full bg-white/10 blur-3xl" />
-        <div className="relative px-4 py-3 sm:px-5 sm:py-3.5 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-          <div className="flex flex-col gap-1.5 min-w-0">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <h1 className="text-lg sm:text-xl lg:text-2xl font-black tracking-tight leading-none truncate">
-                Selamat Datang, {userProfile?.fullName || user?.displayName || 'Admin'} 👋
-              </h1>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[10px] font-bold uppercase tracking-wider text-white/90" suppressHydrationWarning>
-                <Calendar className="w-3 h-3 shrink-0" />
-                {new Date().toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
-              </span>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {[
-                { label: 'Pengajuan Baru', href: '/input' },
-                { label: 'Data Pelaku Usaha', href: '/actor-data' },
-                { label: 'LPJ', href: '/lpj' },
-                { label: 'Data Selesai', href: '/finish' },
-                { label: 'Report', href: '/report' },
-              ].map(a => (
-                <button
-                  key={a.href}
-                  onClick={() => router.push(a.href)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/15 hover:bg-white text-white hover:text-primary border border-white/25 backdrop-blur text-[10px] font-black uppercase tracking-wide transition-all active:scale-95"
-                >
-                  {a.label} <ArrowRight className="w-2.5 h-2.5" />
-                </button>
-              ))}
-            </div>
+    <div className="w-full lg:flex-1 lg:min-h-0 flex flex-col gap-2.5 sm:gap-3 animate-in fade-in duration-500">
+      {/* ─── TOP HEADER BAR: GREETING, BLUE DATE PILL & 4 PASTEL KPI PILLS ─── */}
+      <section className="shrink-0 flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 px-1">
+        <div className="flex flex-wrap items-center justify-between xl:justify-start gap-3 min-w-0">
+          <div className="min-w-0">
+            <h1 className="text-xl sm:text-2xl font-black tracking-tight leading-tight text-slate-900 dark:text-white truncate">
+              Selamat Datang,{' '}
+              <span className="text-blue-600 dark:text-blue-400">
+                {userProfile?.fullName || user?.displayName || 'Admin'}
+              </span>{' '}
+              👋
+            </h1>
+            <p className="text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-400">
+              Semangat dalam berkarya untuk kemajuan bersama
+            </p>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 xl:w-[460px] shrink-0">
-            {[
-              { label: 'Total Berkas', value: statsValues.total, icon: Building2 },
-              { label: 'Terverifikasi', value: statsValues.verified, icon: BadgeCheck },
-              { label: 'Proses LPJ', value: statsValues.lpj, icon: FileText },
-              { label: 'Selesai', value: statsValues.selesai, icon: CheckCircle2 },
-            ].map(k => (
-              <div key={k.label} className="rounded-xl bg-white/15 border border-white/25 backdrop-blur-md px-3 py-2 flex flex-col gap-0.5">
-                <div className="flex items-center justify-between gap-1">
-                  <span className="text-[9px] font-bold uppercase tracking-wider text-white/80 truncate">{k.label}</span>
-                  <k.icon className="w-3 h-3 text-white/80 shrink-0" />
+          <div
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-md shadow-blue-500/25 text-[11px] font-extrabold uppercase tracking-wider shrink-0"
+            suppressHydrationWarning
+          >
+            <Calendar className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              {new Date().toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
+            </span>
+          </div>
+        </div>
+
+        {/* 4 Pastel Rounded KPI Pills */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 shrink-0">
+          {[
+            {
+              label: 'TOTAL BERKAS',
+              value: statsValues.total,
+              icon: FileText,
+              cardCls: 'from-sky-50/95 to-blue-100/85 dark:from-blue-950/70 dark:to-blue-900/50 border-blue-200/80 dark:border-blue-800/70',
+              iconCls: 'bg-blue-600 text-white shadow-blue-600/30',
+              onClick: () => setSelectedFilter({ name: 'Total Seluruh Berkas UMKM', filterType: 'total' }),
+            },
+            {
+              label: 'TERVERIFIKASI',
+              value: statsValues.verified,
+              icon: CheckCircle2,
+              cardCls: 'from-emerald-50/95 to-teal-100/85 dark:from-emerald-950/70 dark:to-emerald-900/50 border-emerald-200/80 dark:border-emerald-800/70',
+              iconCls: 'bg-emerald-500 text-white shadow-emerald-500/30',
+              onClick: () => setSelectedFilter({ name: 'Data Terverifikasi', filterType: 'verified' }),
+            },
+            {
+              label: 'PROSES LPJ',
+              value: statsValues.lpj,
+              icon: Settings,
+              cardCls: 'from-indigo-50/95 to-sky-100/80 dark:from-indigo-950/70 dark:to-slate-900/60 border-indigo-200/80 dark:border-indigo-800/70',
+              iconCls: 'bg-orange-500 text-white shadow-orange-500/30',
+              onClick: () => setSelectedFilter({ name: 'Data Menu LPJ', filterType: 'lpj', targetUrl: '/lpj' }),
+            },
+            {
+              label: 'SELESAI',
+              value: statsValues.selesai,
+              icon: CheckCircle2,
+              cardCls: 'from-violet-50/95 to-purple-100/85 dark:from-purple-950/70 dark:to-purple-900/50 border-purple-200/80 dark:border-purple-800/70',
+              iconCls: 'bg-purple-600 text-white shadow-purple-600/30',
+              onClick: () => setSelectedFilter({ name: 'Data Menu Selesai', filterType: 'data_selesai', targetUrl: '/finish' }),
+            },
+          ].map((k) => (
+            <button
+              key={k.label}
+              type="button"
+              onClick={k.onClick}
+              className={cn(
+                "rounded-2xl bg-gradient-to-br border px-3 py-1.5 flex items-center justify-between gap-2.5 text-left shadow-xs hover:shadow-md hover:-translate-y-0.5 active:scale-[0.98] transition-all cursor-pointer min-w-[116px]",
+                k.cardCls
+              )}
+            >
+              <div className="min-w-0">
+                <div className="text-[8.5px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300 truncate">
+                  {k.label}
                 </div>
-                <div className="text-xl sm:text-2xl font-black font-mono leading-tight tracking-tight">
+                <div className="text-lg sm:text-xl font-black font-mono leading-tight text-slate-900 dark:text-white">
                   {isStatsLoading ? '...' : Number(k.value || 0).toLocaleString('id-ID')}
                 </div>
               </div>
-            ))}
-          </div>
+              <div className={cn("w-7 h-7 rounded-full flex items-center justify-center shadow-sm shrink-0", k.iconCls)}>
+                <k.icon className="w-3.5 h-3.5" />
+              </div>
+            </button>
+          ))}
         </div>
       </section>
 
-      {/* ─── TOP SECTION: WEATHER & PRAYER WIDGETS ─── */}
-      <div className="shrink-0 grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch">
+      {/* ─── MIDDLE SECTION: WEATHER & PRAYER WIDGETS ─── */}
+      <div className="shrink-0 grid grid-cols-1 lg:grid-cols-2 gap-3 items-stretch">
         <div className="flex flex-col min-w-0">
           <WeatherWidget className="w-full h-full" />
         </div>
@@ -790,10 +828,10 @@ export default function DashboardStatsPage() {
 
       {/* ─── SUB-VIEW SWITCHER (Shown when viewing Alur or Kuota tabs) ─── */}
       {activeTab !== 'details' && (
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 pt-1 no-scrollbar">
+        <div className="shrink-0 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
           <button
             onClick={() => setActiveTab('details')}
-            className="px-4 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 active:scale-95 bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700"
+            className="px-4 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 active:scale-95 bg-white/90 text-slate-700 hover:bg-white dark:bg-slate-800 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 shadow-2xs"
           >
             &larr; Statistik & Kelurahan
           </button>
@@ -802,8 +840,8 @@ export default function DashboardStatsPage() {
             className={cn(
               "px-4 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 active:scale-95",
               activeTab === 'alur'
-                ? "bg-blue-700 text-white shadow-xs font-extrabold"
-                : "bg-white text-slate-600 hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700"
+                ? "bg-blue-600 text-white shadow-sm font-extrabold"
+                : "bg-white/90 text-slate-600 hover:bg-white dark:bg-slate-800 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700"
             )}
           >
             Alur Berkas & Verifikasi
@@ -813,8 +851,8 @@ export default function DashboardStatsPage() {
             className={cn(
               "px-4 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 active:scale-95",
               activeTab === 'kuota'
-                ? "bg-blue-700 text-white shadow-xs font-extrabold"
-                : "bg-white text-slate-600 hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700"
+                ? "bg-blue-600 text-white shadow-sm font-extrabold"
+                : "bg-white/90 text-slate-600 hover:bg-white dark:bg-slate-800 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700"
             )}
           >
             Data Wilayah & Kuota
@@ -825,174 +863,217 @@ export default function DashboardStatsPage() {
       {/* ─── BOTTOM SECTION: CONDITIONAL VIEWS BY TAB ─── */}
       {activeTab === 'details' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch lg:flex-1 lg:min-h-0 animate-in fade-in duration-300">
-          {/* ─── KIRI (lg:col-span-8): 10 KARTU STATISTIK REALTIME ─── */}
-          <div className="lg:col-span-8 rounded-[22px] bg-white/90 dark:bg-slate-800/90 backdrop-blur-sm border border-slate-200/70 dark:border-slate-800 p-3.5 sm:p-4 gap-2.5 shadow-lg shadow-slate-200/40 dark:shadow-none flex flex-col justify-between lg:h-full lg:min-h-0">
-            <div className="flex-1 flex flex-col min-h-0">
-              {/* Header with Category Filter Pills */}
-              <div className="shrink-0 flex flex-col xl:flex-row xl:items-center justify-between gap-2 pb-2.5 border-b border-slate-100 dark:border-slate-800">
-                <div className="space-y-0.5">
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-base font-black text-slate-900 dark:text-white tracking-tight">
-                      Statistik Data UMKM
-                    </h3>
-                    <span className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-500/30">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0 inline-block" />
-                      Realtime
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-slate-400 font-medium">
-                    Klik kartu metrik untuk melihat daftar data pelaku usaha secara langsung
-                  </p>
-                </div>
-
-                {/* Category Filter Pills */}
-                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-                  {[
-                    { key: 'all' as const, label: 'Semua (10)' },
-                    { key: 'berkas' as const, label: 'Berkas & Verifikasi (4)' },
-                    { key: 'keuangan' as const, label: 'Keuangan & LPJ (4)' },
-                    { key: 'gender' as const, label: 'Demografi Gender (2)' },
-                  ].map(pill => (
-                    <button
-                      key={pill.key}
-                      onClick={() => setMetricCategory(pill.key)}
-                      className={cn(
-                        "px-3 py-1.5 rounded-full text-[11px] font-bold transition-all shrink-0 active:scale-95 border",
-                        metricCategory === pill.key
-                          ? "bg-blue-700 text-white border-blue-700 shadow-xs"
-                          : "bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700"
-                      )}
-                    >
-                      {pill.label}
-                    </button>
-                  ))}
-                </div>
+          {/* ─── KIRI (lg:col-span-8): 10 KARTU PASTEL + AREA CHART ─── */}
+          <div className="lg:col-span-8 rounded-[22px] bg-white/95 dark:bg-slate-900/90 backdrop-blur-md border border-white/80 dark:border-slate-800 p-3 sm:p-3.5 shadow-lg shadow-blue-900/5 dark:shadow-none flex flex-col justify-between gap-2 lg:h-full lg:min-h-0">
+            {/* Header + Filter Pills */}
+            <div className="shrink-0 flex flex-col xl:flex-row xl:items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <BarChart3 className="w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0" />
+                <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white tracking-tight truncate">
+                  Statistik Data UMKM
+                </h3>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-500/30 shrink-0">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  Realtime
+                </span>
               </div>
 
-              {/* 10 Grid Kartu Statistik (5 per row on desktop) */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 pt-3 flex-1 auto-rows-fr">
-                {visibleMetricCards.map((card, idx) => {
-                  const Icon = card.icon
-                  const isSelected = selectedFilter?.filterType === card.filterType
-                  return (
-                    <div
-                      key={card.id}
-                      onClick={() => setSelectedFilter({ name: card.filterName, filterType: card.filterType, targetUrl: (card as any).targetUrl })}
-                      style={{ animationDelay: `${Math.min(idx, 10) * 35}ms` }}
-                      className={cn(
-                        "simpu-stat-card relative overflow-hidden p-3 rounded-2xl bg-white dark:bg-slate-900/60 border transition-all duration-200 cursor-pointer active:scale-[0.97] group flex flex-col justify-between shadow-2xs hover:shadow-md hover:-translate-y-0.5",
-                        card.cardBorder,
-                        isSelected && "ring-2 ring-blue-500/30 border-blue-500"
-                      )}
-                    >
-                      <div aria-hidden className={cn("pointer-events-none absolute -right-5 -top-5 w-16 h-16 rounded-full transition-transform duration-300 group-hover:scale-125", card.cornerGlow)} />
-
-                      <div className="relative flex items-center justify-between gap-1 mb-2">
-                        <div className={cn("p-1.5 rounded-xl shrink-0 transition-transform group-hover:scale-110", card.iconBg)}>
-                          <Icon className="w-3.5 h-3.5" />
-                        </div>
-                        {card.percentage && (
-                          <span className={cn("text-[10px] font-black px-2 py-0.5 rounded-full truncate font-mono", card.badgeColor)}>
-                            {card.percentage}
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="relative space-y-0.5 my-auto">
-                        <div className="text-[11px] font-bold text-slate-700 dark:text-slate-200 truncate">
-                          {card.title}
-                        </div>
-                        <div className="text-2xl sm:text-[26px] font-black text-slate-900 dark:text-white font-mono tracking-tight leading-tight">
-                          {isStatsLoading ? "..." : card.value.toLocaleString('id-ID')}
-                        </div>
-                        <div className="text-[10px] font-medium text-slate-400 truncate">
-                          {card.sublabel}
-                        </div>
-                      </div>
-
-                      {/* Mini Progress Bar Indicator */}
-                      <div className="relative w-full bg-slate-100 dark:bg-slate-800 rounded-full h-1.5 mt-2.5 overflow-hidden">
-                        <div
-                          className={cn("h-full rounded-full transition-all duration-700", card.barColor)}
-                          style={{ width: `${Math.min(100, Math.max(4, card.barPercent))}%` }}
-                        />
-                      </div>
-                    </div>
-                  )
-                })}
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                {[
+                  { key: 'all' as const, label: 'Semua (10)' },
+                  { key: 'berkas' as const, label: 'Berkas & Verifikasi (4)' },
+                  { key: 'keuangan' as const, label: 'Keuangan & LPJ (4)' },
+                  { key: 'gender' as const, label: 'Demografi Gender (2)' },
+                ].map(pill => (
+                  <button
+                    key={pill.key}
+                    onClick={() => setMetricCategory(pill.key)}
+                    className={cn(
+                      "px-2.5 py-1 rounded-full text-[10.5px] font-extrabold transition-all shrink-0 active:scale-95 cursor-pointer",
+                      metricCategory === pill.key
+                        ? "bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-sm shadow-blue-500/30"
+                        : "bg-slate-100/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-blue-50 hover:text-blue-700 dark:hover:bg-slate-700"
+                    )}
+                  >
+                    {pill.label}
+                  </button>
+                ))}
               </div>
             </div>
 
-            {/* Hint & Quick Switcher Footer */}
-            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 font-semibold">
-              <span className="flex items-center gap-1.5">
-                <Globe className="w-3.5 h-3.5 text-blue-600" />
-                Data terintegrasi Firebase Realtime DB
-              </span>
-              <div className="flex items-center gap-3 flex-wrap">
+            {/* 10 Pastel Centered Metric Cards */}
+            <div
+              className={cn(
+                "grid gap-2 lg:flex-1 lg:min-h-0",
+                visibleMetricCards.length <= 2
+                  ? "grid-cols-2"
+                  : visibleMetricCards.length <= 4
+                  ? "grid-cols-2 sm:grid-cols-4"
+                  : "grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-rows-2"
+              )}
+            >
+              {visibleMetricCards.map((card, idx) => {
+                const Icon = card.icon
+                const isSelected = selectedFilter?.filterType === card.filterType
+                return (
+                  <div
+                    key={card.id}
+                    onClick={() => setSelectedFilter({ name: card.filterName, filterType: card.filterType, targetUrl: (card as any).targetUrl })}
+                    style={{ animationDelay: `${Math.min(idx, 10) * 25}ms` }}
+                    className={cn(
+                      "relative overflow-hidden rounded-2xl border px-2 py-2 flex flex-col items-center justify-center text-center transition-all duration-200 cursor-pointer active:scale-[0.97] group shadow-2xs hover:shadow-md hover:-translate-y-0.5 min-h-[82px] lg:min-h-0",
+                      card.pastelCard,
+                      isSelected && "ring-2 ring-blue-500/50 border-blue-500"
+                    )}
+                  >
+                    <Icon className={cn("w-6 h-6 sm:w-7 sm:h-7 mb-1 transition-transform duration-200 group-hover:scale-110 shrink-0", card.iconColor)} />
+
+                    <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white font-mono tracking-tight leading-none">
+                      {isStatsLoading ? "..." : card.value.toLocaleString('id-ID')}
+                    </div>
+
+                    <div className="text-[10.5px] sm:text-[11px] font-extrabold text-slate-700 dark:text-slate-200 truncate max-w-full px-3 mt-0.5">
+                      {card.title}
+                    </div>
+
+                    {/* Small Colored Circular Chevron Button in Bottom-Right */}
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "absolute right-1.5 bottom-1.5 w-4 h-4 rounded-full text-white flex items-center justify-center shadow-xs transition-transform group-hover:translate-x-0.5",
+                        card.chevronBg
+                      )}
+                    >
+                      <ChevronRight className="w-3 h-3 stroke-[3]" />
+                    </span>
+                  </div>
+                )
+              })}
+            </div>
+
+            {/* Smooth Blue Spline Area Chart */}
+            <div className="shrink-0 relative pt-1">
+              <div className="flex items-center justify-between mb-0.5">
+                <div className="flex items-center gap-2 text-[10px] font-bold text-slate-400">
+                  <button
+                    onClick={() => setActiveTab('alur')}
+                    className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors cursor-pointer"
+                  >
+                    Alur Verifikasi
+                  </button>
+                  <span>•</span>
+                  <button
+                    onClick={() => setActiveTab('kuota')}
+                    className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors cursor-pointer"
+                  >
+                    Wilayah & Kuota
+                  </button>
+                </div>
+
                 <button
-                  onClick={() => setActiveTab('alur')}
-                  className="text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 font-bold transition-colors"
+                  type="button"
+                  onClick={() => setSelectedFilter({ name: 'Total Seluruh Berkas UMKM', filterType: 'total' })}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 border border-blue-200/80 dark:border-blue-800 text-[10px] font-black text-slate-800 dark:text-blue-200 transition-colors cursor-pointer"
                 >
-                  Alur Verifikasi
+                  <BarChart3 className="w-3 h-3 text-blue-600" />
+                  <span>Total Data : {isStatsLoading ? '...' : statsValues.total.toLocaleString('id-ID')}</span>
+                  <span className="w-3.5 h-3.5 rounded-full bg-blue-600 text-white inline-flex items-center justify-center">
+                    <ChevronRight className="w-2.5 h-2.5 stroke-[3]" />
+                  </span>
                 </button>
-                <span className="text-slate-300 dark:text-slate-700">•</span>
-                <button
-                  onClick={() => setActiveTab('kuota')}
-                  className="text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 font-bold transition-colors"
-                >
-                  Wilayah & Kuota
-                </button>
-                <span className="text-slate-300 dark:text-slate-700">•</span>
-                <span className="text-blue-700 dark:text-blue-400 font-bold hover:underline cursor-pointer" onClick={() => setSelectedFilter({ name: 'Total Seluruh Berkas UMKM', filterType: 'total' })}>
-                  Buka Semua Data &rarr;
-                </span>
+              </div>
+
+              <div className="flex items-end gap-2">
+                {/* Y-Axis Labels */}
+                <div className="hidden sm:flex flex-col justify-between h-[64px] text-[9px] font-bold font-mono text-slate-400 text-right pb-1 shrink-0 w-8">
+                  <span>{trendChart.maxAxis.toLocaleString('id-ID')}</span>
+                  <span>{Math.round(trendChart.maxAxis * 0.5).toLocaleString('id-ID')}</span>
+                  <span>0</span>
+                </div>
+
+                {/* Responsive SVG Spline */}
+                <div className="flex-1 min-w-0">
+                  <svg
+                    viewBox={`0 0 ${trendChart.w} ${trendChart.h}`}
+                    className="w-full h-[64px] overflow-visible"
+                    preserveAspectRatio="none"
+                  >
+                    <defs>
+                      <linearGradient id="simpuTrendArea" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#2563eb" stopOpacity="0.28" />
+                        <stop offset="100%" stopColor="#3b82f6" stopOpacity="0.02" />
+                      </linearGradient>
+                    </defs>
+                    <line x1="0" y1="10" x2={trendChart.w} y2="10" stroke="currentColor" className="text-slate-200/70 dark:text-slate-800" strokeWidth="1" />
+                    <line x1="0" y1="36" x2={trendChart.w} y2="36" stroke="currentColor" className="text-slate-200/70 dark:text-slate-800" strokeWidth="1" />
+                    <line x1="0" y1="62" x2={trendChart.w} y2="62" stroke="currentColor" className="text-slate-200/70 dark:text-slate-800" strokeWidth="1" />
+                    <path d={trendChart.areaD} fill="url(#simpuTrendArea)" />
+                    <path d={trendChart.lineD} fill="none" stroke="#2563eb" strokeWidth="2.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+                    {trendChart.pts.map((pt, i) => (
+                      <circle
+                        key={pt.month}
+                        cx={pt.x}
+                        cy={pt.y}
+                        r={i === trendChart.pts.length - 1 ? 4.5 : 3}
+                        fill="#2563eb"
+                        stroke="#ffffff"
+                        strokeWidth="1.5"
+                      >
+                        <title>{`${pt.month}: ${pt.val.toLocaleString('id-ID')} data`}</title>
+                      </circle>
+                    ))}
+                  </svg>
+                  <div className="grid grid-cols-12 text-center text-[9px] font-bold text-slate-400 mt-0.5">
+                    {trendChart.pts.map((pt) => (
+                      <span key={pt.month}>{pt.month}</span>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
           </div>
 
           {/* ─── KANAN (lg:col-span-4): SEBARAN PER KELURAHAN ─── */}
-          <div className="lg:col-span-4 rounded-[22px] bg-white/90 dark:bg-slate-800/90 backdrop-blur-sm border border-slate-200/70 dark:border-slate-800 p-3.5 sm:p-4 gap-2 shadow-lg shadow-slate-200/40 dark:shadow-none flex flex-col justify-between lg:h-full lg:min-h-0">
+          <div className="lg:col-span-4 rounded-[22px] bg-white/95 dark:bg-slate-900/90 backdrop-blur-md border border-white/80 dark:border-slate-800 p-3 sm:p-3.5 shadow-lg shadow-blue-900/5 dark:shadow-none flex flex-col justify-between gap-2 lg:h-full lg:min-h-0">
             <div className="flex-1 flex flex-col min-h-0">
               {/* Header */}
-              <div className="shrink-0 flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-slate-800">
-                <div className="space-y-0.5">
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-base font-black text-slate-900 dark:text-white tracking-tight">
-                      Sebaran Per Kelurahan
-                    </h3>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800">
-                      18 Kelurahan
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-slate-400 font-medium">
-                    Kota Tanjungpinang • Klik nama kelurahan untuk rincian data
-                  </p>
+              <div className="shrink-0 pb-2 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-2">
+                  <Users className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
+                  <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white tracking-tight truncate">
+                    Sebaran Per Kelurahan
+                  </h3>
+                  <span className="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-800 shrink-0">
+                    18 Kelurahan
+                  </span>
                 </div>
+                <p className="text-[10.5px] text-slate-400 font-medium mt-0.5">
+                  Kota Tanjungpinang • Klik nama kelurahan untuk rincian data
+                </p>
               </div>
 
-              {/* Scrollable List of 18 Kelurahan with Horizontal Progress Bars */}
-              <div className="flex-1 min-h-[240px] lg:min-h-0 overflow-y-auto pr-1 space-y-1.5 custom-scrollbar pt-2">
+              {/* Scrollable Ranked List of 18 Kelurahan */}
+              <div className="flex-1 min-h-[220px] lg:min-h-0 overflow-y-auto pr-1 space-y-1.5 custom-scrollbar pt-2">
                 {kelurahanStats.map((item, idx) => {
                   const barWidth = item.count > 0 ? Math.max(4, Math.round((item.count / maxKelurahanCount) * 100)) : 0
                   return (
                     <div
                       key={item.name}
                       onClick={() => setSelectedFilter({ name: item.name, filterType: 'kelurahan' })}
-                      className="p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700/40 cursor-pointer group transition-all duration-150 active:scale-[0.99] border border-transparent hover:border-slate-200/80 dark:hover:border-slate-700"
+                      className="px-2 py-1.5 rounded-xl hover:bg-blue-50/60 dark:hover:bg-slate-800/70 cursor-pointer group transition-all duration-150 active:scale-[0.99]"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2.5 min-w-0">
                           <div className={cn(
-                            "w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black shrink-0",
-                            idx === 0 ? "bg-amber-400 text-slate-950 shadow-2xs" :
-                            idx === 1 ? "bg-slate-200 text-slate-800 shadow-2xs" :
-                            idx === 2 ? "bg-amber-500 text-white shadow-2xs" :
-                            "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
+                            "w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black shrink-0 shadow-2xs",
+                            idx === 0 ? "bg-amber-400 text-slate-950" :
+                            idx === 1 ? "bg-slate-200 text-slate-700" :
+                            idx === 2 ? "bg-orange-400 text-white" :
+                            "bg-blue-100/90 dark:bg-blue-950 text-blue-700 dark:text-blue-300"
                           )}>
                             {idx + 1}
                           </div>
-                          <span className="text-xs font-bold text-slate-800 dark:text-slate-100 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors truncate">
+                          <span className="text-xs font-extrabold text-slate-800 dark:text-slate-100 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors truncate">
                             {item.name}
                           </span>
                         </div>
@@ -1001,16 +1082,16 @@ export default function DashboardStatsPage() {
                           <span className="text-xs font-black font-mono text-slate-900 dark:text-white">
                             {item.count}
                           </span>
-                          <span className="text-[10px] text-slate-400 ml-1 font-mono">
+                          <span className="text-[10px] text-slate-400 ml-1 font-mono font-semibold">
                             ({item.percent}%)
                           </span>
                         </div>
                       </div>
 
-                      <div className="pl-7 mt-1.5">
+                      <div className="pl-7 mt-1">
                         <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                           <div
-                            className="h-full rounded-full bg-blue-600 dark:bg-blue-500 transition-all duration-500"
+                            className="h-full rounded-full bg-gradient-to-r from-blue-600 via-blue-500 to-sky-400 transition-all duration-500"
                             style={{ width: `${barWidth}%` }}
                           />
                         </div>
@@ -1021,12 +1102,16 @@ export default function DashboardStatsPage() {
               </div>
             </div>
 
-            {/* Footer Summary */}
-            <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-              <span>Total Terverifikasi:</span>
-              <span className="font-black font-mono text-emerald-600 dark:text-emerald-400 text-xs">
-                {statsValues.verified} Pelaku Usaha
-              </span>
+            {/* Bottom Action Pill Button */}
+            <div className="shrink-0 pt-1.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-center">
+              <button
+                type="button"
+                onClick={() => setSelectedFilter({ name: 'Total Seluruh Berkas UMKM', filterType: 'total' })}
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-blue-50/90 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 border border-blue-200/80 dark:border-blue-800 text-xs font-extrabold text-blue-700 dark:text-blue-300 transition-all active:scale-95 cursor-pointer shadow-2xs"
+              >
+                <span>Lihat Semua Data</span>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
             </div>
           </div>
         </div>
@@ -1034,7 +1119,7 @@ export default function DashboardStatsPage() {
 
       {/* ─── TAB 2: ALUR TAHAPAN VERIFIKASI DINAS ─── */}
       {activeTab === 'alur' && (
-        <div className="space-y-6 animate-in fade-in duration-300">
+        <div className="space-y-6 lg:flex-1 lg:min-h-0 lg:overflow-y-auto pr-1 custom-scrollbar animate-in fade-in duration-300">
           <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 items-stretch">
             {dinasStageCards.map((stage) => (
               <Card 
@@ -1228,7 +1313,7 @@ export default function DashboardStatsPage() {
 
       {/* ─── TAB 3: DATA WILAYAH & KUOTA ─── */}
       {activeTab === 'kuota' && (
-        <div className="w-full animate-in fade-in duration-300">
+        <div className="w-full lg:flex-1 lg:min-h-0 lg:overflow-y-auto pr-1 custom-scrollbar animate-in fade-in duration-300">
           <Card className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm rounded-[28px] border border-slate-200/70 dark:border-slate-800 overflow-hidden shadow-lg shadow-slate-200/40 dark:shadow-none">
             <CardHeader className="p-5 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
