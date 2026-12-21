@@ -722,13 +722,69 @@ export default function DashboardStatsPage() {
 
   return (
     <div className="w-full space-y-4 sm:space-y-6 animate-in fade-in duration-500">
+      {/* ─── HERO: SAPAAN, RINGKASAN & AKSI CEPAT ─── */}
+      <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-primary via-primary/90 to-primary/70 text-white shadow-xl shadow-primary/20">
+        <div aria-hidden className="pointer-events-none absolute -top-20 -right-16 w-72 h-72 rounded-full bg-white/10 blur-2xl" />
+        <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-10 w-64 h-64 rounded-full bg-white/10 blur-3xl" />
+        <div className="relative p-4 sm:p-6 lg:p-7 flex flex-col xl:flex-row xl:items-center justify-between gap-5 xl:gap-8">
+          <div className="space-y-1.5 min-w-0">
+            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-white/75">
+              <Calendar className="w-3.5 h-3.5 shrink-0" />
+              <span suppressHydrationWarning>{new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>
+            </div>
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-black tracking-tight leading-tight truncate">
+              Selamat Datang, {userProfile?.fullName || user?.displayName || 'Admin'} 👋
+            </h1>
+            <p className="text-xs sm:text-sm font-medium text-white/80 max-w-xl">
+              Pantau progres pemberkasan UMKM Tahun 2026 secara realtime dalam satu tampilan.
+            </p>
+            <div className="flex flex-wrap gap-2 pt-2">
+              {[
+                { label: 'Pengajuan Baru', href: '/input' },
+                { label: 'Data Pelaku Usaha', href: '/actor-data' },
+                { label: 'LPJ', href: '/lpj' },
+                { label: 'Data Selesai', href: '/finish' },
+                { label: 'Report', href: '/report' },
+              ].map(a => (
+                <button
+                  key={a.href}
+                  onClick={() => router.push(a.href)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white text-white hover:text-primary border border-white/25 backdrop-blur text-[11px] font-black uppercase tracking-wide transition-all active:scale-95"
+                >
+                  {a.label} <ArrowRight className="w-3 h-3" />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 xl:w-[560px] shrink-0">
+            {[
+              { label: 'Total Berkas', value: statsValues.total, icon: Building2 },
+              { label: 'Terverifikasi', value: statsValues.verified, icon: BadgeCheck },
+              { label: 'Proses LPJ', value: statsValues.lpj, icon: FileText },
+              { label: 'Selesai', value: statsValues.selesai, icon: CheckCircle2 },
+            ].map(k => (
+              <div key={k.label} className="rounded-2xl bg-white/15 border border-white/25 backdrop-blur-md p-3 sm:p-3.5 flex flex-col gap-1.5">
+                <div className="flex items-center justify-between gap-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-white/80 truncate">{k.label}</span>
+                  <k.icon className="w-3.5 h-3.5 text-white/80 shrink-0" />
+                </div>
+                <div className="text-2xl sm:text-3xl font-black font-mono leading-none tracking-tight">
+                  {isStatsLoading ? '...' : Number(k.value || 0).toLocaleString('id-ID')}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ─── TOP SECTION: WEATHER & PRAYER WIDGETS ─── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
-        <div className="lg:col-span-6 xl:col-span-6 flex flex-col">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 items-stretch">
+        <div className="flex flex-col min-w-0">
           <WeatherWidget className="w-full h-full min-h-[170px] sm:min-h-[220px]" />
         </div>
 
-        <div className="lg:col-span-6 xl:col-span-6 flex flex-col">
+        <div className="flex flex-col min-w-0">
           <PrayerWidget className="w-full h-full min-h-[170px] sm:min-h-[220px]" />
         </div>
       </div>
@@ -771,7 +827,7 @@ export default function DashboardStatsPage() {
       {activeTab === 'details' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch animate-in fade-in duration-300">
           {/* ─── KIRI (lg:col-span-8): 10 KARTU STATISTIK REALTIME ─── */}
-          <div className="lg:col-span-8 rounded-[24px] bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 space-y-4 shadow-sm flex flex-col justify-between">
+          <div className="lg:col-span-8 rounded-[24px] bg-white/90 dark:bg-slate-800/90 backdrop-blur-sm border border-slate-200/70 dark:border-slate-800 p-4 sm:p-5 space-y-4 shadow-lg shadow-slate-200/40 dark:shadow-none flex flex-col justify-between">
             <div>
               {/* Header with Category Filter Pills */}
               <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
@@ -815,7 +871,7 @@ export default function DashboardStatsPage() {
               </div>
 
               {/* 10 Grid Kartu Statistik (5 per row on desktop) */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2.5 sm:gap-3 pt-3.5">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-3 xl:grid-cols-5 gap-2.5 sm:gap-3 pt-3.5">
                 {visibleMetricCards.map((card, idx) => {
                   const Icon = card.icon
                   const isSelected = selectedFilter?.filterType === card.filterType
@@ -897,7 +953,7 @@ export default function DashboardStatsPage() {
           </div>
 
           {/* ─── KANAN (lg:col-span-4): SEBARAN PER KELURAHAN ─── */}
-          <div className="lg:col-span-4 rounded-[24px] bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 space-y-3 shadow-sm flex flex-col justify-between">
+          <div className="lg:col-span-4 rounded-[24px] bg-white/90 dark:bg-slate-800/90 backdrop-blur-sm border border-slate-200/70 dark:border-slate-800 p-4 sm:p-5 space-y-3 shadow-lg shadow-slate-200/40 dark:shadow-none flex flex-col justify-between">
             <div>
               {/* Header */}
               <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-slate-800">
@@ -1051,7 +1107,7 @@ export default function DashboardStatsPage() {
           {/* 5 Data Terbaru Verifikasi Dinas & Hasil Verifikasi */}
           <div className="grid gap-4 md:gap-5 grid-cols-1 lg:grid-cols-2 items-stretch">
             {/* Card 1: Verifikasi Dinas */}
-            <Card className="bg-white dark:bg-slate-900/90 rounded-[26px] border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden">
+            <Card className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm rounded-[26px] border border-slate-200/70 dark:border-slate-800 shadow-lg shadow-slate-200/40 dark:shadow-none overflow-hidden">
               <CardHeader className="p-4 border-b border-slate-100 dark:border-slate-800 flex flex-row items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   <div className="p-2 bg-indigo-600 text-white rounded-xl">
@@ -1110,7 +1166,7 @@ export default function DashboardStatsPage() {
             </Card>
 
             {/* Card 2: Hasil Verifikasi */}
-            <Card className="bg-white dark:bg-slate-900/90 rounded-[26px] border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden">
+            <Card className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm rounded-[26px] border border-slate-200/70 dark:border-slate-800 shadow-lg shadow-slate-200/40 dark:shadow-none overflow-hidden">
               <CardHeader className="p-4 border-b border-slate-100 dark:border-slate-800 flex flex-row items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   <div className="p-2 bg-teal-600 text-white rounded-xl">
@@ -1174,7 +1230,7 @@ export default function DashboardStatsPage() {
       {/* ─── TAB 3: DATA WILAYAH & KUOTA ─── */}
       {activeTab === 'kuota' && (
         <div className="w-full animate-in fade-in duration-300">
-          <Card className="bg-white dark:bg-slate-900/90 rounded-[28px] border border-slate-100 dark:border-slate-800 overflow-hidden shadow-sm">
+          <Card className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm rounded-[28px] border border-slate-200/70 dark:border-slate-800 overflow-hidden shadow-lg shadow-slate-200/40 dark:shadow-none">
             <CardHeader className="p-5 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <CardTitle className="text-base font-black text-slate-900 dark:text-white uppercase tracking-tight flex items-center gap-2">
