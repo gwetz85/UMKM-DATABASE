@@ -483,7 +483,7 @@ export default function DashboardStatsPage() {
         sublabel: "Data Terkini",
         percentage: "100%",
         icon: FileText,
-        pastelCard: "bg-gradient-to-b from-sky-50/90 via-blue-50/90 to-blue-100/90 dark:from-blue-950/60 dark:to-blue-900/50 border-blue-200/80 dark:border-blue-800/70 hover:border-blue-400",
+        pastelCard: "bg-gradient-to-b from-[#eaf4ff] via-[#dcecff] to-[#cce3ff] dark:from-blue-950/70 dark:to-blue-900/50 border-[#b8d8ff] dark:border-blue-800/70 hover:border-blue-400 ring-1 ring-inset ring-white/60 dark:ring-white/5",
         iconColor: "text-blue-600 dark:text-blue-400",
         chevronBg: "bg-blue-600",
         filterType: "total",
@@ -497,7 +497,7 @@ export default function DashboardStatsPage() {
         sublabel: "Lolos Verifikasi",
         percentage: `${getPercentage(statsValues.verified, total)}%`,
         icon: CheckCircle2,
-        pastelCard: "bg-gradient-to-b from-emerald-50/90 via-green-50/90 to-emerald-100/90 dark:from-emerald-950/60 dark:to-emerald-900/50 border-emerald-200/80 dark:border-emerald-800/70 hover:border-emerald-400",
+        pastelCard: "bg-gradient-to-b from-[#e8fbf1] via-[#d7f7e6] to-[#c2f0d9] dark:from-emerald-950/70 dark:to-emerald-900/50 border-[#a9e6c7] dark:border-emerald-800/70 hover:border-emerald-400 ring-1 ring-inset ring-white/60 dark:ring-white/5",
         iconColor: "text-emerald-600 dark:text-emerald-400",
         chevronBg: "bg-emerald-600",
         filterType: "verified",
@@ -511,7 +511,7 @@ export default function DashboardStatsPage() {
         sublabel: "Tahap 1 Lapangan",
         percentage: `${getPercentage(statsValues.surveyDinas, verified)}%`,
         icon: Users,
-        pastelCard: "bg-gradient-to-b from-amber-50/90 via-orange-50/90 to-orange-100/90 dark:from-orange-950/60 dark:to-orange-900/50 border-orange-200/80 dark:border-orange-800/70 hover:border-orange-400",
+        pastelCard: "bg-gradient-to-b from-[#fff5e6] via-[#ffebd1] to-[#ffdfb8] dark:from-orange-950/70 dark:to-orange-900/50 border-[#ffd09e] dark:border-orange-800/70 hover:border-orange-400 ring-1 ring-inset ring-white/60 dark:ring-white/5",
         iconColor: "text-orange-500 dark:text-orange-400",
         chevronBg: "bg-orange-500",
         filterType: "survey_dinas",
@@ -525,7 +525,7 @@ export default function DashboardStatsPage() {
         sublabel: "Tahap 2 Cek Berkas",
         percentage: `${getPercentage(statsValues.verifikasiDinas, verified)}%`,
         icon: ShieldCheck,
-        pastelCard: "bg-gradient-to-b from-violet-50/90 via-purple-50/90 to-purple-100/90 dark:from-purple-950/60 dark:to-purple-900/50 border-purple-200/80 dark:border-purple-800/70 hover:border-purple-400",
+        pastelCard: "bg-gradient-to-b from-[#f3ecff] via-[#e9ddff] to-[#dccbff] dark:from-purple-950/70 dark:to-purple-900/50 border-[#cbb2ff] dark:border-purple-800/70 hover:border-purple-400 ring-1 ring-inset ring-white/60 dark:ring-white/5",
         iconColor: "text-purple-600 dark:text-purple-400",
         chevronBg: "bg-purple-600",
         filterType: "verifikasi_dinas",
@@ -539,7 +539,7 @@ export default function DashboardStatsPage() {
         sublabel: "Tahap 4 Final Bank",
         percentage: `${getPercentage(statsValues.selesai, verified)}%`,
         icon: Landmark,
-        pastelCard: "bg-gradient-to-b from-cyan-50/90 via-teal-50/90 to-cyan-100/90 dark:from-cyan-950/60 dark:to-teal-900/50 border-cyan-200/80 dark:border-cyan-800/70 hover:border-cyan-400",
+        pastelCard: "bg-gradient-to-b from-[#e5f9fb] via-[#d2f3f7] to-[#bdecf2] dark:from-cyan-950/70 dark:to-teal-900/50 border-[#a1e2eb] dark:border-cyan-800/70 hover:border-cyan-400 ring-1 ring-inset ring-white/60 dark:ring-white/5",
         iconColor: "text-teal-600 dark:text-teal-400",
         chevronBg: "bg-teal-600",
         filterType: "selesai",
@@ -553,7 +553,7 @@ export default function DashboardStatsPage() {
         sublabel: "Menu Pelaporan LPJ",
         percentage: `${getPercentage(statsValues.lpj, verified)}%`,
         icon: ClipboardCheck,
-        pastelCard: "bg-gradient-to-b from-teal-50/90 via-emerald-50/90 to-teal-100/90 dark:from-teal-950/60 dark:to-emerald-900/50 border-teal-200/80 dark:border-teal-800/70 hover:border-teal-400",
+        pastelCard: "bg-gradient-to-b from-[#e6fbf5] via-[#d3f6ec] to-[#beefdf] dark:from-teal-950/70 dark:to-emerald-900/50 border-[#a4e6d2] dark:border-teal-800/70 hover:border-teal-400 ring-1 ring-inset ring-white/60 dark:ring-white/5",
         iconColor: "text-teal-600 dark:text-teal-400",
         chevronBg: "bg-teal-600",
         filterType: "lpj",
@@ -568,7 +568,7 @@ export default function DashboardStatsPage() {
         sublabel: "Menu Data Selesai",
         percentage: `${getPercentage(statsValues.selesaiLpj, verified)}%`,
         icon: Flag,
-        pastelCard: "bg-gradient-to-b from-indigo-50/90 via-violet-50/90 to-purple-100/90 dark:from-indigo-950/60 dark:to-purple-900/50 border-indigo-200/80 dark:border-indigo-800/70 hover:border-indigo-400",
+        pastelCard: "bg-gradient-to-b from-[#eeeaff] via-[#e2daff] to-[#d4c7ff] dark:from-indigo-950/70 dark:to-purple-900/50 border-[#c2b0ff] dark:border-indigo-800/70 hover:border-indigo-400 ring-1 ring-inset ring-white/60 dark:ring-white/5",
         iconColor: "text-indigo-600 dark:text-indigo-400",
         chevronBg: "bg-indigo-600",
         filterType: "data_selesai",
@@ -583,7 +583,7 @@ export default function DashboardStatsPage() {
         sublabel: "Admin & Dinas",
         percentage: `${getPercentage(statsValues.rejected, total)}%`,
         icon: Ban,
-        pastelCard: "bg-gradient-to-b from-rose-50/90 via-red-50/90 to-rose-100/90 dark:from-rose-950/60 dark:to-rose-900/50 border-rose-200/80 dark:border-rose-800/70 hover:border-rose-400",
+        pastelCard: "bg-gradient-to-b from-[#ffecee] via-[#ffdcdf] to-[#ffc8ce] dark:from-rose-950/70 dark:to-rose-900/50 border-[#ffb2bb] dark:border-rose-800/70 hover:border-rose-400 ring-1 ring-inset ring-white/60 dark:ring-white/5",
         iconColor: "text-rose-500 dark:text-rose-400",
         chevronBg: "bg-rose-500",
         filterType: "rejected",
@@ -597,7 +597,7 @@ export default function DashboardStatsPage() {
         sublabel: "Proporsi Gender",
         percentage: `${getPercentage(statsValues.laki, total)}%`,
         icon: User,
-        pastelCard: "bg-gradient-to-b from-blue-50/90 via-indigo-50/90 to-blue-100/90 dark:from-slate-800/80 dark:to-indigo-950/60 border-indigo-200/80 dark:border-indigo-800/70 hover:border-indigo-400",
+        pastelCard: "bg-gradient-to-b from-[#ebf2ff] via-[#dce7ff] to-[#cadbff] dark:from-slate-800/80 dark:to-indigo-950/60 border-[#b5cbff] dark:border-indigo-800/70 hover:border-indigo-400 ring-1 ring-inset ring-white/60 dark:ring-white/5",
         iconColor: "text-indigo-700 dark:text-indigo-300",
         chevronBg: "bg-indigo-600",
         filterType: "laki",
@@ -611,7 +611,7 @@ export default function DashboardStatsPage() {
         sublabel: "Proporsi Gender",
         percentage: `${getPercentage(statsValues.perempuan, total)}%`,
         icon: User,
-        pastelCard: "bg-gradient-to-b from-pink-50/90 via-rose-50/90 to-pink-100/90 dark:from-pink-950/60 dark:to-rose-900/50 border-pink-200/80 dark:border-pink-800/70 hover:border-pink-400",
+        pastelCard: "bg-gradient-to-b from-[#ffebf4] via-[#ffd9ea] to-[#ffc4df] dark:from-pink-950/70 dark:to-rose-900/50 border-[#ffadd3] dark:border-pink-800/70 hover:border-pink-400 ring-1 ring-inset ring-white/60 dark:ring-white/5",
         iconColor: "text-pink-600 dark:text-pink-400",
         chevronBg: "bg-pink-600",
         filterType: "perempuan",
@@ -864,7 +864,7 @@ export default function DashboardStatsPage() {
       {activeTab === 'details' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch lg:flex-1 lg:min-h-0 animate-in fade-in duration-300">
           {/* ─── KIRI (lg:col-span-8): 10 KARTU PASTEL + AREA CHART ─── */}
-          <div className="lg:col-span-8 rounded-[22px] bg-white/95 dark:bg-slate-900/90 backdrop-blur-md border border-white/80 dark:border-slate-800 p-3 sm:p-3.5 shadow-lg shadow-blue-900/5 dark:shadow-none flex flex-col justify-between gap-2 lg:h-full lg:min-h-0">
+          <div className="lg:col-span-8 rounded-[22px] bg-white/95 dark:bg-slate-900/90 backdrop-blur-md border border-white/80 dark:border-slate-800 p-3 sm:p-3.5 shadow-lg shadow-blue-900/5 dark:shadow-none flex flex-col justify-between gap-2 lg:h-full lg:min-h-0 lg:overflow-hidden">
             {/* Header + Filter Pills */}
             <div className="shrink-0 flex flex-col xl:flex-row xl:items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
@@ -904,11 +904,11 @@ export default function DashboardStatsPage() {
             {/* 10 Pastel Centered Metric Cards */}
             <div
               className={cn(
-                "grid gap-2 lg:flex-1 lg:min-h-0",
+                "grid gap-2 lg:flex-[2] lg:min-h-0",
                 visibleMetricCards.length <= 2
-                  ? "grid-cols-2"
+                  ? "grid-cols-2 items-center"
                   : visibleMetricCards.length <= 4
-                  ? "grid-cols-2 sm:grid-cols-4"
+                  ? "grid-cols-2 sm:grid-cols-4 items-center"
                   : "grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-rows-2"
               )}
             >
@@ -921,18 +921,18 @@ export default function DashboardStatsPage() {
                     onClick={() => setSelectedFilter({ name: card.filterName, filterType: card.filterType, targetUrl: (card as any).targetUrl })}
                     style={{ animationDelay: `${Math.min(idx, 10) * 25}ms` }}
                     className={cn(
-                      "relative overflow-hidden rounded-2xl border px-2 py-2 flex flex-col items-center justify-center text-center transition-all duration-200 cursor-pointer active:scale-[0.97] group shadow-2xs hover:shadow-md hover:-translate-y-0.5 min-h-[82px] lg:min-h-0",
+                      "relative overflow-hidden rounded-2xl border px-2 py-2 flex flex-col items-center justify-center text-center transition-all duration-200 cursor-pointer active:scale-[0.97] group shadow-2xs hover:shadow-md hover:-translate-y-0.5 min-h-[82px] max-h-[132px] lg:min-h-0 lg:h-full",
                       card.pastelCard,
                       isSelected && "ring-2 ring-blue-500/50 border-blue-500"
                     )}
                   >
-                    <Icon className={cn("w-6 h-6 sm:w-7 sm:h-7 mb-1 transition-transform duration-200 group-hover:scale-110 shrink-0", card.iconColor)} />
+                    <Icon className={cn("w-6 h-6 xl:w-7 xl:h-7 mb-1 transition-transform duration-200 group-hover:scale-110 shrink-0", card.iconColor)} />
 
-                    <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white font-mono tracking-tight leading-none">
+                    <div className="text-xl xl:text-[26px] font-black text-slate-900 dark:text-white font-mono tracking-tight leading-none">
                       {isStatsLoading ? "..." : card.value.toLocaleString('id-ID')}
                     </div>
 
-                    <div className="text-[10.5px] sm:text-[11px] font-extrabold text-slate-700 dark:text-slate-200 truncate max-w-full px-3 mt-0.5">
+                    <div className="text-[10.5px] xl:text-[11.5px] font-extrabold text-slate-700 dark:text-slate-200 truncate max-w-full px-3 mt-1">
                       {card.title}
                     </div>
 
@@ -940,7 +940,7 @@ export default function DashboardStatsPage() {
                     <span
                       aria-hidden
                       className={cn(
-                        "absolute right-1.5 bottom-1.5 w-4 h-4 rounded-full text-white flex items-center justify-center shadow-xs transition-transform group-hover:translate-x-0.5",
+                        "absolute right-2 bottom-2 w-4 h-4 rounded-full text-white flex items-center justify-center shadow-xs transition-transform group-hover:translate-x-0.5",
                         card.chevronBg
                       )}
                     >
@@ -952,8 +952,8 @@ export default function DashboardStatsPage() {
             </div>
 
             {/* Smooth Blue Spline Area Chart */}
-            <div className="shrink-0 relative pt-1">
-              <div className="flex items-center justify-between mb-0.5">
+            <div className="lg:flex-1 lg:min-h-[88px] lg:max-h-[126px] flex flex-col justify-end relative pt-1">
+              <div className="flex items-center justify-between mb-1 shrink-0">
                 <div className="flex items-center gap-2 text-[10px] font-bold text-slate-400">
                   <button
                     onClick={() => setActiveTab('alur')}
@@ -973,7 +973,7 @@ export default function DashboardStatsPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedFilter({ name: 'Total Seluruh Berkas UMKM', filterType: 'total' })}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 border border-blue-200/80 dark:border-blue-800 text-[10px] font-black text-slate-800 dark:text-blue-200 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 border border-blue-200/80 dark:border-blue-800 text-[10px] font-black text-slate-800 dark:text-blue-200 transition-colors cursor-pointer shadow-2xs"
                 >
                   <BarChart3 className="w-3 h-3 text-blue-600" />
                   <span>Total Data : {isStatsLoading ? '...' : statsValues.total.toLocaleString('id-ID')}</span>
@@ -983,38 +983,40 @@ export default function DashboardStatsPage() {
                 </button>
               </div>
 
-              <div className="flex items-end gap-2">
-                {/* Y-Axis Labels */}
-                <div className="hidden sm:flex flex-col justify-between h-[64px] text-[9px] font-bold font-mono text-slate-400 text-right pb-1 shrink-0 w-8">
+              <div className="flex items-stretch gap-2 flex-1 min-h-0">
+                {/* Y-Axis Labels (4 ticks like mockup) */}
+                <div className="hidden sm:flex flex-col justify-between text-[9px] font-bold font-mono text-slate-400 text-right pb-4 shrink-0 w-9">
                   <span>{trendChart.maxAxis.toLocaleString('id-ID')}</span>
+                  <span>{Math.round(trendChart.maxAxis * 0.75).toLocaleString('id-ID')}</span>
                   <span>{Math.round(trendChart.maxAxis * 0.5).toLocaleString('id-ID')}</span>
                   <span>0</span>
                 </div>
 
                 {/* Responsive SVG Spline */}
-                <div className="flex-1 min-w-0">
+                <div className="flex-1 min-w-0 flex flex-col">
                   <svg
                     viewBox={`0 0 ${trendChart.w} ${trendChart.h}`}
-                    className="w-full h-[64px] overflow-visible"
+                    className="w-full flex-1 min-h-[56px] overflow-visible"
                     preserveAspectRatio="none"
                   >
                     <defs>
                       <linearGradient id="simpuTrendArea" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#2563eb" stopOpacity="0.28" />
+                        <stop offset="0%" stopColor="#2563eb" stopOpacity="0.30" />
                         <stop offset="100%" stopColor="#3b82f6" stopOpacity="0.02" />
                       </linearGradient>
                     </defs>
-                    <line x1="0" y1="10" x2={trendChart.w} y2="10" stroke="currentColor" className="text-slate-200/70 dark:text-slate-800" strokeWidth="1" />
-                    <line x1="0" y1="36" x2={trendChart.w} y2="36" stroke="currentColor" className="text-slate-200/70 dark:text-slate-800" strokeWidth="1" />
+                    <line x1="0" y1="8" x2={trendChart.w} y2="8" stroke="currentColor" className="text-slate-200/70 dark:text-slate-800" strokeWidth="1" />
+                    <line x1="0" y1="26" x2={trendChart.w} y2="26" stroke="currentColor" className="text-slate-200/70 dark:text-slate-800" strokeWidth="1" />
+                    <line x1="0" y1="44" x2={trendChart.w} y2="44" stroke="currentColor" className="text-slate-200/70 dark:text-slate-800" strokeWidth="1" />
                     <line x1="0" y1="62" x2={trendChart.w} y2="62" stroke="currentColor" className="text-slate-200/70 dark:text-slate-800" strokeWidth="1" />
                     <path d={trendChart.areaD} fill="url(#simpuTrendArea)" />
-                    <path d={trendChart.lineD} fill="none" stroke="#2563eb" strokeWidth="2.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+                    <path d={trendChart.lineD} fill="none" stroke="#2563eb" strokeWidth="2.8" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
                     {trendChart.pts.map((pt, i) => (
                       <circle
                         key={pt.month}
                         cx={pt.x}
                         cy={pt.y}
-                        r={i === trendChart.pts.length - 1 ? 4.5 : 3}
+                        r={i === trendChart.pts.length - 1 ? 4.5 : 3.2}
                         fill="#2563eb"
                         stroke="#ffffff"
                         strokeWidth="1.5"
@@ -1023,7 +1025,7 @@ export default function DashboardStatsPage() {
                       </circle>
                     ))}
                   </svg>
-                  <div className="grid grid-cols-12 text-center text-[9px] font-bold text-slate-400 mt-0.5">
+                  <div className="grid grid-cols-12 text-center text-[9.5px] font-bold text-slate-500 dark:text-slate-400 mt-0.5 shrink-0">
                     {trendChart.pts.map((pt) => (
                       <span key={pt.month}>{pt.month}</span>
                     ))}
@@ -1034,7 +1036,7 @@ export default function DashboardStatsPage() {
           </div>
 
           {/* ─── KANAN (lg:col-span-4): SEBARAN PER KELURAHAN ─── */}
-          <div className="lg:col-span-4 rounded-[22px] bg-white/95 dark:bg-slate-900/90 backdrop-blur-md border border-white/80 dark:border-slate-800 p-3 sm:p-3.5 shadow-lg shadow-blue-900/5 dark:shadow-none flex flex-col justify-between gap-2 lg:h-full lg:min-h-0">
+          <div className="lg:col-span-4 rounded-[22px] bg-white/95 dark:bg-slate-900/90 backdrop-blur-md border border-white/80 dark:border-slate-800 p-3 sm:p-3.5 shadow-lg shadow-blue-900/5 dark:shadow-none flex flex-col justify-between gap-2 lg:h-full lg:min-h-0 lg:overflow-hidden">
             <div className="flex-1 flex flex-col min-h-0">
               {/* Header */}
               <div className="shrink-0 pb-2 border-b border-slate-100 dark:border-slate-800">
@@ -1052,53 +1054,55 @@ export default function DashboardStatsPage() {
                 </p>
               </div>
 
-              {/* Scrollable Ranked List of 18 Kelurahan */}
-              <div className="flex-1 min-h-[220px] lg:min-h-0 overflow-y-auto pr-1 space-y-1.5 custom-scrollbar pt-2">
-                {kelurahanStats.map((item, idx) => {
-                  const barWidth = item.count > 0 ? Math.max(4, Math.round((item.count / maxKelurahanCount) * 100)) : 0
-                  return (
-                    <div
-                      key={item.name}
-                      onClick={() => setSelectedFilter({ name: item.name, filterType: 'kelurahan' })}
-                      className="px-2 py-1.5 rounded-xl hover:bg-blue-50/60 dark:hover:bg-slate-800/70 cursor-pointer group transition-all duration-150 active:scale-[0.99]"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <div className={cn(
-                            "w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black shrink-0 shadow-2xs",
-                            idx === 0 ? "bg-amber-400 text-slate-950" :
-                            idx === 1 ? "bg-slate-200 text-slate-700" :
-                            idx === 2 ? "bg-orange-400 text-white" :
-                            "bg-blue-100/90 dark:bg-blue-950 text-blue-700 dark:text-blue-300"
-                          )}>
-                            {idx + 1}
+              {/* Scrollable Ranked List of 18 Kelurahan (absolute inset-0 on lg prevents stretching row height!) */}
+              <div className="relative flex-1 min-h-[260px] lg:min-h-0 mt-1.5">
+                <div className="max-h-[300px] lg:max-h-none lg:absolute lg:inset-0 overflow-y-auto pr-1 space-y-1.5 custom-scrollbar">
+                  {kelurahanStats.map((item, idx) => {
+                    const barWidth = item.count > 0 ? Math.max(4, Math.round((item.count / maxKelurahanCount) * 100)) : 0
+                    return (
+                      <div
+                        key={item.name}
+                        onClick={() => setSelectedFilter({ name: item.name, filterType: 'kelurahan' })}
+                        className="px-2 py-1.5 rounded-xl hover:bg-blue-50/60 dark:hover:bg-slate-800/70 cursor-pointer group transition-all duration-150 active:scale-[0.99]"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div className={cn(
+                              "w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black shrink-0 shadow-2xs",
+                              idx === 0 ? "bg-amber-400 text-slate-950" :
+                              idx === 1 ? "bg-slate-200 text-slate-700" :
+                              idx === 2 ? "bg-orange-400 text-white" :
+                              "bg-blue-100/90 dark:bg-blue-950 text-blue-700 dark:text-blue-300"
+                            )}>
+                              {idx + 1}
+                            </div>
+                            <span className="text-xs font-extrabold text-slate-800 dark:text-slate-100 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors truncate">
+                              {item.name}
+                            </span>
                           </div>
-                          <span className="text-xs font-extrabold text-slate-800 dark:text-slate-100 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors truncate">
-                            {item.name}
-                          </span>
+
+                          <div className="text-right shrink-0">
+                            <span className="text-xs font-black font-mono text-slate-900 dark:text-white">
+                              {item.count}
+                            </span>
+                            <span className="text-[10px] text-slate-400 ml-1 font-mono font-semibold">
+                              ({item.percent}%)
+                            </span>
+                          </div>
                         </div>
 
-                        <div className="text-right shrink-0">
-                          <span className="text-xs font-black font-mono text-slate-900 dark:text-white">
-                            {item.count}
-                          </span>
-                          <span className="text-[10px] text-slate-400 ml-1 font-mono font-semibold">
-                            ({item.percent}%)
-                          </span>
+                        <div className="pl-7 mt-1">
+                          <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-gradient-to-r from-blue-600 via-blue-500 to-sky-400 transition-all duration-500"
+                              style={{ width: `${barWidth}%` }}
+                            />
+                          </div>
                         </div>
                       </div>
-
-                      <div className="pl-7 mt-1">
-                        <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                          <div
-                            className="h-full rounded-full bg-gradient-to-r from-blue-600 via-blue-500 to-sky-400 transition-all duration-500"
-                            style={{ width: `${barWidth}%` }}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </div>
             </div>
 

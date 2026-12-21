@@ -460,7 +460,7 @@ export function WeatherWidget({ className }: WeatherWidgetProps) {
         </div>
 
         {/* ─── 2. HERO WEATHER BANNER (Blue Sky + Clean Sunset Coast) ─── */}
-        <div className="rounded-2xl overflow-hidden relative shadow-sm border border-blue-200/50 dark:border-slate-700 min-h-[104px] sm:min-h-[112px] flex items-center">
+        <div className="rounded-2xl overflow-hidden relative shadow-sm border border-blue-200/50 dark:border-slate-700 min-h-[96px] sm:min-h-[104px] flex items-center">
           {/* Clean Sunset Photograph (No baked mockup text) */}
           <div
             className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105"

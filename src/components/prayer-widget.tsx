@@ -553,7 +553,7 @@ export function PrayerWidget({ className }: PrayerWidgetProps) {
         "rounded-2xl overflow-hidden relative shadow-sm border border-slate-200/70 dark:border-slate-800 flex items-center",
         isFullscreen 
           ? "my-3 sm:my-5 flex-1 min-h-[220px] sm:min-h-[280px] md:min-h-[340px] rounded-2xl sm:rounded-3xl border-emerald-500/25" 
-          : "min-h-[86px] sm:min-h-[92px]"
+          : "min-h-[82px] sm:min-h-[88px]"
       )}>
         {/* Background Photograph (Clean mosque sunset only) */}
         <div 

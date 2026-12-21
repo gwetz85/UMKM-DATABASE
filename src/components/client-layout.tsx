@@ -470,7 +470,7 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
 
               <main className={cn(
                 "flex-1 bg-transparent print:bg-white relative z-0 isolate flex flex-col custom-scrollbar",
-                isLoginPage || pathname === '/dashboard' ? "overflow-y-auto overflow-x-hidden lg:overflow-hidden" : isPortalSurveyPage ? "overflow-y-auto overflow-x-hidden" : isSpecialFullscreenPage ? "overflow-hidden" : "overflow-y-auto overflow-x-hidden"
+                isLoginPage || isRootPage || pathname === '/dashboard' ? "overflow-y-auto overflow-x-hidden lg:overflow-hidden" : isPortalSurveyPage ? "overflow-y-auto overflow-x-hidden" : isSpecialFullscreenPage ? "overflow-hidden" : "overflow-y-auto overflow-x-hidden"
               )}>
                 <div key={pathname} className={cn(
                   "w-full relative z-0 motion-page animate-in fade-in slide-in-from-bottom-1 duration-200 ease-smooth motion-reduce:animate-none",
@@ -480,7 +480,7 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
                   isDaftarHadirPage ? "p-0 min-h-full w-full max-w-none" :
                   isCekDataPage ? "p-3 sm:p-6 md:p-8 min-h-full pb-32 sm:pb-28 md:pb-20 max-w-7xl mx-auto" :
                   isPendaftaranPage ? "p-3 sm:p-6 md:p-8 min-h-full pb-32 sm:pb-28 md:pb-20 max-w-5xl mx-auto" :
-                  pathname === '/dashboard' ? "p-2.5 sm:p-3 lg:p-3.5 min-h-full lg:h-full lg:max-h-full flex-1 flex flex-col lg:overflow-hidden" : "p-3 sm:p-5 lg:p-6 min-h-full"
+                  (isRootPage || pathname === '/dashboard') ? "p-2 sm:p-2.5 lg:p-3 min-h-full lg:h-full lg:max-h-full flex-1 flex flex-col lg:overflow-hidden" : "p-3 sm:p-5 lg:p-6 min-h-full"
                 )}>
                   {!isRootPage && pathname !== '/dashboard' && !isKoordinator && !isLoginPage && !isPortalSurveyPage && !isSpecialFullscreenPage && (
                     <div className={cn(
