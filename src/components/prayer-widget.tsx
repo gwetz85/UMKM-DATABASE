@@ -429,19 +429,19 @@ export function PrayerWidget({ className }: PrayerWidgetProps) {
     <div
       ref={containerRef}
       className={cn(
-        "w-full bg-white dark:bg-[#07161A] transition-all duration-300 relative group flex flex-col justify-between",
+        "w-full bg-white/90 dark:bg-[#07161A]/90 backdrop-blur-sm transition-all duration-300 relative group flex flex-col justify-between",
         isFullscreen ? [
           "fixed inset-0 z-[9999] rounded-none w-screen h-screen p-4 sm:p-6 md:p-8 lg:p-10",
           "bg-gradient-to-b from-[#03181C] via-[#06262D] to-[#021114] text-white border-0 shadow-none overflow-y-auto"
         ] : [
-          "rounded-[24px] border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 shadow-sm overflow-hidden"
+          "rounded-[22px] border border-slate-200/70 dark:border-slate-800 p-3 sm:p-3.5 shadow-lg shadow-slate-200/40 dark:shadow-none overflow-hidden"
         ],
         className
       )}
     >
       {/* ─── 1. HEADER ─── */}
       <div className={cn(
-        "flex items-center justify-between pb-2.5 shrink-0 gap-2 flex-wrap",
+        "flex items-center justify-between pb-1.5 shrink-0 gap-2 flex-wrap",
         isFullscreen && "pb-3 sm:pb-4 md:pb-6 border-b border-emerald-500/20"
       )}>
         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -550,10 +550,10 @@ export function PrayerWidget({ className }: PrayerWidgetProps) {
 
       {/* ─── 2. AREA UTAMA: PANORAMIC MOSQUE HERO ─── */}
       <div className={cn(
-        "rounded-2xl overflow-hidden relative shadow-xs border border-slate-200/80 dark:border-slate-800 flex items-center",
+        "rounded-xl overflow-hidden relative shadow-xs border border-slate-200/80 dark:border-slate-800 flex items-center",
         isFullscreen 
           ? "my-3 sm:my-5 flex-1 min-h-[220px] sm:min-h-[280px] md:min-h-[340px] rounded-2xl sm:rounded-3xl border-emerald-500/25" 
-          : "my-1.5 min-h-[140px] sm:min-h-[155px]"
+          : "my-1 min-h-[82px] sm:min-h-[88px]"
       )}>
         {/* Background Photograph */}
         <div 
@@ -569,15 +569,15 @@ export function PrayerWidget({ className }: PrayerWidgetProps) {
 
         {/* Content Inside Hero Banner */}
         <div className={cn(
-          "relative z-10 w-full h-full flex items-center justify-between gap-3",
-          isFullscreen ? "p-4 sm:p-6 md:p-8" : "p-3 sm:p-4"
+          "relative z-10 w-full h-full flex items-center justify-between gap-2",
+          isFullscreen ? "p-4 sm:p-6 md:p-8" : "px-3 py-2"
         )}>
           {/* Frosted Glass Prayer Display Box */}
           <div className={cn(
-            "relative rounded-2xl border border-white/15 bg-[#071E22]/85 backdrop-blur-md shadow-xl text-center flex flex-col items-center justify-center shrink-0",
+            "relative rounded-xl border border-white/15 bg-[#071E22]/85 backdrop-blur-md shadow-lg shrink-0",
             isFullscreen 
-              ? "min-w-[200px] sm:min-w-[280px] md:min-w-[360px] px-6 sm:px-10 py-4 sm:py-6 rounded-t-[44px] rounded-b-2xl border-amber-400/50" 
-              : "min-w-[165px] sm:min-w-[185px] px-5 py-3"
+              ? "min-w-[200px] sm:min-w-[280px] md:min-w-[360px] px-6 sm:px-10 py-4 sm:py-6 rounded-t-[44px] rounded-b-2xl border-amber-400/50 text-center flex flex-col items-center justify-center" 
+              : "px-3.5 py-2 flex items-center gap-3"
           )}>
             <div className={cn(
               "flex items-center gap-1.5 text-amber-300 font-semibold tracking-wide",
@@ -596,7 +596,7 @@ export function PrayerWidget({ className }: PrayerWidgetProps) {
 
             <div className={cn(
               "font-mono font-black text-white tracking-tight leading-none drop-shadow-sm",
-              isFullscreen ? "text-4xl sm:text-6xl md:text-7xl lg:text-8xl my-2 sm:my-3 text-amber-300" : "text-2xl sm:text-[28px] my-1"
+              isFullscreen ? "text-4xl sm:text-6xl md:text-7xl lg:text-8xl my-2 sm:my-3 text-amber-300" : "text-xl sm:text-2xl"
             )}>
               {calculation.activeEnteredPrayer ? calculation.activeEnteredPrayer.time : calculation.nextPrayer.time}
             </div>
@@ -642,7 +642,7 @@ export function PrayerWidget({ className }: PrayerWidgetProps) {
       {/* ─── 3. LIMA KARTU WAKTU SHOLAT ─── */}
       <div className={cn(
         "grid grid-cols-5",
-        isFullscreen ? "gap-2 sm:gap-4 md:gap-5 my-3 sm:my-5" : "gap-1.5 sm:gap-2 my-1.5"
+        isFullscreen ? "gap-2 sm:gap-4 md:gap-5 my-3 sm:my-5" : "gap-1.5 mt-1.5"
       )}>
         {fivePrayers.map((prayer) => {
           const IconComp = prayer.icon
@@ -659,7 +659,7 @@ export function PrayerWidget({ className }: PrayerWidgetProps) {
               key={prayer.id}
               className={cn(
                 "border transition-all duration-300 flex flex-col justify-between text-center relative group/card overflow-hidden min-w-0",
-                isFullscreen ? "p-2 sm:p-4 md:p-5 rounded-2xl sm:rounded-3xl" : "p-2 rounded-2xl",
+                isFullscreen ? "p-2 sm:p-4 md:p-5 rounded-2xl sm:rounded-3xl" : "px-1.5 py-1.5 rounded-xl",
                 isCurrentActive || isNext
                   ? "bg-gradient-to-b from-[#065F46] to-[#043629] text-white border-emerald-500/40 shadow-md shadow-emerald-950/15"
                   : isPassed
@@ -780,7 +780,7 @@ export function PrayerWidget({ className }: PrayerWidgetProps) {
           </div>
         </div>
       ) : (
-        <div className="mt-2 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+        <div className="mt-1.5 pt-1.5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
           <div className="flex items-center gap-3 flex-wrap">
             <div className="flex items-center gap-1">
               <Calendar className="w-3 h-3 text-slate-400 shrink-0" />
