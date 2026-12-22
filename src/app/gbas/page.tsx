@@ -1680,7 +1680,7 @@ export default function GBASPage() {
       {/* MODAL DETAIL DATA SURVEY */}
       {/* ───────────────────────────────────────────────────────────────────────────── */}
       <Dialog open={!!viewingActor} onOpenChange={(open) => !open && setViewingActor(null)}>
-        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl p-6">
+        <DialogContent className="flex flex-col max-w-2xl w-[calc(100%-1.5rem)] max-h-[88vh] overflow-y-auto overflow-x-hidden rounded-2xl p-5 sm:p-6">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900 flex items-center gap-2">
               <ClipboardCheck className="w-5 h-5 text-indigo-600" />
@@ -1692,7 +1692,7 @@ export default function GBASPage() {
           </DialogHeader>
 
           {viewingActor && (
-            <div className="space-y-5 pt-2 text-xs">
+            <div className="w-full min-w-0 space-y-4 pt-1 text-xs">
               {(() => {
                 const surveyPhoto = viewingActor.surveyData?.fotoSurveyUrl || viewingActor.photoSurveyUrl;
                 const validPhoto = (surveyPhoto && surveyPhoto !== viewingActor.comparisonPhotoUrl) 
@@ -1785,24 +1785,26 @@ export default function GBASPage() {
             </div>
           )}
 
-          <DialogFooter className="pt-3 gap-2 flex-col sm:flex-row">
+          <DialogFooter className="w-full pt-3 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-end gap-2 sm:space-x-0">
             {viewingActor && isAdmin && (
               <>
                 <Button
                   variant="outline"
-                  className="bg-amber-50 hover:bg-amber-100 text-amber-700 border-amber-200 font-bold text-xs rounded-xl"
+                  size="sm"
+                  className="bg-amber-50 hover:bg-amber-100 text-amber-700 border-amber-200 font-bold text-xs rounded-xl px-3.5"
                   onClick={() => {
                     const target = viewingActor
                     setViewingActor(null)
                     handleOpenEditPejabat(target)
                   }}
                 >
-                  <Edit className="w-3.5 h-3.5 mr-1.5" />
+                  <Edit className="w-3.5 h-3.5 mr-1.5 shrink-0" />
                   Edit Data Survey
                 </Button>
                 <Button
                   variant="outline"
-                  className="bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200 font-bold text-xs rounded-xl"
+                  size="sm"
+                  className="bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200 font-bold text-xs rounded-xl px-3.5"
                   onClick={() => {
                     const target = viewingActor
                     setViewingActor(null)
@@ -1810,20 +1812,21 @@ export default function GBASPage() {
                     setReturnVerifikatorReason("")
                   }}
                 >
-                  <RotateCcw className="w-3.5 h-3.5 mr-1.5" />
-                  Kembalikan ke Verifikator Dinas
+                  <RotateCcw className="w-3.5 h-3.5 mr-1.5 shrink-0" />
+                  Kembalikan ke Verifikator
                 </Button>
               </>
             )}
             <Button
-              className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl"
+              size="sm"
+              className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl px-4"
               onClick={() => {
                 const target = viewingActor
                 setViewingActor(null)
                 if (target) handleOpenPrintModal(target)
               }}
             >
-              <FileDown className="w-3.5 h-3.5 mr-1.5" />
+              <FileDown className="w-3.5 h-3.5 mr-1.5 shrink-0" />
               Download Berita Acara (PDF)
             </Button>
           </DialogFooter>
@@ -1935,7 +1938,7 @@ export default function GBASPage() {
       {/* MODAL EDIT LENGKAP CATATAN SURVEY DINAS (HANYA UBAH surveyData) */}
       {/* ───────────────────────────────────────────────────────────────────────────── */}
       <Dialog open={!!editPejabatActor} onOpenChange={(open) => !open && setEditPejabatActor(null)}>
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl p-6">
+        <DialogContent className="flex flex-col max-w-3xl w-[calc(100%-1.5rem)] max-h-[90vh] overflow-y-auto overflow-x-hidden rounded-2xl p-5 sm:p-6">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900 flex items-center gap-2">
               <Edit className="w-5 h-5 text-amber-600" />
