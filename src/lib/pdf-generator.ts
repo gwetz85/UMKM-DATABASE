@@ -345,9 +345,11 @@ const renderCoordinatorSectionTable = (
   coordinator: string,
   actors: BusinessActor[],
   resolver: ReturnType<typeof buildOfficerResolver>,
-  opts: { includeProcess?: boolean } = {}
+  opts: { includeProcess?: boolean; includeBlacklist?: boolean } = {}
 ) => {
   const includeProcess = !!opts.includeProcess;
+  const includeBlacklist = !!opts.includeBlacklist;
+  const hasExtraCol = includeProcess || includeBlacklist;
   const fmtTgl = (v?: any) => {
     if (!v) return '-';
     const d = new Date(v);
@@ -403,7 +405,9 @@ const renderCoordinatorSectionTable = (
   doc.setFontSize(7.5);
   doc.setTextColor(219, 234, 254); // blue-100
   doc.text(
-    'Laporan Lengkap Biodata, Hasil Survey, Rekening Bank, Petugas Survey & Verifikator Dinas',
+    includeBlacklist
+      ? 'Laporan Lengkap Data Blacklist: Biodata, Survey, Rekening Bank, Verifikasi & Lama di Menu Blacklist'
+      : 'Laporan Lengkap Biodata, Hasil Survey, Rekening Bank, Petugas Survey & Verifikator Dinas',
     margin + 4,
     17.6
   );
@@ -434,7 +438,8 @@ const renderCoordinatorSectionTable = (
   doc.setTextColor(15, 23, 42); // slate-900
   doc.text(
     `Total: ${sortedActors.length} Pelaku Usaha   |   Sudah Survey: ${surveyCount}   |   Layak/Lolos: ${layakCount}   |   Sudah Rekening: ${rekeningCount}   |   Lolos Verifikasi: ${verifDinasCount}` +
-      (includeProcess ? `   |   Selesai LPJ: ${lpjCount}   |   Total LPJ: ${formatCurrency(lpjTotal)}` : ''),
+      (includeProcess ? `   |   Selesai LPJ: ${lpjCount}   |   Total LPJ: ${formatCurrency(lpjTotal)}` : '') +
+      (includeBlacklist ? `   |   Status: BLACKLIST (${sortedActors.length} Data)` : ''),
     pageWidth - margin - 4,
     25.9,
     { align: 'right' }
@@ -592,6 +597,28 @@ const renderCoordinatorSectionTable = (
       `Nominal LPJ: ${actor.lpjNominal ? formatCurrency(actor.lpjNominal) : '-'}`,
     ].join('\n');
 
+    const nowMs = Date.now();
+    const lpjEntryRaw = actor.lpjEntryDate || actor.createdAt;
+    const entryDt = lpjEntryRaw ? new Date(lpjEntryRaw) : new Date(nowMs);
+    const validEntry = !isNaN(entryDt.getTime()) ? entryDt : new Date(nowMs);
+    const deadlineDt = aAny.deadlineDate ? new Date(aAny.deadlineDate) : new Date(validEntry.getTime() + 14 * 24 * 60 * 60 * 1000);
+    const daysInLpjVal = typeof aAny.daysInLPJ === 'number'
+      ? aAny.daysInLPJ
+      : Math.max(0, Math.floor((nowMs - validEntry.getTime()) / (1000 * 60 * 60 * 24)));
+    const daysBlacklistVal = typeof aAny.daysOverdue === 'number'
+      ? aAny.daysOverdue
+      : Math.max(0, daysInLpjVal - 14);
+
+    const colBlacklist = [
+      `Input: ${fmtTgl(actor.createdAt)}`,
+      `Survey: ${fmtTgl(sd.tanggalSurvey)}`,
+      `Verif Dinas: ${fmtTgl(actor.verifiedDinasAt || actor.berkasDinasVerifiedAt)}`,
+      `Masuk LPJ: ${fmtTgl(actor.lpjEntryDate)}`,
+      `Batas LPJ: ${fmtTgl(deadlineDt)}`,
+      `Lama Blacklist: ${daysBlacklistVal} Hari`,
+      `Total di LPJ: ${daysInLpjVal} Hari`,
+    ].join('\n');
+
     const row: any[] = [
       index + 1,
       colBiodata,
@@ -605,7 +632,8 @@ const renderCoordinatorSectionTable = (
       colPetugas,
       colVerifikator,
     ];
-    if (includeProcess) row.push(colProses);
+    if (includeBlacklist) row.push(colBlacklist);
+    else if (includeProcess) row.push(colProses);
     return row;
   });
 
@@ -625,7 +653,7 @@ const renderCoordinatorSectionTable = (
       'REKENING BANK',
       'PETUGAS SURVEY',
       'VERIFIKATOR DINAS',
-      ...(includeProcess ? ['PROSES & LPJ'] : []),
+      ...(includeBlacklist ? ['PROSES & LAMA BLACKLIST'] : includeProcess ? ['PROSES & LPJ'] : []),
     ]],
     body: tableData,
     theme: 'grid',
@@ -655,7 +683,7 @@ const renderCoordinatorSectionTable = (
       fillColor: [248, 250, 252], // slate-50
     },
     // Sum of widths = 7 + 31 + 28 + 29 + 31 + 35 + 24 + 25 + 25 + 23 + 23 = 281mm (exact fit for 297mm - 16mm margins)
-    columnStyles: includeProcess
+    columnStyles: hasExtraCol
       ? {
           0: { halign: 'center', valign: 'middle', fontStyle: 'bold', cellWidth: 7 },
           1: { cellWidth: 28 },
@@ -668,7 +696,9 @@ const renderCoordinatorSectionTable = (
           8: { cellWidth: 24 },
           9: { cellWidth: 20 },
           10: { cellWidth: 20 },
-          11: { cellWidth: 25, fillColor: [255, 251, 235], fontStyle: 'bold' },
+          11: includeBlacklist
+            ? { cellWidth: 25, fillColor: [254, 242, 242], textColor: [153, 27, 27], fontStyle: 'bold' }
+            : { cellWidth: 25, fillColor: [255, 251, 235], fontStyle: 'bold' },
         }
       : {
           0: { halign: 'center', valign: 'middle', fontStyle: 'bold', cellWidth: 7 },
@@ -807,7 +837,7 @@ export const generateCoordinatorReport = (
 export const generateAllCoordinatorsReport = (
   groupedActors: Record<string, BusinessActor[]>,
   systemUsers?: any[],
-  opts: { includeProcess?: boolean; filenamePrefix?: string } = {}
+  opts: { includeProcess?: boolean; includeBlacklist?: boolean; filenamePrefix?: string } = {}
 ) => {
   const doc = new jsPDF({
     orientation: 'landscape',
@@ -831,7 +861,10 @@ export const generateAllCoordinatorsReport = (
       doc.addPage();
     }
     isFirstSection = false;
-    renderCoordinatorSectionTable(doc, coordinator, actors, resolver, { includeProcess: opts.includeProcess });
+    renderCoordinatorSectionTable(doc, coordinator, actors, resolver, {
+      includeProcess: opts.includeProcess,
+      includeBlacklist: opts.includeBlacklist,
+    });
   });
 
   addStandardLandscapeFooters(doc, `Laporan Lengkap Seluruh Koordinator (${sortedEntries.length} Koordinator)`);

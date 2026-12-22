@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo, Suspense } from "react"
 import { useMemoFirebase, useList, useUser, useDatabase, updateDocumentNonBlocking, useObject } from "@/firebase"
-import { ref, query, equalTo, orderByChild } from "firebase/database"
+import { ref, query, equalTo, orderByChild, get } from "firebase/database"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -23,6 +23,7 @@ import {
   CheckCircle2, 
   Save, 
   FileSpreadsheet,
+  FileDown,
   Printer,
   Calendar,
   Wrench,
@@ -349,6 +350,44 @@ function BlacklistContent() {
     }
   }
 
+  // ── PDF Export (format laporan lengkap koordinator + lama di blacklist) ──
+  const handleExportPdf = async () => {
+    try {
+      if (!filteredActors || filteredActors.length === 0) {
+        toast({ variant: "destructive", title: "Data Kosong", description: "Tidak ada data blacklist untuk di-export." })
+        return
+      }
+      toast({ title: "⏳ Memproses PDF", description: `Menyusun PDF lengkap untuk ${filteredActors.length} pelaku usaha blacklist...` })
+
+      let systemUsers: any[] = []
+      try {
+        if (database) {
+          const usersSnap = await get(ref(database, "system_users"))
+          if (usersSnap.exists()) {
+            systemUsers = Object.entries(usersSnap.val() || {}).map(([id, item]: [string, any]) => ({ ...item, id }))
+          }
+        }
+      } catch {}
+
+      const grouped: Record<string, BusinessActor[]> = {}
+      filteredActors.forEach(actor => {
+        const key = (actor.coordinator || "TANPA KOORDINATOR").trim()
+        ;(grouped[key] ||= []).push(actor)
+      })
+
+      const { generateAllCoordinatorsReport } = await import("@/lib/pdf-generator")
+      generateAllCoordinatorsReport(grouped, systemUsers, {
+        includeBlacklist: true,
+        filenamePrefix: "DATA_BLACKLIST_LENGKAP_UMKM",
+      })
+
+      toast({ title: "✅ Export Berhasil", description: `${filteredActors.length} data blacklist berhasil di-export ke PDF.` })
+    } catch (err: any) {
+      console.error("Export PDF error:", err)
+      toast({ variant: "destructive", title: "Gagal Export PDF", description: err?.message || "Terjadi kesalahan saat membuat file PDF." })
+    }
+  }
+
   return (
     <div className="flex flex-col h-screen bg-background">
       {/* Header */}
@@ -385,16 +424,28 @@ function BlacklistContent() {
           </div>
         </div>
         {isAdmin && (
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={handleExportExcel}
-            className="border-red-500 text-red-700 font-bold hover:bg-red-50 text-xs shrink-0"
-            disabled={filteredActors.length === 0}
-          >
-            <FileSpreadsheet className="w-3.5 h-3.5 mr-1.5" />
-            Export Excel
-          </Button>
+          <div className="flex items-center gap-2 shrink-0">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={handleExportExcel}
+              className="border-emerald-500 text-emerald-700 font-bold hover:bg-emerald-50 text-xs shrink-0"
+              disabled={filteredActors.length === 0}
+            >
+              <FileSpreadsheet className="w-3.5 h-3.5 mr-1.5" />
+              Export Excel
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={handleExportPdf}
+              className="border-red-500 text-red-700 font-bold hover:bg-red-50 text-xs shrink-0"
+              disabled={filteredActors.length === 0}
+            >
+              <FileDown className="w-3.5 h-3.5 mr-1.5" />
+              Export PDF
+            </Button>
+          </div>
         )}
       </header>
 
