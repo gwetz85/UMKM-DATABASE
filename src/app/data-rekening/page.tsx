@@ -1283,6 +1283,25 @@ function DataRekeningContent() {
 
                       {/* Main Account Info */}
                       <div className="pb-2.5 border-b border-slate-200 dark:border-slate-800 space-y-0.5">
+                        {actor.isReplaced && actor.replacementData?.previousData && (
+                          <div className="mb-1.5 px-2.5 py-1.5 rounded-lg bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 space-y-0.5">
+                            <div className="flex items-center justify-between gap-1 text-[9px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                              <span>Data Sebelumnya</span>
+                              <span className="truncate max-w-[120px]">{actor.replacementData.alasanPenggantian}</span>
+                            </div>
+                            <p className="text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase line-through decoration-amber-500/70 truncate">
+                              {actor.replacementData.previousData.fullName || "-"}
+                            </p>
+                            {actor.replacementData.previousData.bankNumber && (
+                              <p className="text-[9px] font-mono text-slate-500 dark:text-slate-400 truncate">
+                                Rek Lama: {actor.replacementData.previousData.bankName || "BANK"} • {actor.replacementData.previousData.bankNumber}
+                              </p>
+                            )}
+                            <p className="text-[9px] font-black text-indigo-700 dark:text-indigo-300 uppercase">
+                              ↓ Dialihkan Kepada Pengganti
+                            </p>
+                          </div>
+                        )}
                         <div className={cn("font-mono font-black text-xl tracking-wider select-all", theme.textNum)}>
                           {actor.bankNumber || "-"}
                         </div>
@@ -1421,6 +1440,15 @@ function DataRekeningContent() {
 
                         {/* Owner Name & Account Number */}
                         <div className="space-y-0.5 pt-0.5 pb-2 border-b border-slate-200 dark:border-slate-800">
+                          {actor.isReplaced && actor.replacementData?.previousData && (
+                            <div className="mb-1 px-2 py-1 rounded-md bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70">
+                              <span className="text-[8px] font-black uppercase text-amber-700 dark:text-amber-300 block">Sebelumnya ({actor.replacementData.alasanPenggantian})</span>
+                              <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300 uppercase line-through decoration-amber-500/70 block truncate">
+                                {actor.replacementData.previousData.fullName || "-"}
+                              </span>
+                              <span className="text-[8px] font-black text-indigo-700 dark:text-indigo-300 uppercase block">↓ Pengganti</span>
+                            </div>
+                          )}
                           <h4 
                             className="text-xs font-black uppercase text-slate-900 dark:text-slate-100 leading-snug tracking-tight group-hover:text-primary transition-colors flex items-center gap-1 min-w-0" 
                             title={actor.bankOwner || actor.fullName}
@@ -1765,6 +1793,40 @@ function DataRekeningContent() {
                           <span>Data Perbankan &amp; Status Rekening</span>
                         </div>
 
+                        {viewingActor.isReplaced && viewingActor.replacementData && (
+                          <div className="bg-indigo-50/80 dark:bg-indigo-950/40 border-2 border-indigo-200 dark:border-indigo-800 rounded-2xl p-4 space-y-2.5">
+                            <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-indigo-200/70 dark:border-indigo-800/60">
+                              <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase text-indigo-800 dark:text-indigo-200">
+                                <ArrowRightLeft className="w-3.5 h-3.5" /> Tracking Penggantian Data Rekening
+                              </span>
+                              <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-indigo-600 text-white uppercase">
+                                {viewingActor.replacementData.alasanPenggantian}
+                              </span>
+                            </div>
+                            {viewingActor.replacementData.previousData && (
+                              <div className="rounded-xl bg-amber-50/90 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-800/70 p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
+                                <div>
+                                  <span className="text-[9px] font-black uppercase text-amber-700/80 dark:text-amber-300/80 block">1. Nama Sebelumnya (Arsip)</span>
+                                  <span className="font-bold text-slate-800 dark:text-slate-100 uppercase line-through decoration-amber-500/70">{viewingActor.replacementData.previousData.fullName || "-"}</span>
+                                </div>
+                                <div>
+                                  <span className="text-[9px] font-black uppercase text-amber-700/80 dark:text-amber-300/80 block">NIK Sebelumnya</span>
+                                  <span className="font-mono font-bold text-slate-700 dark:text-slate-200">{viewingActor.replacementData.previousData.nik || "-"}</span>
+                                </div>
+                                {viewingActor.replacementData.previousData.bankNumber && (
+                                  <div>
+                                    <span className="text-[9px] font-black uppercase text-amber-700/80 dark:text-amber-300/80 block">Rekening Sebelumnya</span>
+                                    <span className="font-mono font-bold text-slate-700 dark:text-slate-200">{viewingActor.replacementData.previousData.bankName || "BANK"} • {viewingActor.replacementData.previousData.bankNumber}</span>
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                            <p className="text-[11px] font-black uppercase tracking-wide text-indigo-700 dark:text-indigo-300 text-center">
+                              ↓ Dialihkan Kepada Pengganti ({viewingActor.replacementData.statusHubungan}) — {viewingActor.replacementData.namaPengganti || viewingActor.fullName}
+                            </p>
+                          </div>
+                        )}
+
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
                           {/* Nama Bank Card */}
                           <div className={cn(
@@ -1910,22 +1972,6 @@ function DataRekeningContent() {
                             </div>
                           </div>
                         </div>
-
-                        {viewingActor.isReplaced && viewingActor.replacementData && (
-                          <div className="bg-indigo-50/80 dark:bg-indigo-950/40 border-2 border-indigo-200 dark:border-indigo-800 rounded-2xl p-4 space-y-2">
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                              <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase text-indigo-800 dark:text-indigo-200">
-                                <ArrowRightLeft className="w-3.5 h-3.5" /> Rekening Data Pengganti
-                              </span>
-                              <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-indigo-600 text-white uppercase">
-                                {viewingActor.replacementData.alasanPenggantian}
-                              </span>
-                            </div>
-                            <p className="text-xs text-indigo-900/90 dark:text-indigo-200/90 leading-relaxed">
-                              Status dengan data sebelumnya: <strong>{viewingActor.replacementData.statusHubungan}</strong> • Menggantikan: <strong className="uppercase">{viewingActor.replacementData.previousData?.fullName || "-"}</strong> {viewingActor.replacementData.previousData?.nik ? `(NIK: ${viewingActor.replacementData.previousData.nik})` : ""}
-                            </p>
-                          </div>
-                        )}
                       </section>
 
                       {/* SEKSI 2: INFORMASI PRIBADI PELAKU USAHA */}

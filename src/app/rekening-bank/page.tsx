@@ -744,6 +744,17 @@ function RekeningBankContent() {
                                 {index + 1}
                               </span>
                               <div>
+                                {actor.isReplaced && actor.replacementData?.previousData && (
+                                  <div className="mb-1 px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 text-[9px] leading-tight">
+                                    <span className="font-black uppercase text-amber-700 dark:text-amber-300">Sebelumnya: </span>
+                                    <span className="font-bold uppercase text-slate-600 dark:text-slate-300 line-through decoration-amber-500/70">
+                                      {actor.replacementData.previousData.fullName || "-"}
+                                    </span>
+                                    <span className="block font-black text-indigo-700 dark:text-indigo-300 uppercase">
+                                      ↓ Digantikan ({actor.replacementData.alasanPenggantian})
+                                    </span>
+                                  </div>
+                                )}
                                 <h4 className="font-bold text-sm text-slate-800 dark:text-slate-200 uppercase leading-tight flex items-center gap-1.5 flex-wrap">
                                   <span>{actor.fullName}</span>
                                   {actor.isReplaced && (
@@ -844,6 +855,17 @@ function RekeningBankContent() {
                               <TableCell className="print:border-r-2 print:border-black pl-4">
                                 <div className="flex items-center justify-between gap-4">
                                   <div className="flex flex-col gap-0.5">
+                                    {actor.isReplaced && actor.replacementData?.previousData && (
+                                      <div className="mb-0.5 px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 text-[9px] leading-tight w-fit print:bg-transparent print:border-black/40">
+                                        <span className="font-black uppercase text-amber-700 dark:text-amber-300 print:text-black">Sebelumnya: </span>
+                                        <span className="font-bold uppercase text-slate-600 dark:text-slate-300 line-through decoration-amber-500/70 print:text-black">
+                                          {actor.replacementData.previousData.fullName || "-"}
+                                        </span>
+                                        <span className="ml-1 font-bold text-indigo-700 dark:text-indigo-300 print:text-black">
+                                          ({actor.replacementData.alasanPenggantian}) ↓
+                                        </span>
+                                      </div>
+                                    )}
                                     <div className="flex items-center gap-1.5 flex-wrap">
                                       <span className="font-bold text-slate-800 uppercase text-sm leading-tight print:text-black">
                                         {actor.fullName}

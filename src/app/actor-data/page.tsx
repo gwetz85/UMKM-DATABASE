@@ -2867,6 +2867,29 @@ function ActorDataContent() {
                               {globalIndexMap.get(actor.id) || index + 1}
                             </span>
                             <div className="min-w-0 flex-1">
+                              {actor.isReplaced && actor.replacementData?.previousData && (
+                                <div className="mb-1.5 px-2.5 py-1.5 rounded-lg bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 space-y-0.5">
+                                  <div className="flex items-center justify-between gap-1.5 flex-wrap">
+                                    <span className="text-[9px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                                      Data Sebelumnya
+                                    </span>
+                                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200 truncate max-w-[160px]" title={actor.replacementData.alasanPenggantian}>
+                                      {actor.replacementData.alasanPenggantian}
+                                    </span>
+                                  </div>
+                                  <p className="text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase line-through decoration-amber-500/70 truncate">
+                                    {actor.replacementData.previousData.fullName || "-"}
+                                  </p>
+                                  {actor.replacementData.previousData.nik && (
+                                    <p className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
+                                      NIK: {actor.replacementData.previousData.nik}
+                                    </p>
+                                  )}
+                                  <p className="text-[9px] font-black text-indigo-700 dark:text-indigo-300 uppercase pt-0.5">
+                                    ↓ Digantikan Oleh ({actor.replacementData.statusHubungan || "-"})
+                                  </p>
+                                </div>
+                              )}
                               <h3 className={cn(
                                 "font-extrabold text-base sm:text-[17px] tracking-tight leading-tight uppercase flex items-center gap-1.5 min-w-0",
                                 isFemale ? "text-rose-600 dark:text-rose-400" : "text-[#1d63c6] dark:text-blue-400"
@@ -3715,6 +3738,23 @@ function ActorDataContent() {
                       <GenderAvatar isFemale={isFemale} />
 
                       <div className="min-w-0 space-y-1">
+                        {viewingActor.isReplaced && viewingActor.replacementData?.previousData && (
+                          <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-amber-800 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 rounded-lg px-2.5 py-1 w-fit max-w-full">
+                            <History className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                            <span>Sebelumnya:</span>
+                            <span className="font-bold uppercase line-through decoration-amber-500/70 truncate">
+                              {viewingActor.replacementData.previousData.fullName || "-"}
+                            </span>
+                            {viewingActor.replacementData.previousData.nik && (
+                              <span className="font-mono text-[10px] opacity-80">
+                                (NIK: {viewingActor.replacementData.previousData.nik})
+                              </span>
+                            )}
+                            <span className="text-indigo-700 dark:text-indigo-300 font-bold">
+                              → Pengganti ({viewingActor.replacementData.alasanPenggantian})
+                            </span>
+                          </div>
+                        )}
                         <DialogTitle className="text-lg sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight truncate">
                           {isEditMode ? `Edit: ${viewingActor.fullName}` : viewingActor.fullName}
                         </DialogTitle>
@@ -4524,6 +4564,78 @@ function ActorDataContent() {
                             KOLOM KANAN: 6 KELOMPOK DATA LENGKAP (BISA DI-SCROLL)
                            ════════════════════════════════════════════════════════════ */}
                         <div className="lg:col-span-8 xl:col-span-9 lg:h-full lg:min-h-0 overflow-y-auto overscroll-contain custom-scrollbar pr-1 pb-6 space-y-5">
+                          {/* ── 0. TRACKING PENGGANTIAN STATUS USAHA (DATA SEBELUMNYA DI ATAS DATA PENGGANTI) ── */}
+                          {viewingActor.isReplaced && viewingActor.replacementData && (
+                            <section className="bg-indigo-50/70 dark:bg-indigo-950/30 border-2 border-indigo-200 dark:border-indigo-800/80 rounded-xl p-5 sm:p-6 shadow-2xs space-y-4">
+                              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-indigo-200/70 dark:border-indigo-800/60">
+                                <div className="flex items-center gap-2">
+                                  <ArrowRightLeft className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                                  <h4 className="text-base font-bold text-indigo-950 dark:text-indigo-100">
+                                    Tracking Penggantian Status Usaha
+                                  </h4>
+                                </div>
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-600 text-white">
+                                  {viewingActor.replacementData.alasanPenggantian}
+                                </span>
+                              </div>
+
+                              {/* BAGIAN ATAS: DATA PELAKU USAHA SEBELUMNYA */}
+                              {viewingActor.replacementData.previousData && (
+                                <div className="space-y-2">
+                                  <p className="text-xs font-black uppercase tracking-wider text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
+                                    <History className="w-3.5 h-3.5" /> 1. Data Pelaku Usaha Sebelumnya (Arsip)
+                                  </p>
+                                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-3 text-xs bg-amber-50/90 dark:bg-amber-950/30 rounded-xl p-4 border border-amber-200 dark:border-amber-800/70">
+                                    <div><span className="text-amber-700/80 dark:text-amber-300/80 text-[10px] font-bold uppercase block">Nama Sebelumnya</span><span className="font-bold text-slate-800 dark:text-slate-100 uppercase line-through decoration-amber-500/70">{viewingActor.replacementData.previousData.fullName || "-"}</span></div>
+                                    <div><span className="text-amber-700/80 dark:text-amber-300/80 text-[10px] font-bold uppercase block">NIK Sebelumnya</span><span className="font-mono font-bold text-slate-700 dark:text-slate-200">{viewingActor.replacementData.previousData.nik || "-"}</span></div>
+                                    <div><span className="text-amber-700/80 dark:text-amber-300/80 text-[10px] font-bold uppercase block">No. KK Sebelumnya</span><span className="font-mono text-slate-700 dark:text-slate-200">{viewingActor.replacementData.previousData.noKK || "-"}</span></div>
+                                    <div><span className="text-amber-700/80 dark:text-amber-300/80 text-[10px] font-bold uppercase block">Alamat Sebelumnya</span><span className="text-slate-700 dark:text-slate-200">{viewingActor.replacementData.previousData.address || "-"}</span></div>
+                                    <div><span className="text-amber-700/80 dark:text-amber-300/80 text-[10px] font-bold uppercase block">Usaha Sebelumnya</span><span className="text-slate-700 dark:text-slate-200 uppercase font-semibold">{viewingActor.replacementData.previousData.businessName || "-"}</span></div>
+                                    <div><span className="text-amber-700/80 dark:text-amber-300/80 text-[10px] font-bold uppercase block">Lokasi Usaha Sebelumnya</span><span className="text-slate-700 dark:text-slate-200">{viewingActor.replacementData.previousData.businessLocation || "-"}</span></div>
+                                    {viewingActor.replacementData.previousData.bankNumber && (
+                                      <div className="sm:col-span-2 lg:col-span-3 pt-2 border-t border-amber-200/70 dark:border-amber-800/50">
+                                        <span className="text-amber-700/80 dark:text-amber-300/80 text-[10px] font-bold uppercase block">Rekening Sebelumnya</span>
+                                        <span className="font-mono font-bold text-slate-800 dark:text-slate-200">
+                                          {viewingActor.replacementData.previousData.bankName || "BANK"} • {viewingActor.replacementData.previousData.bankNumber} (a.n. {viewingActor.replacementData.previousData.bankOwner || viewingActor.replacementData.previousData.fullName})
+                                        </span>
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+                              )}
+
+                              {/* PEMISAH ARAH */}
+                              <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                                <span className="h-px flex-1 bg-indigo-200 dark:bg-indigo-800" />
+                                <span className="px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/60 border border-indigo-200 dark:border-indigo-700">
+                                  ↓ Dialihkan Kepada Pengganti ({viewingActor.replacementData.statusHubungan})
+                                </span>
+                                <span className="h-px flex-1 bg-indigo-200 dark:bg-indigo-800" />
+                              </div>
+
+                              {/* BAGIAN BAWAH: DATA PENGGANTI (AKTIF) */}
+                              <div className="space-y-2">
+                                <p className="text-xs font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5">
+                                  <UserCheck className="w-3.5 h-3.5" /> 2. Data Pengganti (Aktif)
+                                </p>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-4 bg-white/90 dark:bg-slate-900/75 rounded-xl p-4 border border-indigo-200/80 dark:border-indigo-800/70">
+                                  <CleanField label="Nama Pengganti (Aktif)" value={viewingActor.replacementData.namaPengganti} />
+                                  <CleanField label="Status Dengan Data Sebelumnya" value={viewingActor.replacementData.statusHubungan} />
+                                  <CleanField label="Alasan Penggantian" value={viewingActor.replacementData.alasanPenggantian} />
+                                  <CleanField label="NIK Pengganti" value={viewingActor.replacementData.nikPengganti} isMono isCopyable />
+                                  <CleanField label="Nomor KK Pengganti" value={viewingActor.replacementData.noKKPengganti} isMono isCopyable />
+                                  <CleanField label="Alamat Pengganti" value={viewingActor.replacementData.alamatPengganti} />
+                                  <CleanField label="Usaha yang Dialihkan" value={viewingActor.replacementData.usahaDialihkan} />
+                                  <CleanField label="Lokasi Usaha" value={viewingActor.replacementData.lokasiUsahaPengganti} />
+                                  <CleanField
+                                    label="Diproses Pada / Oleh"
+                                    value={`${viewingActor.replacementData.replacedAt ? formatDateTimeIndo(viewingActor.replacementData.replacedAt) : "-"} • ${viewingActor.replacementData.replacedBy || "-"}`}
+                                  />
+                                </div>
+                              </div>
+                            </section>
+                          )}
+
                           {/* ── 1. DATA PELAKU USAHA ── */}
                           {hasPelakuGroup && (
                             <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6 shadow-2xs">
@@ -4853,54 +4965,6 @@ function ActorDataContent() {
                             </section>
                           )}
 
-                          {/* ── 4.5. RIWAYAT PENGGANTIAN STATUS USAHA ── */}
-                          {viewingActor.isReplaced && viewingActor.replacementData && (
-                            <section className="bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/80 rounded-xl p-5 sm:p-6 shadow-2xs space-y-4">
-                              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-indigo-200/70 dark:border-indigo-800/60">
-                                <div className="flex items-center gap-2">
-                                  <ArrowRightLeft className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-                                  <h4 className="text-base font-bold text-indigo-950 dark:text-indigo-100">
-                                    Informasi Penggantian Status Usaha
-                                  </h4>
-                                </div>
-                                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-600 text-white">
-                                  {viewingActor.replacementData.alasanPenggantian}
-                                </span>
-                              </div>
-                              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-4">
-                                <CleanField label="Nama Pengganti (Aktif)" value={viewingActor.replacementData.namaPengganti} />
-                                <CleanField label="Status Dengan Data Sebelumnya" value={viewingActor.replacementData.statusHubungan} />
-                                <CleanField label="Alasan Penggantian" value={viewingActor.replacementData.alasanPenggantian} />
-                                <CleanField label="NIK Pengganti" value={viewingActor.replacementData.nikPengganti} isMono isCopyable />
-                                <CleanField label="Nomor KK Pengganti" value={viewingActor.replacementData.noKKPengganti} isMono isCopyable />
-                                <CleanField label="Alamat Pengganti" value={viewingActor.replacementData.alamatPengganti} />
-                                <CleanField label="Usaha yang Dialihkan" value={viewingActor.replacementData.usahaDialihkan} />
-                                <CleanField label="Lokasi Usaha" value={viewingActor.replacementData.lokasiUsahaPengganti} />
-                                <CleanField
-                                  label="Diproses Pada / Oleh"
-                                  value={`${viewingActor.replacementData.replacedAt ? formatDateTimeIndo(viewingActor.replacementData.replacedAt) : "-"} • ${viewingActor.replacementData.replacedBy || "-"}`}
-                                />
-                              </div>
-                              {viewingActor.replacementData.previousData && (
-                                <div className="mt-2 pt-3 border-t border-indigo-200/70 dark:border-indigo-800/60">
-                                  <p className="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 mb-2">
-                                    Arsip Data Pelaku Usaha Sebelumnya
-                                  </p>
-                                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-2 text-xs bg-white/80 dark:bg-slate-900/70 rounded-lg p-3.5 border border-indigo-100 dark:border-indigo-900/60">
-                                    <div><span className="text-slate-400 block">Nama Sebelumnya</span><span className="font-bold text-slate-800 dark:text-slate-200 uppercase">{viewingActor.replacementData.previousData.fullName || "-"}</span></div>
-                                    <div><span className="text-slate-400 block">NIK Sebelumnya</span><span className="font-mono font-bold text-slate-700 dark:text-slate-300">{viewingActor.replacementData.previousData.nik || "-"}</span></div>
-                                    <div><span className="text-slate-400 block">No. KK Sebelumnya</span><span className="font-mono text-slate-700 dark:text-slate-300">{viewingActor.replacementData.previousData.noKK || "-"}</span></div>
-                                    <div><span className="text-slate-400 block">Alamat Sebelumnya</span><span className="text-slate-700 dark:text-slate-300">{viewingActor.replacementData.previousData.address || "-"}</span></div>
-                                    <div><span className="text-slate-400 block">Usaha Sebelumnya</span><span className="text-slate-700 dark:text-slate-300 uppercase">{viewingActor.replacementData.previousData.businessName || "-"}</span></div>
-                                    {viewingActor.replacementData.previousData.bankNumber && (
-                                      <div><span className="text-slate-400 block">Rekening Sebelumnya</span><span className="font-mono text-slate-700 dark:text-slate-300">{viewingActor.replacementData.previousData.bankName || "BANK"} • {viewingActor.replacementData.previousData.bankNumber} (a.n. {viewingActor.replacementData.previousData.bankOwner || viewingActor.replacementData.previousData.fullName})</span></div>
-                                    )}
-                                  </div>
-                                </div>
-                              )}
-                            </section>
-                          )}
-
                           {/* ── 5. DATA REKENING ── */}
                           {hasRekeningGroup && (
                             <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6 shadow-2xs">
@@ -5062,20 +5126,37 @@ function ActorDataContent() {
                 {/* ── KOLOM KIRI: DETAIL PELAKU USAHA ── */}
                 <div className="bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 shadow-sm flex flex-col justify-between">
                   <div className="space-y-4">
+                    {viewingActor.isReplaced && viewingActor.replacementData?.previousData && (
+                      <div className="rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 p-3 space-y-1 text-xs">
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <span className="text-[10px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-300 inline-flex items-center gap-1">
+                            <History className="w-3 h-3" /> Data Sebelumnya
+                          </span>
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200">
+                            {viewingActor.replacementData.alasanPenggantian}
+                          </span>
+                        </div>
+                        <p className="font-bold text-slate-700 dark:text-slate-200 uppercase line-through decoration-amber-500/70">
+                          {viewingActor.replacementData.previousData.fullName || "-"}
+                        </p>
+                        {viewingActor.replacementData.previousData.nik && (
+                          <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                            NIK: {viewingActor.replacementData.previousData.nik}
+                          </p>
+                        )}
+                        <p className="text-[10px] font-black text-indigo-700 dark:text-indigo-300 uppercase pt-0.5">
+                          ↓ Digantikan Oleh ({viewingActor.replacementData.statusHubungan})
+                        </p>
+                      </div>
+                    )}
                     <div className="flex items-start justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
                       <div className="space-y-1">
                         <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-500">
-                          <User className="w-3.5 h-3.5" /> Detail Pelaku Usaha {viewingActor.isReplaced ? "(Pengganti)" : ""}
+                          <User className="w-3.5 h-3.5" /> Detail Pelaku Usaha {viewingActor.isReplaced ? "(Data Pengganti)" : ""}
                         </span>
                         <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100 uppercase tracking-tight leading-snug">
                           {viewingActor.fullName}
                         </h3>
-                        {viewingActor.isReplaced && viewingActor.replacementData && (
-                          <p className="text-[11px] font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 rounded-md px-2 py-0.5 inline-flex items-center gap-1">
-                            <ArrowRightLeft className="w-3 h-3" />
-                            Menggantikan {viewingActor.replacementData.previousData?.fullName || "-"} ({viewingActor.replacementData.statusHubungan})
-                          </p>
-                        )}
                         <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs">
                           <span className="font-mono font-bold px-2 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200">
                             NIK: {viewingActor.nik || "-"}
