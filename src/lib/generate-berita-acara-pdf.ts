@@ -347,8 +347,8 @@ export async function generateBeritaAcaraPDF(
   // Row 2: Nama Pemilik Usaha
   renderDataRow("2.", "Nama Pemilik Usaha", surveyData.namaPemilik || actor.fullName);
 
-  // Row 3: NIK
-  renderDataRow("3.", "NIK", actor.nik);
+  // Row 3: NIK (prioritaskan catatan surveyData jika diubah manual di GBAS)
+  renderDataRow("3.", "NIK", (surveyData as any).nik || actor.nik);
 
   // Row 4: Jenis Kelamin-Status *
   doc.setFont("helvetica", "normal");

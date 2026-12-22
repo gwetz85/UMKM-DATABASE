@@ -85,7 +85,7 @@ export default function GBASPage() {
   const [returnVerifikatorReason, setReturnVerifikatorReason] = useState<string>("")
   const [isSubmittingReturnVerifikator, setIsSubmittingReturnVerifikator] = useState<boolean>(false)
 
-  // Modal Edit Pejabat / Tanggal
+  // Modal Edit Lengkap Catatan Survey Dinas (khusus surveyData, tidak ubah data induk)
   const [editPejabatActor, setEditPejabatActor] = useState<BusinessActor | null>(null)
   const [pejabatEditForm, setPejabatEditForm] = useState({
     tanggalSurvey: "",
@@ -97,6 +97,30 @@ export default function GBASPage() {
     petugasNipppk: "",
     petugasPangkat: "",
     petugasJabatan: "",
+    namaUsaha: "",
+    namaPemilik: "",
+    nik: "",
+    jenisKelamin: "Laki-Laki",
+    status: "Kepala Keluarga",
+    alamatUsaha: "",
+    alamatRumah: "",
+    noHp: "",
+    email: "",
+    sosmed: "",
+    bidangUsaha: "",
+    peralatan: "",
+    tahunBerdiri: "",
+    izin: [] as string[],
+    izinLainnya: "",
+    modalUsaha: "",
+    omset: "",
+    dtksMasuk: false,
+    dtksJenis: "",
+    hibahPernah: false,
+    hibahDariMana: "",
+    hibahTahun: "",
+    rencanaPenggunaan: "",
+    hasilSurvey: "",
   })
   const [isSavingPejabat, setIsSavingPejabat] = useState(false)
 
@@ -637,13 +661,24 @@ export default function GBASPage() {
   }
 
   // ─────────────────────────────────────────────────────────────────────────────
-  // MODAL EDIT PEJABAT & TANGGAL SURVEY (ADMIN ONLY)
+  // MODAL EDIT LENGKAP CATATAN SURVEY DINAS (ADMIN ONLY — HANYA UBAH surveyData)
   // ─────────────────────────────────────────────────────────────────────────────
   const handleOpenEditPejabat = async (actor: BusinessActor) => {
     setEditPejabatActor(actor)
     const pd = await resolvePejabatData(actor)
+    const sd: Partial<SurveyDinasData> = actor.surveyData || {}
+    const rawIzin = Array.isArray(sd.izin) ? sd.izin : []
+    const stdKeys = ["NIB", "HALAL", "PIRT"]
+    const matchedStd = stdKeys.filter((k) => rawIzin.some((r) => String(r).toUpperCase().includes(k)))
+    const customIzinList = rawIzin.filter((r) => {
+      const up = String(r).toUpperCase()
+      return !stdKeys.some((k) => up.includes(k)) && up !== "LAINNYA"
+    })
+    const hasLainnya = rawIzin.some((r) => String(r).toUpperCase().includes("LAINNYA")) || customIzinList.length > 0
+    if (hasLainnya) matchedStd.push("LAINNYA")
+
     setPejabatEditForm({
-      tanggalSurvey: actor.surveyData?.tanggalSurvey || new Date().toISOString().split('T')[0],
+      tanggalSurvey: sd.tanggalSurvey || new Date().toISOString().split('T')[0],
       verifikatorNama: pd?.verifikator?.nama || "",
       verifikatorNipppk: pd?.verifikator?.nipppk || "",
       verifikatorPangkat: pd?.verifikator?.pangkat || "",
@@ -652,11 +687,35 @@ export default function GBASPage() {
       petugasNipppk: pd?.petugas?.nipppk || "",
       petugasPangkat: pd?.petugas?.pangkat || "",
       petugasJabatan: pd?.petugas?.jabatan || "Petugas Survey",
+      namaUsaha: sd.namaUsaha || actor.businessName || "",
+      namaPemilik: sd.namaPemilik || actor.fullName || "",
+      nik: sd.nik || actor.nik || "",
+      jenisKelamin: sd.jenisKelamin || (actor.gender?.toLowerCase().includes("perempuan") ? "Perempuan" : "Laki-Laki"),
+      status: sd.status || actor.statusKeluarga || "Kepala Keluarga",
+      alamatUsaha: sd.alamatUsaha || actor.businessLocation || actor.address || "",
+      alamatRumah: sd.alamatRumah || actor.address || "",
+      noHp: sd.noHp || actor.phone || "",
+      email: sd.email || "",
+      sosmed: sd.sosmed || "",
+      bidangUsaha: sd.bidangUsaha || actor.businessCategory || "",
+      peralatan: sd.peralatan || "",
+      tahunBerdiri: sd.tahunBerdiri || "",
+      izin: matchedStd,
+      izinLainnya: customIzinList.join(", "),
+      modalUsaha: sd.modalUsaha || "",
+      omset: sd.omset || "",
+      dtksMasuk: Boolean(sd.dtks?.masuk),
+      dtksJenis: sd.dtks?.jenis || "",
+      hibahPernah: Boolean(sd.hibah?.pernah),
+      hibahDariMana: sd.hibah?.dariMana || "",
+      hibahTahun: sd.hibah?.tahun || "",
+      rencanaPenggunaan: sd.rencanaPenggunaan || "",
+      hasilSurvey: sd.hasilSurvey || "Layak",
     })
   }
 
   const handleSavePejabatEdit = async () => {
-    if (!editPejabatActor || !database) return
+    if (!editPejabatActor || !database || !isAdmin) return
     setIsSavingPejabat(true)
 
     try {
@@ -675,25 +734,71 @@ export default function GBASPage() {
         }
       }
 
-      const actorRef = ref(database, `businessActors/${editPejabatActor.id}`)
-      await updateDocumentNonBlocking(actorRef, {
-        "surveyData/tanggalSurvey": pejabatEditForm.tanggalSurvey,
-        "surveyData/pejabatData": updatedPejabatData,
-        pejabatData: updatedPejabatData
-      })
+      const finalIzin = [...pejabatEditForm.izin]
+      if (pejabatEditForm.izin.includes("LAINNYA") && pejabatEditForm.izinLainnya.trim()) {
+        finalIzin.push(pejabatEditForm.izinLainnya.trim())
+      }
+
+      // PENTING: Hanya mengubah node `surveyData` (catatan survey dinas),
+      // TIDAK mengubah data induk pelaku usaha di top-level maupun menu lainnya.
+      const existingSurvey = editPejabatActor.surveyData || ({} as Partial<SurveyDinasData>)
+      const updatedSurveyData: SurveyDinasData = {
+        ...existingSurvey,
+        tanggalSurvey: pejabatEditForm.tanggalSurvey,
+        pejabatData: updatedPejabatData,
+        namaUsaha: pejabatEditForm.namaUsaha.trim(),
+        namaPemilik: pejabatEditForm.namaPemilik.trim(),
+        nik: pejabatEditForm.nik.trim(),
+        jenisKelamin: pejabatEditForm.jenisKelamin.trim(),
+        status: pejabatEditForm.status.trim(),
+        alamatUsaha: pejabatEditForm.alamatUsaha.trim(),
+        alamatRumah: pejabatEditForm.alamatRumah.trim(),
+        noHp: pejabatEditForm.noHp.trim(),
+        email: pejabatEditForm.email.trim(),
+        sosmed: pejabatEditForm.sosmed.trim(),
+        bidangUsaha: pejabatEditForm.bidangUsaha.trim(),
+        peralatan: pejabatEditForm.peralatan.trim(),
+        tahunBerdiri: pejabatEditForm.tahunBerdiri.trim(),
+        izin: finalIzin,
+        modalUsaha: pejabatEditForm.modalUsaha.trim(),
+        omset: pejabatEditForm.omset.trim(),
+        dtks: {
+          masuk: pejabatEditForm.dtksMasuk,
+          jenis: pejabatEditForm.dtksMasuk ? pejabatEditForm.dtksJenis.trim() : "",
+        },
+        hibah: {
+          pernah: pejabatEditForm.hibahPernah,
+          dariMana: pejabatEditForm.hibahPernah ? pejabatEditForm.hibahDariMana.trim() : "",
+          tahun: pejabatEditForm.hibahPernah ? pejabatEditForm.hibahTahun.trim() : "",
+        },
+        rencanaPenggunaan: pejabatEditForm.rencanaPenggunaan.trim(),
+        hasilSurvey: pejabatEditForm.hasilSurvey.trim(),
+      }
+
+      const cleanSurvey = sanitizeForFirebase(updatedSurveyData)
+      const { update } = await import('firebase/database')
+      await update(ref(database, `businessActors/${editPejabatActor.id}/surveyData`), cleanSurvey)
+
+      // Segarkan state lokal GBAS agar langsung tercermin tanpa refresh halaman
+      setFastGbasActors((prev) =>
+        prev.map((a) => (a.id === editPejabatActor.id ? { ...a, surveyData: updatedSurveyData } : a))
+      )
+      if (viewingActor?.id === editPejabatActor.id) {
+        setViewingActor({ ...viewingActor, surveyData: updatedSurveyData })
+      }
 
       logActivity({
-        query: `UPDATE PEJABAT GBAS: ${editPejabatActor.fullName}`,
+        query: `UPDATE CATATAN SURVEY GBAS (KHUSUS SURVEY): ${editPejabatActor.fullName}`,
         results: 'Berhasil',
         device: getDeviceType(navigator.userAgent),
         source: 'Web',
-        method: 'UPDATE PEJABAT GBAS',
+        method: 'UPDATE SURVEY GBAS',
         userId: user?.email || user?.uid || 'Admin'
       })
 
       toast({
-        title: "Data Pejabat & Tanggal Disimpan",
-        description: `Perubahan Berita Acara untuk ${editPejabatActor.fullName} telah disimpan.`
+        title: "✅ Catatan Survey Dinas Disimpan",
+        description: `Perubahan catatan survey untuk ${editPejabatActor.fullName} tersimpan khusus di data survey dinas (data induk pelaku usaha tidak berubah).`
       })
       setEditPejabatActor(null)
     } catch (err: any) {
@@ -701,7 +806,7 @@ export default function GBASPage() {
       toast({
         variant: "destructive",
         title: "Gagal Menyimpan",
-        description: err?.message || "Terjadi kesalahan saat menyimpan data pejabat."
+        description: err?.message || "Terjadi kesalahan saat menyimpan catatan survey dinas."
       })
     } finally {
       setIsSavingPejabat(false)
@@ -1383,7 +1488,7 @@ export default function GBASPage() {
                           size="icon"
                           variant="outline"
                           className="h-8 w-8 rounded-xl border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-600 hover:text-white transition-colors"
-                          title="Edit Pejabat"
+                          title="Edit Semua Catatan Survey Dinas (GBAS)"
                           onClick={() => handleOpenEditPejabat(actor)}
                         >
                           <Edit className="w-3.5 h-3.5" />
@@ -1603,24 +1708,24 @@ export default function GBASPage() {
 
               <div className="grid grid-cols-2 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase">Nama Pelaku Usaha</span>
-                  <p className="font-bold text-slate-800 text-sm">{viewingActor.fullName}</p>
+                  <span className="text-[10px] font-bold text-slate-400 uppercase">Nama Pelaku Usaha (Survey)</span>
+                  <p className="font-bold text-slate-800 text-sm">{viewingActor.surveyData?.namaPemilik || viewingActor.fullName}</p>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase">NIK</span>
-                  <p className="font-mono font-bold text-slate-800 text-sm">{viewingActor.nik}</p>
+                  <span className="text-[10px] font-bold text-slate-400 uppercase">NIK (Survey)</span>
+                  <p className="font-mono font-bold text-slate-800 text-sm">{viewingActor.surveyData?.nik || viewingActor.nik}</p>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase">Nama Usaha</span>
-                  <p className="font-semibold text-slate-800">{viewingActor.businessName || viewingActor.surveyData?.namaUsaha || "-"}</p>
+                  <span className="text-[10px] font-bold text-slate-400 uppercase">Nama Usaha (Survey)</span>
+                  <p className="font-semibold text-slate-800">{viewingActor.surveyData?.namaUsaha || viewingActor.businessName || "-"}</p>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase">Bidang Usaha</span>
-                  <p className="font-semibold text-indigo-600">{viewingActor.businessCategory || viewingActor.surveyData?.bidangUsaha || "-"}</p>
+                  <span className="text-[10px] font-bold text-slate-400 uppercase">Bidang Usaha (Survey)</span>
+                  <p className="font-semibold text-indigo-600">{viewingActor.surveyData?.bidangUsaha || viewingActor.businessCategory || "-"}</p>
                 </div>
                 <div className="col-span-2">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase">Alamat Usaha / Rumah</span>
-                  <p className="text-slate-700">{viewingActor.address || viewingActor.surveyData?.alamatRumah || "-"}</p>
+                  <span className="text-[10px] font-bold text-slate-400 uppercase">Alamat Usaha / Rumah (Survey)</span>
+                  <p className="text-slate-700">{viewingActor.surveyData?.alamatUsaha || viewingActor.surveyData?.alamatRumah || viewingActor.address || "-"}</p>
                 </div>
               </div>
 
@@ -1676,19 +1781,33 @@ export default function GBASPage() {
 
           <DialogFooter className="pt-3 gap-2 flex-col sm:flex-row">
             {viewingActor && isAdmin && (
-              <Button
-                variant="outline"
-                className="bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200 font-bold text-xs rounded-xl"
-                onClick={() => {
-                  const target = viewingActor
-                  setViewingActor(null)
-                  setReturnVerifikatorActor(target)
-                  setReturnVerifikatorReason("")
-                }}
-              >
-                <RotateCcw className="w-3.5 h-3.5 mr-1.5" />
-                Kembalikan ke Verifikator Dinas
-              </Button>
+              <>
+                <Button
+                  variant="outline"
+                  className="bg-amber-50 hover:bg-amber-100 text-amber-700 border-amber-200 font-bold text-xs rounded-xl"
+                  onClick={() => {
+                    const target = viewingActor
+                    setViewingActor(null)
+                    handleOpenEditPejabat(target)
+                  }}
+                >
+                  <Edit className="w-3.5 h-3.5 mr-1.5" />
+                  Edit Data Survey
+                </Button>
+                <Button
+                  variant="outline"
+                  className="bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200 font-bold text-xs rounded-xl"
+                  onClick={() => {
+                    const target = viewingActor
+                    setViewingActor(null)
+                    setReturnVerifikatorActor(target)
+                    setReturnVerifikatorReason("")
+                  }}
+                >
+                  <RotateCcw className="w-3.5 h-3.5 mr-1.5" />
+                  Kembalikan ke Verifikator Dinas
+                </Button>
+              </>
             )}
             <Button
               className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl"
@@ -1807,98 +1926,351 @@ export default function GBASPage() {
       </Dialog>
 
       {/* ───────────────────────────────────────────────────────────────────────────── */}
-      {/* MODAL EDIT PEJABAT & TANGGAL SURVEY */}
+      {/* MODAL EDIT LENGKAP CATATAN SURVEY DINAS (HANYA UBAH surveyData) */}
       {/* ───────────────────────────────────────────────────────────────────────────── */}
       <Dialog open={!!editPejabatActor} onOpenChange={(open) => !open && setEditPejabatActor(null)}>
-        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl p-6">
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl p-6">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900 flex items-center gap-2">
               <Edit className="w-5 h-5 text-amber-600" />
-              Koreksi Data Pejabat & Tanggal Survey
+              Edit Manual Catatan Survey Dinas (GBAS)
             </DialogTitle>
             <DialogDescription className="text-xs text-slate-500">
-              Perubahan otomatis tercetak pada dokumen Berita Acara Survey PDF.
+              Ubah seluruh data kuesioner, identitas survey, tanggal, dan pejabat Berita Acara secara manual.
             </DialogDescription>
           </DialogHeader>
 
           {editPejabatActor && (
             <div className="space-y-4 pt-2 text-xs">
-              <div className="space-y-1.5">
-                <Label className="font-bold text-slate-700">Tanggal Survey / Berita Acara</Label>
-                <Input
-                  type="date"
-                  value={pejabatEditForm.tanggalSurvey}
-                  onChange={(e) => setPejabatEditForm(prev => ({ ...prev, tanggalSurvey: e.target.value }))}
-                  className="h-9 text-xs rounded-lg"
-                />
+              <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-amber-900 flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                <p className="text-[11px] leading-relaxed">
+                  <strong>Khusus Catatan Survey Dinas:</strong> Perubahan di form ini <strong>hanya disimpan pada catatan survey dinas (`surveyData`)</strong> dan tercetak di Berita Acara Survey PDF. <strong>Data induk pelaku usaha</strong> (Pendaftaran, Data Pelaku Usaha, Rekening Bank, LPJ, Data Selesai) <strong>tidak ikut berubah</strong>.
+                </p>
               </div>
 
-              <div className="space-y-2 p-3 bg-indigo-50/50 rounded-xl border border-indigo-100">
-                <span className="font-bold text-indigo-900 text-[11px] uppercase tracking-wider block">
-                  Data Verifikator Dinas
+              {/* 1. Identitas & Kontak Pelaku Usaha (Catatan Survey) */}
+              <div className="space-y-2.5 p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+                <span className="font-bold text-slate-800 text-[11px] uppercase tracking-wider block">
+                  1. Identitas & Kontak (Catatan Survey)
                 </span>
-                <div className="space-y-1.5">
-                  <Label className="text-[10px] text-slate-500">Nama Verifikator</Label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="space-y-1">
+                    <Label className="text-[10px] text-slate-500">1. Nama Usaha</Label>
+                    <Input
+                      value={pejabatEditForm.namaUsaha}
+                      onChange={(e) => setPejabatEditForm(prev => ({ ...prev, namaUsaha: e.target.value }))}
+                      className="h-8 text-xs bg-white rounded-lg"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-[10px] text-slate-500">2. Nama Pemilik Usaha</Label>
+                    <Input
+                      value={pejabatEditForm.namaPemilik}
+                      onChange={(e) => setPejabatEditForm(prev => ({ ...prev, namaPemilik: e.target.value }))}
+                      className="h-8 text-xs bg-white rounded-lg"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-[10px] text-slate-500">3. NIK</Label>
+                    <Input
+                      value={pejabatEditForm.nik}
+                      onChange={(e) => setPejabatEditForm(prev => ({ ...prev, nik: e.target.value }))}
+                      className="h-8 text-xs bg-white rounded-lg font-mono"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="space-y-1">
+                      <Label className="text-[10px] text-slate-500">4a. Jenis Kelamin</Label>
+                      <select
+                        value={pejabatEditForm.jenisKelamin}
+                        onChange={(e) => setPejabatEditForm(prev => ({ ...prev, jenisKelamin: e.target.value }))}
+                        className="w-full h-8 text-xs px-2 rounded-lg border border-input bg-white"
+                      >
+                        <option value="Laki-Laki">Laki-Laki</option>
+                        <option value="Perempuan">Perempuan</option>
+                      </select>
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[10px] text-slate-500">4b. Status Keluarga</Label>
+                      <Input
+                        value={pejabatEditForm.status}
+                        onChange={(e) => setPejabatEditForm(prev => ({ ...prev, status: e.target.value }))}
+                        placeholder="Kepala Keluarga / Janda / Duda / Lajang"
+                        className="h-8 text-xs bg-white rounded-lg"
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-1 sm:col-span-2">
+                    <Label className="text-[10px] text-slate-500">5. Alamat Usaha</Label>
+                    <Input
+                      value={pejabatEditForm.alamatUsaha}
+                      onChange={(e) => setPejabatEditForm(prev => ({ ...prev, alamatUsaha: e.target.value }))}
+                      className="h-8 text-xs bg-white rounded-lg"
+                    />
+                  </div>
+                  <div className="space-y-1 sm:col-span-2">
+                    <Label className="text-[10px] text-slate-500">6a. Alamat Rumah</Label>
+                    <Input
+                      value={pejabatEditForm.alamatRumah}
+                      onChange={(e) => setPejabatEditForm(prev => ({ ...prev, alamatRumah: e.target.value }))}
+                      className="h-8 text-xs bg-white rounded-lg"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-[10px] text-slate-500">6b. No HP Pemilik Usaha</Label>
+                    <Input
+                      value={pejabatEditForm.noHp}
+                      onChange={(e) => setPejabatEditForm(prev => ({ ...prev, noHp: e.target.value }))}
+                      className="h-8 text-xs bg-white rounded-lg"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-[10px] text-slate-500">6c. Email</Label>
+                    <Input
+                      value={pejabatEditForm.email}
+                      onChange={(e) => setPejabatEditForm(prev => ({ ...prev, email: e.target.value }))}
+                      className="h-8 text-xs bg-white rounded-lg"
+                    />
+                  </div>
+                  <div className="space-y-1 sm:col-span-2">
+                    <Label className="text-[10px] text-slate-500">6d. Account Media Sosial</Label>
+                    <Input
+                      value={pejabatEditForm.sosmed}
+                      onChange={(e) => setPejabatEditForm(prev => ({ ...prev, sosmed: e.target.value }))}
+                      className="h-8 text-xs bg-white rounded-lg"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* 2. Rincian Kuesioner Usaha, DTKS, Izin, Keuangan & Hibah */}
+              <div className="space-y-2.5 p-3.5 bg-emerald-50/40 rounded-xl border border-emerald-200/70">
+                <span className="font-bold text-emerald-900 text-[11px] uppercase tracking-wider block">
+                  2. Kuesioner Survey Usaha, DTKS, Perizinan & Hibah
+                </span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="space-y-1">
+                    <Label className="text-[10px] text-slate-500">7a. Masuk dalam DTKS?</Label>
+                    <select
+                      value={pejabatEditForm.dtksMasuk ? "YA" : "TIDAK"}
+                      onChange={(e) => setPejabatEditForm(prev => ({ ...prev, dtksMasuk: e.target.value === "YA" }))}
+                      className="w-full h-8 text-xs px-2 rounded-lg border border-input bg-white"
+                    >
+                      <option value="TIDAK">TIDAK</option>
+                      <option value="YA">YA</option>
+                    </select>
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-[10px] text-slate-500">7b. Kategori DTKS (PKH / BPNT / KIP / LANSIA)</Label>
+                    <Input
+                      value={pejabatEditForm.dtksJenis}
+                      onChange={(e) => setPejabatEditForm(prev => ({ ...prev, dtksJenis: e.target.value }))}
+                      disabled={!pejabatEditForm.dtksMasuk}
+                      placeholder="Contoh: PKH"
+                      className="h-8 text-xs bg-white rounded-lg"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-[10px] text-slate-500">8. Bidang Usaha</Label>
+                    <Input
+                      value={pejabatEditForm.bidangUsaha}
+                      onChange={(e) => setPejabatEditForm(prev => ({ ...prev, bidangUsaha: e.target.value }))}
+                      className="h-8 text-xs bg-white rounded-lg"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-[10px] text-slate-500">10. Tahun Berdiri</Label>
+                    <Input
+                      value={pejabatEditForm.tahunBerdiri}
+                      onChange={(e) => setPejabatEditForm(prev => ({ ...prev, tahunBerdiri: e.target.value }))}
+                      className="h-8 text-xs bg-white rounded-lg"
+                    />
+                  </div>
+                  <div className="space-y-1 sm:col-span-2">
+                    <Label className="text-[10px] text-slate-500">9. Peralatan Yang Digunakan</Label>
+                    <Input
+                      value={pejabatEditForm.peralatan}
+                      onChange={(e) => setPejabatEditForm(prev => ({ ...prev, peralatan: e.target.value }))}
+                      className="h-8 text-xs bg-white rounded-lg"
+                    />
+                  </div>
+                  <div className="space-y-1.5 sm:col-span-2">
+                    <Label className="text-[10px] text-slate-500">11. Izin Yang Dimiliki</Label>
+                    <div className="flex flex-wrap items-center gap-3 bg-white p-2 rounded-lg border border-slate-200">
+                      {["NIB", "HALAL", "PIRT", "LAINNYA"].map((iz) => {
+                        const checked = pejabatEditForm.izin.includes(iz)
+                        return (
+                          <label key={iz} className="flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
+                            <Checkbox
+                              checked={checked}
+                              onCheckedChange={(c) => {
+                                setPejabatEditForm((prev) => ({
+                                  ...prev,
+                                  izin: c
+                                    ? Array.from(new Set([...prev.izin, iz]))
+                                    : prev.izin.filter((x) => x !== iz),
+                                }))
+                              }}
+                            />
+                            <span>{iz}</span>
+                          </label>
+                        )
+                      })}
+                      {pejabatEditForm.izin.includes("LAINNYA") && (
+                        <Input
+                          value={pejabatEditForm.izinLainnya}
+                          onChange={(e) => setPejabatEditForm(prev => ({ ...prev, izinLainnya: e.target.value }))}
+                          placeholder="Sebutkan izin lainnya..."
+                          className="h-7 text-xs flex-1 min-w-[140px]"
+                        />
+                      )}
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-[10px] text-slate-500">12a. Modal Usaha</Label>
+                    <Input
+                      value={pejabatEditForm.modalUsaha}
+                      onChange={(e) => setPejabatEditForm(prev => ({ ...prev, modalUsaha: e.target.value }))}
+                      placeholder="Contoh: 5000000"
+                      className="h-8 text-xs bg-white rounded-lg"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-[10px] text-slate-500">12b. Omset per Bulan</Label>
+                    <Input
+                      value={pejabatEditForm.omset}
+                      onChange={(e) => setPejabatEditForm(prev => ({ ...prev, omset: e.target.value }))}
+                      placeholder="Contoh: 3000000"
+                      className="h-8 text-xs bg-white rounded-lg"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-[10px] text-slate-500">13a. Pernah Menerima Dana Hibah?</Label>
+                    <select
+                      value={pejabatEditForm.hibahPernah ? "YA" : "TIDAK"}
+                      onChange={(e) => setPejabatEditForm(prev => ({ ...prev, hibahPernah: e.target.value === "YA" }))}
+                      className="w-full h-8 text-xs px-2 rounded-lg border border-input bg-white"
+                    >
+                      <option value="TIDAK">TIDAK</option>
+                      <option value="YA">YA</option>
+                    </select>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="space-y-1">
+                      <Label className="text-[10px] text-slate-500">13b. Dari Mana</Label>
+                      <Input
+                        value={pejabatEditForm.hibahDariMana}
+                        onChange={(e) => setPejabatEditForm(prev => ({ ...prev, hibahDariMana: e.target.value }))}
+                        disabled={!pejabatEditForm.hibahPernah}
+                        placeholder="Instansi/Sumber"
+                        className="h-8 text-xs bg-white rounded-lg"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[10px] text-slate-500">13c. Tahun Hibah</Label>
+                      <Input
+                        value={pejabatEditForm.hibahTahun}
+                        onChange={(e) => setPejabatEditForm(prev => ({ ...prev, hibahTahun: e.target.value }))}
+                        disabled={!pejabatEditForm.hibahPernah}
+                        placeholder="Tahun"
+                        className="h-8 text-xs bg-white rounded-lg"
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-1 sm:col-span-2">
+                    <Label className="text-[10px] text-slate-500">14. Rencana Penggunaan Dana Hibah</Label>
+                    <Textarea
+                      value={pejabatEditForm.rencanaPenggunaan}
+                      onChange={(e) => setPejabatEditForm(prev => ({ ...prev, rencanaPenggunaan: e.target.value }))}
+                      className="min-h-[54px] text-xs bg-white rounded-lg"
+                    />
+                  </div>
+                  <div className="space-y-1 sm:col-span-2">
+                    <Label className="text-[10px] text-slate-500">15. Hasil Survey / Rekomendasi</Label>
+                    <Textarea
+                      value={pejabatEditForm.hasilSurvey}
+                      onChange={(e) => setPejabatEditForm(prev => ({ ...prev, hasilSurvey: e.target.value }))}
+                      className="min-h-[54px] text-xs bg-white rounded-lg"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* 3. Tanggal & Pejabat Penandatangan Berita Acara */}
+              <div className="space-y-3 p-3.5 bg-indigo-50/50 rounded-xl border border-indigo-100">
+                <span className="font-bold text-indigo-900 text-[11px] uppercase tracking-wider block">
+                  3. Tanggal Survey & Pejabat Penandatangan Berita Acara
+                </span>
+                <div className="space-y-1">
+                  <Label className="text-[10px] text-slate-600 font-bold">Tanggal Survey / Berita Acara</Label>
                   <Input
-                    value={pejabatEditForm.verifikatorNama}
-                    onChange={(e) => setPejabatEditForm(prev => ({ ...prev, verifikatorNama: e.target.value }))}
-                    placeholder="Nama Lengkap Verifikator"
-                    className="h-8 text-xs bg-white rounded-lg"
+                    type="date"
+                    value={pejabatEditForm.tanggalSurvey}
+                    onChange={(e) => setPejabatEditForm(prev => ({ ...prev, tanggalSurvey: e.target.value }))}
+                    className="h-8 text-xs bg-white rounded-lg max-w-xs"
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <Label className="text-[10px] text-slate-500">NIPPPK / NIP</Label>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-2 p-2.5 bg-white/80 rounded-xl border border-indigo-100">
+                    <span className="font-bold text-indigo-800 text-[10px] uppercase block">Pejabat 1 — Verifikator Dinas</span>
+                    <Input
+                      value={pejabatEditForm.verifikatorNama}
+                      onChange={(e) => setPejabatEditForm(prev => ({ ...prev, verifikatorNama: e.target.value }))}
+                      placeholder="Nama Lengkap Verifikator"
+                      className="h-8 text-xs bg-white rounded-lg"
+                    />
                     <Input
                       value={pejabatEditForm.verifikatorNipppk}
                       onChange={(e) => setPejabatEditForm(prev => ({ ...prev, verifikatorNipppk: e.target.value }))}
-                      placeholder="NIPPPK Verifikator"
+                      placeholder="NIPPPK / NIP"
                       className="h-8 text-xs bg-white rounded-lg"
                     />
+                    <div className="grid grid-cols-2 gap-1.5">
+                      <Input
+                        value={pejabatEditForm.verifikatorPangkat}
+                        onChange={(e) => setPejabatEditForm(prev => ({ ...prev, verifikatorPangkat: e.target.value }))}
+                        placeholder="Pangkat / Gol"
+                        className="h-8 text-xs bg-white rounded-lg"
+                      />
+                      <Input
+                        value={pejabatEditForm.verifikatorJabatan}
+                        onChange={(e) => setPejabatEditForm(prev => ({ ...prev, verifikatorJabatan: e.target.value }))}
+                        placeholder="Jabatan"
+                        className="h-8 text-xs bg-white rounded-lg"
+                      />
+                    </div>
                   </div>
-                  <div>
-                    <Label className="text-[10px] text-slate-500">Jabatan</Label>
-                    <Input
-                      value={pejabatEditForm.verifikatorJabatan}
-                      onChange={(e) => setPejabatEditForm(prev => ({ ...prev, verifikatorJabatan: e.target.value }))}
-                      placeholder="Jabatan"
-                      className="h-8 text-xs bg-white rounded-lg"
-                    />
-                  </div>
-                </div>
-              </div>
 
-              <div className="space-y-2 p-3 bg-slate-100/70 rounded-xl border border-slate-200">
-                <span className="font-bold text-slate-800 text-[11px] uppercase tracking-wider block">
-                  Data Petugas Survey
-                </span>
-                <div className="space-y-1.5">
-                  <Label className="text-[10px] text-slate-500">Nama Petugas</Label>
-                  <Input
-                    value={pejabatEditForm.petugasNama}
-                    onChange={(e) => setPejabatEditForm(prev => ({ ...prev, petugasNama: e.target.value }))}
-                    placeholder="Nama Petugas Survey"
-                    className="h-8 text-xs bg-white rounded-lg"
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <Label className="text-[10px] text-slate-500">NIPPPK / NIP</Label>
+                  <div className="space-y-2 p-2.5 bg-white/80 rounded-xl border border-slate-200">
+                    <span className="font-bold text-slate-700 text-[10px] uppercase block">Pejabat 2 — Petugas Survey</span>
+                    <Input
+                      value={pejabatEditForm.petugasNama}
+                      onChange={(e) => setPejabatEditForm(prev => ({ ...prev, petugasNama: e.target.value }))}
+                      placeholder="Nama Petugas Survey"
+                      className="h-8 text-xs bg-white rounded-lg"
+                    />
                     <Input
                       value={pejabatEditForm.petugasNipppk}
                       onChange={(e) => setPejabatEditForm(prev => ({ ...prev, petugasNipppk: e.target.value }))}
-                      placeholder="NIPPPK Petugas"
+                      placeholder="NIPPPK / NIP"
                       className="h-8 text-xs bg-white rounded-lg"
                     />
-                  </div>
-                  <div>
-                    <Label className="text-[10px] text-slate-500">Jabatan</Label>
-                    <Input
-                      value={pejabatEditForm.petugasJabatan}
-                      onChange={(e) => setPejabatEditForm(prev => ({ ...prev, petugasJabatan: e.target.value }))}
-                      placeholder="Jabatan"
-                      className="h-8 text-xs bg-white rounded-lg"
-                    />
+                    <div className="grid grid-cols-2 gap-1.5">
+                      <Input
+                        value={pejabatEditForm.petugasPangkat}
+                        onChange={(e) => setPejabatEditForm(prev => ({ ...prev, petugasPangkat: e.target.value }))}
+                        placeholder="Pangkat / Gol"
+                        className="h-8 text-xs bg-white rounded-lg"
+                      />
+                      <Input
+                        value={pejabatEditForm.petugasJabatan}
+                        onChange={(e) => setPejabatEditForm(prev => ({ ...prev, petugasJabatan: e.target.value }))}
+                        placeholder="Jabatan"
+                        className="h-8 text-xs bg-white rounded-lg"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1926,7 +2298,7 @@ export default function GBASPage() {
                   Menyimpan...
                 </>
               ) : (
-                "Simpan Perubahan"
+                "Simpan Catatan Survey"
               )}
             </Button>
           </DialogFooter>

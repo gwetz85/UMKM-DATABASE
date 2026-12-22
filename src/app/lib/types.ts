@@ -4,6 +4,7 @@ export type BusinessActorStatus = 'pending' | 'hold' | 'lengkapi_data' | 'verifi
 export interface SurveyDinasData {
   namaUsaha: string;
   namaPemilik: string;
+  nik?: string;
   jenisKelamin: 'Laki-Laki' | 'Perempuan' | string;
   status: 'Janda' | 'Duda' | 'Lajang' | 'Kepala Keluarga' | string;
   alamatRumah: string;
