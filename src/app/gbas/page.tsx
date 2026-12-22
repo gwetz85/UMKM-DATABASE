@@ -1350,9 +1350,9 @@ export default function GBASPage() {
                     }}
                     className="group relative overflow-hidden border-2 hover:shadow-2xl transition-all duration-300 ease-out rounded-3xl bg-white dark:bg-slate-900 hover:-translate-y-1.5 flex flex-col justify-between"
                   >
-                    {/* Glowing Top Accent Stripe */}
+                    {/* Glowing Top Accent Stripe (normal flow so it never overlaps card content) */}
                     <div 
-                      className="absolute top-0 left-0 right-0 h-1.5 transition-all duration-300 group-hover:h-2 z-10"
+                      className="h-1.5 w-full shrink-0 relative z-10"
                       style={{ background: `linear-gradient(90deg, ${cardTheme}, ${cardTheme}dd, ${cardTheme}aa)` }} 
                     />
 
@@ -1376,7 +1376,7 @@ export default function GBASPage() {
                       <ClipboardCheck className="w-28 h-28 stroke-[1.5]" />
                     </div>
 
-                    <CardContent className="pt-5 px-4 pb-4 space-y-3 relative z-10 flex flex-col justify-between h-full">
+                    <CardContent className="p-4 pt-4 sm:p-4 sm:pt-4 space-y-3 relative z-10 flex flex-col justify-between flex-1">
                       {/* Header Kartu — Baris 1: Checkbox, Nomor & Badge Status */}
                       <div className="space-y-2">
                         <div className="flex items-center justify-between gap-2">
