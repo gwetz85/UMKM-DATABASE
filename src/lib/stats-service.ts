@@ -74,11 +74,19 @@ export function extractCleanSurveyData(sd: any) {
     tahunBerdiri: sd.tahunBerdiri || '',
     izin: Array.isArray(sd.izin) ? sd.izin : (sd.izin ? [String(sd.izin)] : []),
     namaUsaha: sd.namaUsaha || '',
+    namaPemilik: sd.namaPemilik || '',
+    nik: sd.nik || '',
+    jenisKelamin: sd.jenisKelamin || '',
     alamatUsaha: sd.alamatUsaha || '',
     alamatRumah: sd.alamatRumah || '',
     noHp: sd.noHp || '',
     email: sd.email || '',
     sosmed: sd.sosmed || '',
+    ...(sd.editedInGbas ? {
+      editedInGbas: true,
+      editedInGbasAt: sd.editedInGbasAt || '',
+      editedInGbasBy: sd.editedInGbasBy || '',
+    } : {}),
   };
 
   if (sd.dtks) {

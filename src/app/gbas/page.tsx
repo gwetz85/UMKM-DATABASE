@@ -665,8 +665,22 @@ export default function GBASPage() {
   // ─────────────────────────────────────────────────────────────────────────────
   const handleOpenEditPejabat = async (actor: BusinessActor) => {
     setEditPejabatActor(actor)
-    const pd = await resolvePejabatData(actor)
-    const sd: Partial<SurveyDinasData> = actor.surveyData || {}
+    let latestSurvey: Partial<SurveyDinasData> = actor.surveyData || {}
+    if (database) {
+      try {
+        const { get } = await import('firebase/database')
+        const snap = await get(ref(database, `businessActors/${actor.id}/surveyData`))
+        if (snap.exists()) {
+          latestSurvey = { ...latestSurvey, ...snap.val() }
+        }
+      } catch (e) {
+        console.warn("Gagal mengambil surveyData terbaru:", e)
+      }
+    }
+    const actorWithLatest = { ...actor, surveyData: latestSurvey as SurveyDinasData }
+    setEditPejabatActor(actorWithLatest)
+    const pd = await resolvePejabatData(actorWithLatest)
+    const sd: Partial<SurveyDinasData> = latestSurvey
     const rawIzin = Array.isArray(sd.izin) ? sd.izin : []
     const stdKeys = ["NIB", "HALAL", "PIRT"]
     const matchedStd = stdKeys.filter((k) => rawIzin.some((r) => String(r).toUpperCase().includes(k)))
@@ -739,9 +753,11 @@ export default function GBASPage() {
         finalIzin.push(pejabatEditForm.izinLainnya.trim())
       }
 
-      // PENTING: Hanya mengubah node `surveyData` (catatan survey dinas),
+      // PENTING: Hanya mengubah node `surveyData` (catatan survey dinas baku),
       // TIDAK mengubah data induk pelaku usaha di top-level maupun menu lainnya.
       const existingSurvey = editPejabatActor.surveyData || ({} as Partial<SurveyDinasData>)
+      const editedNow = new Date().toISOString()
+      const editedBy = userProfile?.fullName || user?.email || user?.uid || 'Admin'
       const updatedSurveyData: SurveyDinasData = {
         ...existingSurvey,
         tanggalSurvey: pejabatEditForm.tanggalSurvey,
@@ -773,16 +789,36 @@ export default function GBASPage() {
         },
         rencanaPenggunaan: pejabatEditForm.rencanaPenggunaan.trim(),
         hasilSurvey: pejabatEditForm.hasilSurvey.trim(),
+        editedInGbas: true,
+        editedInGbasAt: editedNow,
+        editedInGbasBy: editedBy,
       }
 
       const cleanSurvey = sanitizeForFirebase(updatedSurveyData)
-      const { update } = await import('firebase/database')
-      await update(ref(database, `businessActors/${editPejabatActor.id}/surveyData`), cleanSurvey)
+      const { update, get } = await import('firebase/database')
+      const { extractCleanSurveyData, invalidateAllActorCaches } = await import("@/lib/stats-service")
+      const cleanIndexSurvey = sanitizeForFirebase(extractCleanSurveyData(updatedSurveyData))
 
-      // Segarkan state lokal GBAS agar langsung tercermin tanpa refresh halaman
-      setFastGbasActors((prev) =>
-        prev.map((a) => (a.id === editPejabatActor.id ? { ...a, surveyData: updatedSurveyData } : a))
-      )
+      // Simpan baku ke businessActors/<id>/surveyData dan sinkronkan HANYA node surveyData di actors_search
+      const multiUpdates: Record<string, any> = {
+        [`businessActors/${editPejabatActor.id}/surveyData`]: cleanSurvey,
+      }
+      try {
+        const searchSnap = await get(ref(database, `settings/actors_search/${editPejabatActor.id}`))
+        if (searchSnap.exists()) {
+          multiUpdates[`settings/actors_search/${editPejabatActor.id}/surveyData`] = cleanIndexSurvey
+        }
+      } catch {}
+
+      await update(ref(database), multiUpdates)
+      invalidateAllActorCaches()
+
+      // Segarkan state lokal GBAS & cache agar langsung tercermin tanpa refresh halaman
+      setFastGbasActors((prev) => {
+        const next = prev.map((a) => (a.id === editPejabatActor.id ? { ...a, surveyData: updatedSurveyData } : a))
+        try { localStorage.setItem('simpu_gbas_actors_cache', JSON.stringify(next)) } catch {}
+        return next
+      })
       if (viewingActor?.id === editPejabatActor.id) {
         setViewingActor({ ...viewingActor, surveyData: updatedSurveyData })
       }

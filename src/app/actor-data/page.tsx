@@ -488,20 +488,41 @@ function ActorDataContent() {
       setIsSurveyPhotoLoading(false)
       return
     }
+    let cancelled = false
+    // Selalu ambil catatan surveyData terbaru dari database (termasuk perubahan baku dari menu GBAS)
+    if (database && surveyViewActor.id) {
+      import("firebase/database").then(({ get }) => {
+        get(ref(database, `businessActors/${surveyViewActor.id}/surveyData`)).then((snap) => {
+          if (cancelled || !snap.exists()) return
+          const freshSd = snap.val()
+          if (freshSd && typeof freshSd === 'object') {
+            setSurveyViewActor((prev) => {
+              if (!prev || prev.id !== surveyViewActor.id) return prev
+              const prevJson = JSON.stringify(prev.surveyData || {})
+              const mergedSd = { ...(prev.surveyData || {}), ...freshSd }
+              if (JSON.stringify(mergedSd) === prevJson) return prev
+              return { ...prev, surveyData: mergedSd }
+            })
+          }
+        }).catch(() => {})
+      })
+    }
+
     const directPhoto = surveyViewActor.surveyData?.fotoSurveyUrl || surveyViewActor.photoSurveyUrl
     if (directPhoto && isValidPhotoString(directPhoto)) {
       setSurveyPhotoUrl(directPhoto)
       setIsSurveyPhotoLoading(false)
-      return
+      return () => { cancelled = true }
     }
     setIsSurveyPhotoLoading(true)
     import("@/lib/survey-photo-service").then(({ getSurveyPhoto }) => {
       getSurveyPhoto(database, surveyViewActor.id, surveyViewActor)
-        .then(p => setSurveyPhotoUrl(p))
-        .catch(() => setSurveyPhotoUrl(null))
-        .finally(() => setIsSurveyPhotoLoading(false))
+        .then(p => { if (!cancelled) setSurveyPhotoUrl(p) })
+        .catch(() => { if (!cancelled) setSurveyPhotoUrl(null) })
+        .finally(() => { if (!cancelled) setIsSurveyPhotoLoading(false) })
     })
-  }, [surveyViewActor, database])
+    return () => { cancelled = true }
+  }, [surveyViewActor?.id, database])
 
   const [pageLimit, setPageLimit] = useState(50)
   const isSearching = Boolean(searchQuery && searchQuery.trim().length > 0)
@@ -1463,8 +1484,8 @@ function ActorDataContent() {
       window.dispatchEvent(new Event('simpu_cache_invalidated'))
     } catch {}
     
-    // Update global stats
-    if (fullNameChanged && viewingActor.surveyData) {
+    // Update global stats (jangan timpa surveyData.namaPemilik jika sudah diubah baku lewat menu GBAS)
+    if (fullNameChanged && viewingActor.surveyData && !(viewingActor.surveyData as any).editedInGbas) {
       updateDocumentNonBlocking(ref(database, `businessActors/${viewingActor.id}/surveyData`), { namaPemilik: newFullName })
     }
     import("@/lib/stats-service").then(({ updateStatsOnEdit }) => {
@@ -5666,8 +5687,8 @@ function ActorDataContent() {
               </div>
             )
 
-            const petugasNama = actor.petugasSurvey || sd.pejabatData?.petugas?.nama || (actor as any).surveyData?.pejabatData?.petugas?.nama || ""
-            const verifikatorNama = actor.verifikatorDinas || sd.pejabatData?.verifikator?.nama || (actor as any).berkasDinasVerifiedBy || ""
+            const petugasNama = sd.pejabatData?.petugas?.nama || actor.petugasSurvey || ""
+            const verifikatorNama = sd.pejabatData?.verifikator?.nama || actor.verifikatorDinas || (actor as any).berkasDinasVerifiedBy || ""
             const surveyLocation = (sd.location?.lat && sd.location?.lon) ? sd.location : actor.verificationLocationDinas
 
             return (
@@ -5948,16 +5969,22 @@ function ActorDataContent() {
 
                       {/* 2. Informasi Pemilik Usaha (Survey) */}
                       <div className="bg-white dark:bg-slate-800 border rounded-2xl p-4 shadow-sm space-y-3">
-                        <div className="flex items-center justify-between border-b pb-2">
+                        <div className="flex items-center justify-between border-b pb-2 flex-wrap gap-2">
                           <div className="flex items-center gap-2 text-teal-700 dark:text-teal-400 font-black text-xs uppercase tracking-wide">
                             <User className="w-4 h-4" /> Informasi Pemilik Usaha (Hasil Survey)
                           </div>
+                          {sd.editedInGbas && (
+                            <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100 border border-amber-300 text-[9px] font-black uppercase px-2 py-0.5">
+                              Data Survey Baku (Diubah via GBAS)
+                            </Badge>
+                          )}
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                          <Field label="Nama Pemilik" value={<span className="uppercase font-black text-slate-900 dark:text-white">{sd.namaPemilik || "-"}</span>} />
+                          <Field label="Nama Pemilik (Survey)" value={<span className="uppercase font-black text-slate-900 dark:text-white">{sd.namaPemilik || "-"}</span>} />
+                          <Field label="NIK (Survey)" value={<span className="font-mono font-black text-slate-900 dark:text-white">{sd.nik || actor.nik || "-"}</span>} />
                           <Field label="Jenis Kelamin" value={sd.jenisKelamin || "-"} />
                           <Field label="Status Perkawinan" value={<span className="font-bold text-slate-800 dark:text-slate-200">{sd.status || "-"}</span>} />
-                          <Field label="Alamat Rumah Survey" value={<span className="uppercase">{sd.alamatRumah || "-"}</span>} className="sm:col-span-2 lg:col-span-3" />
+                          <Field label="Alamat Rumah Survey" value={<span className="uppercase">{sd.alamatRumah || "-"}</span>} className="sm:col-span-2 lg:col-span-2" />
                           <Field label="Nomor HP Survey" value={<span className="font-mono font-bold">{sd.noHp || "-"}</span>} />
                           <Field label="Email" value={sd.email || "-"} />
                           <Field label="Sosial Media" value={sd.sosmed || "-"} />
@@ -6000,6 +6027,7 @@ function ActorDataContent() {
                           <Field label="Nama Usaha (Survey)" value={<span className="font-black text-teal-700 dark:text-teal-400 uppercase">{sd.namaUsaha || "-"}</span>} />
                           <Field label="Bidang Usaha" value={sd.bidangUsaha || "-"} />
                           <Field label="Tahun Berdiri" value={sd.tahunBerdiri || "-"} />
+                          <Field label="Alamat Usaha (Survey)" value={<span className="uppercase">{sd.alamatUsaha || "-"}</span>} className="sm:col-span-2 lg:col-span-3" />
                           <Field label="Peralatan Usaha" value={sd.peralatan || "-"} className="sm:col-span-2 lg:col-span-3" />
                           <Field label="Izin Usaha" value={(sd.izin && sd.izin.length > 0) ? sd.izin.join(', ') : '-'} />
                           <Field label="Estimasi Modal Usaha" value={<span className="font-bold text-slate-800 dark:text-slate-200">{sd.modalUsaha ? formatCurrency(sd.modalUsaha) : '-'}</span>} />

@@ -34,6 +34,9 @@ export interface SurveyDinasData {
   tanggalSurvey?: string;
   pejabatData?: PejabatData;
   tandaTanganPelakuUsaha?: string;
+  editedInGbas?: boolean;
+  editedInGbasAt?: string;
+  editedInGbasBy?: string;
 }
 
 export type ActorReplacementReason =
