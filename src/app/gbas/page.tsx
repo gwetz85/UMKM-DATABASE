@@ -1298,7 +1298,7 @@ export default function GBASPage() {
         {/* TAMPILAN KARTU PELAKU USAHA */}
         {/* ───────────────────────────────────────────────────────────────────────────── */}
         {((isDataLoading && isFastGbasLoading) && uniqueGbasActors.length === 0) ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
             {[...Array(8)].map((_, i) => (
               <div key={i} className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 space-y-3 animate-pulse">
                 <div className="flex justify-between items-start">
@@ -1322,7 +1322,7 @@ export default function GBASPage() {
           </div>
         ) : (
           <div className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
               {filteredActors.slice(0, pageLimit).map((actor, idx) => {
                 const stage = getActorMenuStage(actor)
                 const survey = actor.surveyData
@@ -1376,84 +1376,90 @@ export default function GBASPage() {
                       <ClipboardCheck className="w-28 h-28 stroke-[1.5]" />
                     </div>
 
-                    <CardContent className="p-4 space-y-3 relative z-10 flex flex-col justify-between h-full">
-                      {/* Header Kartu */}
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-2 min-w-0 flex-1">
-                          <Checkbox
-                            checked={isSelected}
-                            onCheckedChange={() => handleToggleSelect(actor.id)}
-                            aria-label={`Pilih ${actor.fullName}`}
-                            className="shrink-0"
-                          />
-                          <div 
-                            className="w-8 h-8 rounded-xl flex items-center justify-center font-black text-xs shrink-0 text-white shadow-sm transition-all duration-300 group-hover:scale-105"
-                            style={{ backgroundColor: cardTheme }}
+                    <CardContent className="pt-5 px-4 pb-4 space-y-3 relative z-10 flex flex-col justify-between h-full">
+                      {/* Header Kartu — Baris 1: Checkbox, Nomor & Badge Status */}
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <Checkbox
+                              checked={isSelected}
+                              onCheckedChange={() => handleToggleSelect(actor.id)}
+                              aria-label={`Pilih ${actor.fullName}`}
+                              className="shrink-0"
+                            />
+                            <div 
+                              className="w-7 h-7 rounded-lg flex items-center justify-center font-black text-xs shrink-0 text-white shadow-sm transition-all duration-300 group-hover:scale-105"
+                              style={{ backgroundColor: cardTheme }}
+                            >
+                              {idx + 1}
+                            </div>
+                          </div>
+                          <Badge 
+                            className="text-[9.5px] font-bold border shrink-0 uppercase tracking-tight px-2 py-0.5"
+                            style={{
+                              backgroundColor: `${cardTheme}15`,
+                              color: cardTheme,
+                              borderColor: `${cardTheme}35`
+                            }}
                           >
-                            {idx + 1}
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <h4 className="font-black text-xs text-slate-900 dark:text-slate-100 truncate uppercase" title={actor.fullName}>
-                              {actor.fullName}
-                            </h4>
-                            <p className="text-[10px] font-mono text-slate-500">{actor.nik || "-"}</p>
-                          </div>
+                            {stage.label}
+                          </Badge>
                         </div>
-                        <Badge 
-                          className="text-[9px] font-bold border shrink-0 uppercase tracking-tight"
-                          style={{
-                            backgroundColor: `${cardTheme}15`,
-                            color: cardTheme,
-                            borderColor: `${cardTheme}35`
-                          }}
-                        >
-                          {stage.label}
-                        </Badge>
+
+                        {/* Baris 2: Nama Lengkap & NIK (Full Width, Tidak Terpotong) */}
+                        <div className="min-w-0">
+                          <h4 className="font-black text-sm text-slate-900 dark:text-slate-100 uppercase leading-snug break-words">
+                            {survey?.namaPemilik || actor.fullName}
+                          </h4>
+                          <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5 break-all">
+                            NIK: {survey?.nik || actor.nik || "-"}
+                          </p>
+                        </div>
                       </div>
 
-                      {/* Info Usaha */}
-                      <div className="bg-slate-50/90 dark:bg-slate-800/60 p-2.5 rounded-2xl text-xs space-y-1.5 border border-slate-100 dark:border-slate-800/80 backdrop-blur-xs">
-                        <div className="flex justify-between items-center gap-2">
-                          <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">Usaha:</span>
+                      {/* Info Usaha (Terbaca Penuh Tanpa Terpotong) */}
+                      <div className="bg-slate-50/90 dark:bg-slate-800/60 p-3 rounded-2xl text-xs space-y-2 border border-slate-100 dark:border-slate-800/80 backdrop-blur-xs">
+                        <div className="flex justify-between items-start gap-3">
+                          <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider shrink-0 pt-0.5">Usaha:</span>
                           <span 
-                            className="font-black text-xs uppercase truncate max-w-[160px]"
+                            className="font-black text-xs uppercase text-right leading-snug break-words"
                             style={{ color: cardTheme }}
                           >
-                            {actor.businessName || survey?.namaUsaha || "-"}
+                            {survey?.namaUsaha || actor.businessName || "-"}
                           </span>
                         </div>
-                        <div className="flex justify-between items-center gap-2">
-                          <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">Kategori:</span>
+                        <div className="flex justify-between items-center gap-3">
+                          <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider shrink-0">Kategori:</span>
                           <span 
-                            className="text-[10px] font-black px-2 py-0.5 rounded-full uppercase"
+                            className="text-[10px] font-black px-2 py-0.5 rounded-full uppercase text-right"
                             style={{ backgroundColor: `${cardTheme}15`, color: cardTheme }}
                           >
-                            {actor.businessCategory || survey?.bidangUsaha || "-"}
+                            {survey?.bidangUsaha || actor.businessCategory || "-"}
                           </span>
                         </div>
-                        <div className="flex justify-between items-center gap-2">
-                          <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">Wilayah:</span>
-                          <span className="text-[11px] font-medium text-slate-700 dark:text-slate-300 truncate max-w-[170px]">
+                        <div className="flex justify-between items-start gap-3">
+                          <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider shrink-0 pt-0.5">Wilayah:</span>
+                          <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 text-right leading-snug break-words">
                             {actor.kelurahan || "-"}, {actor.kecamatan || "-"}
                           </span>
                         </div>
                       </div>
 
-                      {/* Info Pejabat & Tanggal */}
-                      <div className="text-[11px] space-y-1.5 border-t border-slate-100 dark:border-slate-800 pt-2 text-slate-600 dark:text-slate-400">
-                        <div className="flex items-center justify-between text-[10px]">
-                          <span className="text-muted-foreground font-medium">Tgl Survey:</span>
-                          <span className="font-bold text-slate-800 dark:text-slate-200">
+                      {/* Info Pejabat & Tanggal (Terbaca Penuh) */}
+                      <div className="text-[11px] space-y-1.5 border-t border-slate-100 dark:border-slate-800 pt-2.5 text-slate-600 dark:text-slate-400">
+                        <div className="flex items-start justify-between gap-2 text-[11px]">
+                          <span className="text-muted-foreground font-medium shrink-0">Tgl Survey:</span>
+                          <span className="font-bold text-slate-800 dark:text-slate-200 text-right leading-snug">
                             {survey?.tanggalSurvey ? formatTanggalIndonesia(survey.tanggalSurvey).fullText : "-"}
                           </span>
                         </div>
-                        <div className="flex items-center justify-between text-[10px]">
-                          <span className="text-muted-foreground font-medium">Petugas:</span>
-                          <span className="font-semibold text-slate-700 dark:text-slate-300 truncate max-w-[150px]">{pNama}</span>
+                        <div className="flex items-start justify-between gap-2 text-[11px]">
+                          <span className="text-muted-foreground font-medium shrink-0">Petugas:</span>
+                          <span className="font-semibold text-slate-700 dark:text-slate-300 text-right leading-snug break-words">{pNama}</span>
                         </div>
-                        <div className="flex items-center justify-between text-[10px]">
-                          <span className="text-muted-foreground font-medium">Verifikator:</span>
-                          <span className="font-semibold text-indigo-700 dark:text-indigo-400 truncate max-w-[150px]">{vNama}</span>
+                        <div className="flex items-start justify-between gap-2 text-[11px]">
+                          <span className="text-muted-foreground font-medium shrink-0">Verifikator:</span>
+                          <span className="font-semibold text-indigo-700 dark:text-indigo-400 text-right leading-snug break-words">{vNama}</span>
                         </div>
                       </div>
 
