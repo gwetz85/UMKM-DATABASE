@@ -38,7 +38,8 @@ import {
   ExternalLink,
   Landmark,
   ShieldCheck,
-  Phone
+  Phone,
+  ArrowRightLeft
 } from "lucide-react"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -388,6 +389,28 @@ function DataRekeningContent() {
         }
       }).catch(console.error).finally(() => setIsSearchLoading(false))
     })
+  }, [database])
+
+  useEffect(() => {
+    if (!database) return
+    const handleInvalidation = () => {
+      try { localStorage.removeItem('simpu_data_rekening_cache') } catch {}
+      import("firebase/database").then(({ ref, get }) => {
+        get(ref(database, 'settings/actors_search')).then(snap => {
+          if (snap.exists() && snap.val()) {
+            const val = snap.val() || {}
+            const list = Object.entries(val).map(([id, item]: [string, any]) => ({
+              ...item,
+              id,
+            })).filter((a: any) => a.status === 'finish')
+            setSearchIndexData(list)
+            try { localStorage.setItem('simpu_data_rekening_cache', JSON.stringify(list)) } catch {}
+          }
+        }).catch(() => {})
+      })
+    }
+    window.addEventListener('simpu_cache_invalidated', handleInvalidation)
+    return () => window.removeEventListener('simpu_cache_invalidated', handleInvalidation)
   }, [database])
 
   // Hanya ambil data master berat jika index pencarian kosong (hemat 157 MB payload)
@@ -1234,6 +1257,14 @@ function DataRekeningContent() {
                               <span>HADIR</span>
                             </span>
                           )}
+                          {actor.isReplaced && (
+                            <span
+                              className="text-[9px] font-black text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/70 px-2 py-0.5 rounded-full border border-indigo-200 dark:border-indigo-800 uppercase inline-flex items-center gap-0.5"
+                              title={`Pengganti dari: ${actor.replacementData?.previousData?.fullName || "-"} (${actor.replacementData?.alasanPenggantian || "-"})`}
+                            >
+                              <ArrowRightLeft className="w-2.5 h-2.5" /> PENGGANTI
+                            </span>
+                          )}
                           {hasLpj ? (
                             <span className="text-[9px] font-black text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/70 px-2 py-0.5 rounded-full border border-blue-200 dark:border-blue-800 uppercase">
                               SELESAI LPJ
@@ -1364,7 +1395,15 @@ function DataRekeningContent() {
                                 <span>HADIR</span>
                               </span>
                             )}
-                            {hasLpj ? (
+                            {actor.isReplaced && (
+                            <span
+                              className="text-[9px] font-black text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/70 px-2 py-0.5 rounded-full border border-indigo-200 dark:border-indigo-800 uppercase inline-flex items-center gap-0.5"
+                              title={`Pengganti dari: ${actor.replacementData?.previousData?.fullName || "-"} (${actor.replacementData?.alasanPenggantian || "-"})`}
+                            >
+                              <ArrowRightLeft className="w-2.5 h-2.5" /> PENGGANTI
+                            </span>
+                          )}
+                          {hasLpj ? (
                               <span className="text-[8px] font-black text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/70 px-1.5 py-0.5 rounded-full border border-blue-200 dark:border-blue-800 uppercase tracking-tighter">
                                 SELESAI LPJ
                               </span>
@@ -1871,6 +1910,22 @@ function DataRekeningContent() {
                             </div>
                           </div>
                         </div>
+
+                        {viewingActor.isReplaced && viewingActor.replacementData && (
+                          <div className="bg-indigo-50/80 dark:bg-indigo-950/40 border-2 border-indigo-200 dark:border-indigo-800 rounded-2xl p-4 space-y-2">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase text-indigo-800 dark:text-indigo-200">
+                                <ArrowRightLeft className="w-3.5 h-3.5" /> Rekening Data Pengganti
+                              </span>
+                              <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-indigo-600 text-white uppercase">
+                                {viewingActor.replacementData.alasanPenggantian}
+                              </span>
+                            </div>
+                            <p className="text-xs text-indigo-900/90 dark:text-indigo-200/90 leading-relaxed">
+                              Status dengan data sebelumnya: <strong>{viewingActor.replacementData.statusHubungan}</strong> • Menggantikan: <strong className="uppercase">{viewingActor.replacementData.previousData?.fullName || "-"}</strong> {viewingActor.replacementData.previousData?.nik ? `(NIK: ${viewingActor.replacementData.previousData.nik})` : ""}
+                            </p>
+                          </div>
+                        )}
                       </section>
 
                       {/* SEKSI 2: INFORMASI PRIBADI PELAKU USAHA */}

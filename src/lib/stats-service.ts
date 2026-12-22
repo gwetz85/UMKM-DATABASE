@@ -639,6 +639,9 @@ export async function recalculateAndSaveSystemStats(database: Database) {
         attendanceUpdatedAt: actor.attendanceUpdatedAt || '',
         attendanceUpdatedBy: actor.attendanceUpdatedBy || '',
         attendanceDate: actor.attendanceDate || '',
+        isReplaced: Boolean(actor.isReplaced),
+        statusPenggantian: actor.statusPenggantian || '',
+        replacementData: actor.replacementData || null,
       };
     } else if (isRejected) {
       stats.status.rejected++;
@@ -843,6 +846,9 @@ export async function syncActorToSearchIndex(database: Database, actorData: any)
       attendanceUpdatedAt: actorData.attendanceUpdatedAt || '',
       attendanceUpdatedBy: actorData.attendanceUpdatedBy || '',
       attendanceDate: actorData.attendanceDate || '',
+      isReplaced: Boolean(actorData.isReplaced),
+      statusPenggantian: actorData.statusPenggantian || '',
+      replacementData: actorData.replacementData || null,
     };
 
     const serialized = JSON.parse(JSON.stringify(cleanItem));

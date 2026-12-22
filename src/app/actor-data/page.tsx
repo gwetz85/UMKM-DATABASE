@@ -11,14 +11,16 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { Printer, Edit3, Loader2, Save, Trash2, Eye, User, Users, CreditCard, History, X, RotateCcw, Building2, MapPin, CheckCircle2, CheckSquare, Store, Search, ChevronRight, ChevronDown, Download, FileSpreadsheet, ArrowLeft, BarChart3, RefreshCw, ClipboardCheck, Send, Folder, MessageCircle, ClipboardList, Camera, Copy, Check, MoreVertical, ExternalLink, Calendar, Phone, PhoneCall, Sparkles, Navigation, UserCheck, Maximize2, ShieldCheck, BadgeCheck, UploadCloud, Ban, XCircle, AlertTriangle, Database, FileText, Briefcase, Heart, Mail, Globe, Banknote, Layers } from "lucide-react"
+import { Printer, Edit3, Loader2, Save, Trash2, Eye, User, Users, CreditCard, History, X, RotateCcw, Building2, MapPin, CheckCircle2, CheckSquare, Store, Search, ChevronRight, ChevronDown, Download, FileSpreadsheet, ArrowLeft, ArrowRightLeft, BarChart3, RefreshCw, ClipboardCheck, Send, Folder, MessageCircle, ClipboardList, Camera, Copy, Check, MoreVertical, ExternalLink, Calendar, Phone, PhoneCall, Sparkles, Navigation, UserCheck, Maximize2, ShieldCheck, BadgeCheck, UploadCloud, Ban, XCircle, AlertTriangle, Database, FileText, Briefcase, Heart, Mail, Globe, Banknote, Layers } from "lucide-react"
 
 import { Skeleton } from "@/components/ui/skeleton"
 import { useToast } from "@/hooks/use-toast"
-import { BusinessActor } from "../lib/types"
+import { BusinessActor, ActorReplacementData, ActorReplacementReason } from "../lib/types"
 import { useSearchParams, useRouter } from "next/navigation"
 import Link from "next/link"
 import { CheckDataIndicator } from "@/components/check-data-indicator"
@@ -36,6 +38,23 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { extractCleanSurveyData } from "@/lib/stats-service"
 import { isActorAttendanceHadir, DaftarHadirRecord } from "@/lib/attendance-utils"
 
+
+const REPLACEMENT_REASONS: ActorReplacementReason[] = [
+  "Meninggal Dunia",
+  "Sakit Berkepanjangan",
+  "Tidak bertempat tinggal di Tanjungpinang lagi",
+];
+
+const RELATIONSHIP_OPTIONS = [
+  "Suami",
+  "Istri",
+  "Anak",
+  "Orang Tua",
+  "Saudara Kandung",
+  "Ahli Waris",
+  "Pengelola Usaha",
+  "Lainnya",
+];
 
 const normalizeGender = (g: string, nik?: string) => {
   const val = (g || "").toLowerCase().trim();
@@ -910,6 +929,18 @@ function ActorDataContent() {
   const [isEditMode, setIsEditMode] = useState(false)
   const [editingBankMode, setEditingBankMode] = useState(false)
   const [editingDriveMode, setEditingDriveMode] = useState(false)
+  const [editingReplaceMode, setEditingReplaceMode] = useState(false)
+  const [isSavingReplacement, setIsSavingReplacement] = useState(false)
+  const [replaceNamaPengganti, setReplaceNamaPengganti] = useState("")
+  const [replaceStatusHubungan, setReplaceStatusHubungan] = useState("")
+  const [replaceStatusHubunganCustom, setReplaceStatusHubunganCustom] = useState("")
+  const [replaceNik, setReplaceNik] = useState("")
+  const [replaceNoKK, setReplaceNoKK] = useState("")
+  const [replaceAlamat, setReplaceAlamat] = useState("")
+  const [replaceUsaha, setReplaceUsaha] = useState("")
+  const [replaceLokasiUsaha, setReplaceLokasiUsaha] = useState("")
+  const [replaceAlasan, setReplaceAlasan] = useState<string>("")
+  const [replaceResetBank, setReplaceResetBank] = useState(false)
   const [isSyncing, setIsSyncing] = useState(false)
   const [showExportDialog, setShowExportDialog] = useState(false)
   const [selectedExportSheets, setSelectedExportSheets] = useState<string[]>([])
@@ -933,6 +964,8 @@ function ActorDataContent() {
         const nik = String(a.nik || "");
         const noKK = String(a.noKK || "");
         const phone = String(a.phone || "").replace(/[^0-9]/g, "");
+        const prevName = String(a.replacementData?.previousData?.fullName || "").toLowerCase();
+        const prevNik = String(a.replacementData?.previousData?.nik || "");
 
         return (
           fullName.includes(lowerQuery) ||
@@ -941,6 +974,8 @@ function ActorDataContent() {
           coord.includes(lowerQuery) ||
           (nik && nik.includes(searchQuery)) ||
           (noKK && noKK.includes(searchQuery)) ||
+          (prevName && prevName.includes(lowerQuery)) ||
+          (prevNik && prevNik.includes(searchQuery)) ||
           (cleanDigits.length >= 3 && phone.includes(cleanDigits))
         );
       }).sort((a: any, b: any) => {
@@ -1597,6 +1632,224 @@ function ActorDataContent() {
     toast({ title: "Tersimpan", description: isVerifiedDinas ? "Data rekening telah disimpan & status diselesaikan (finish)." : "Data rekening telah dikirim." })
     setEditingBankMode(false)
     setViewingActor(null)
+  }
+
+  const openReplaceMode = (actor: BusinessActor) => {
+    setReplaceNamaPengganti("")
+    setReplaceStatusHubungan("")
+    setReplaceStatusHubunganCustom("")
+    setReplaceNik("")
+    setReplaceNoKK("")
+    setReplaceAlamat(actor.address || "")
+    setReplaceUsaha(actor.businessName || "")
+    setReplaceLokasiUsaha(actor.businessLocation || actor.address || "")
+    setReplaceAlasan("")
+    setReplaceResetBank(Boolean(actor.bankNumber))
+    setIsEditMode(false)
+    setEditingBankMode(false)
+    setEditingDriveMode(false)
+    setEditingReplaceMode(true)
+  }
+
+  const handleSaveReplacement = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    if (!database || isMonitoring || isKoordinator || isInspektorat || !viewingActor) return
+
+    const namaPengganti = replaceNamaPengganti.trim().toUpperCase()
+    const statusHubungan = (replaceStatusHubungan === "Lainnya" ? replaceStatusHubunganCustom : replaceStatusHubungan).trim()
+    const nikPengganti = replaceNik.replace(/\D/g, "").trim()
+    const noKKPengganti = replaceNoKK.replace(/\D/g, "").trim()
+    const alamatPengganti = replaceAlamat.trim()
+    const usahaDialihkan = replaceUsaha.trim()
+    const lokasiUsahaPengganti = replaceLokasiUsaha.trim()
+    const alasanPenggantian = replaceAlasan.trim()
+
+    if (!namaPengganti) {
+      toast({ variant: "destructive", title: "Data Belum Lengkap", description: "Nama Pengganti wajib diisi." })
+      return
+    }
+    if (!statusHubungan) {
+      toast({ variant: "destructive", title: "Data Belum Lengkap", description: "Status dengan data sebelumnya wajib diisi." })
+      return
+    }
+    if (nikPengganti.length !== 16) {
+      toast({ variant: "destructive", title: "NIK Tidak Valid", description: "NIK Pengganti harus terdiri dari 16 digit angka." })
+      return
+    }
+    if (noKKPengganti.length !== 16) {
+      toast({ variant: "destructive", title: "Nomor KK Tidak Valid", description: "Nomor KK Pengganti harus terdiri dari 16 digit angka." })
+      return
+    }
+    if (!alamatPengganti) {
+      toast({ variant: "destructive", title: "Data Belum Lengkap", description: "Alamat Pengganti wajib diisi." })
+      return
+    }
+    if (!usahaDialihkan) {
+      toast({ variant: "destructive", title: "Data Belum Lengkap", description: "Usaha yang dialihkan wajib diisi." })
+      return
+    }
+    if (!lokasiUsahaPengganti) {
+      toast({ variant: "destructive", title: "Data Belum Lengkap", description: "Lokasi usaha wajib diisi." })
+      return
+    }
+    if (!alasanPenggantian) {
+      toast({ variant: "destructive", title: "Data Belum Lengkap", description: "Alasan penggantian wajib dipilih." })
+      return
+    }
+
+    setIsSavingReplacement(true)
+    try {
+      const nowIso = new Date().toISOString()
+      const replacedBy = userProfile?.fullName || user?.email || user?.uid || "Petugas"
+
+      const previousData = {
+        fullName: viewingActor.fullName || "",
+        nik: viewingActor.nik || "",
+        noKK: viewingActor.noKK || "",
+        address: viewingActor.address || "",
+        businessName: viewingActor.businessName || "",
+        businessLocation: viewingActor.businessLocation || "",
+        bankName: viewingActor.bankName || "",
+        bankNumber: viewingActor.bankNumber || "",
+        bankOwner: viewingActor.bankOwner || "",
+        gender: viewingActor.gender || "",
+        pob: viewingActor.pob || "",
+        dob: viewingActor.dob || "",
+        pobDob: viewingActor.pobDob || "",
+        status: viewingActor.status,
+      }
+
+      const replacementData: ActorReplacementData = {
+        isReplaced: true,
+        alasanPenggantian,
+        statusHubungan,
+        namaPengganti,
+        nikPengganti,
+        noKKPengganti,
+        alamatPengganti,
+        usahaDialihkan,
+        lokasiUsahaPengganti,
+        replacedAt: nowIso,
+        replacedBy,
+        previousData,
+      }
+
+      const extractedDob = extractDobFromNik(nikPengganti)
+      const extractedGender = normalizeGender("", nikPengganti)
+      const existingHistory = Array.isArray(viewingActor.replacementHistory) ? viewingActor.replacementHistory : []
+      const updatedHistory = [...existingHistory, replacementData]
+
+      const updates: Record<string, any> = {
+        fullName: namaPengganti,
+        nik: nikPengganti,
+        noKK: noKKPengganti,
+        address: alamatPengganti,
+        businessName: usahaDialihkan,
+        businessLocation: lokasiUsahaPengganti,
+        bankOwner: namaPengganti,
+        isReplaced: true,
+        statusPenggantian: "diganti",
+        replacementData,
+        ...(extractedDob ? { dob: extractedDob, pobDob: viewingActor.pob ? `${viewingActor.pob}, ${extractedDob}` : extractedDob } : {}),
+        ...(extractedGender ? { gender: extractedGender } : {}),
+      }
+
+      const shouldResetBank = Boolean(viewingActor.bankNumber && replaceResetBank)
+      if (shouldResetBank) {
+        updates.bankNumber = ""
+        updates.bankName = ""
+        updates.bankOwner = namaPengganti
+        updates.status = "verified_dinas"
+        updates.hasilVerifikasiDinas = "Lolos"
+        updates.berkasDinasVerified = true
+        updates.readyForLPJ = false
+      }
+
+      const serializedUpdates = JSON.parse(JSON.stringify(updates))
+      const multiPathUpdates: Record<string, any> = {}
+      for (const [k, v] of Object.entries(serializedUpdates)) {
+        multiPathUpdates[`businessActors/${viewingActor.id}/${k}`] = v
+        multiPathUpdates[`settings/actors_search/${viewingActor.id}/${k}`] = v
+        multiPathUpdates[`settings/report_index/actors/${viewingActor.id}/${k}`] = v
+      }
+      multiPathUpdates[`businessActors/${viewingActor.id}/replacementHistory`] = JSON.parse(JSON.stringify(updatedHistory))
+
+      if (viewingActor.surveyData) {
+        multiPathUpdates[`businessActors/${viewingActor.id}/surveyData/namaPemilik`] = namaPengganti
+        multiPathUpdates[`businessActors/${viewingActor.id}/surveyData/namaUsaha`] = usahaDialihkan
+        multiPathUpdates[`businessActors/${viewingActor.id}/surveyData/alamatUsaha`] = lokasiUsahaPengganti
+        multiPathUpdates[`businessActors/${viewingActor.id}/surveyData/alamatRumah`] = alamatPengganti
+        multiPathUpdates[`settings/actors_search/${viewingActor.id}/surveyData/namaPemilik`] = namaPengganti
+        multiPathUpdates[`settings/actors_search/${viewingActor.id}/surveyData/namaUsaha`] = usahaDialihkan
+        multiPathUpdates[`settings/actors_search/${viewingActor.id}/surveyData/alamatUsaha`] = lokasiUsahaPengganti
+        multiPathUpdates[`settings/actors_search/${viewingActor.id}/surveyData/alamatRumah`] = alamatPengganti
+      }
+
+      await update(ref(database), multiPathUpdates)
+
+      const updatedActor: BusinessActor = {
+        ...viewingActor,
+        ...serializedUpdates,
+        replacementHistory: updatedHistory,
+        ...(viewingActor.surveyData ? {
+          surveyData: {
+            ...viewingActor.surveyData,
+            namaPemilik: namaPengganti,
+            namaUsaha: usahaDialihkan,
+            alamatUsaha: lokasiUsahaPengganti,
+            alamatRumah: alamatPengganti,
+          }
+        } : {}),
+      }
+
+      try {
+        localStorage.removeItem('simpu_actors_search_cache_v6')
+        localStorage.removeItem('simpu_data_rekening_cache')
+        localStorage.removeItem('simpu_cetak_berkas_cache')
+        localStorage.removeItem('simpu_rekening_bank_cache')
+        localStorage.removeItem('simpu_rekening_stats_summary')
+        localStorage.removeItem('simpu_rekening_bank_stats')
+        window.dispatchEvent(new Event('simpu_cache_invalidated'))
+      } catch {}
+
+      import("@/lib/stats-service").then(({ updateStatsOnStatusChange, updateStatsOnEdit }) => {
+        if (shouldResetBank && viewingActor.status !== 'verified_dinas') {
+          updateStatsOnStatusChange(database, viewingActor, updatedActor, viewingActor).catch(err => console.error(err))
+        } else {
+          updateStatsOnEdit(database, viewingActor, updatedActor).catch(err => console.error(err))
+        }
+      })
+
+      logActivity({
+        query: `PENGGANTIAN STATUS USAHA: ${previousData.fullName} -> ${namaPengganti} (${alasanPenggantian})`,
+        results: "Berhasil",
+        device: getDeviceType(navigator.userAgent),
+        source: 'Web',
+        method: 'DATA PELAKU USAHA',
+        userId: replacedBy
+      })
+
+      setViewingActor(updatedActor)
+      setLocalIndex(prev => prev ? prev.map(a => a.id === viewingActor.id ? { ...a, ...serializedUpdates } : a) : null)
+      setSearchResults(prev => prev ? prev.map(a => a.id === viewingActor.id ? { ...a, ...serializedUpdates } : a) : null)
+      setEditingReplaceMode(false)
+
+      toast({
+        title: "Penggantian Status Usaha Berhasil",
+        description: shouldResetBank
+          ? `Data telah dialihkan ke ${namaPengganti}. Rekening lama dikosongkan dan data siap diinput rekening baru di menu Hasil Verifikasi.`
+          : `Data pelaku usaha & rekening telah dialihkan ke ${namaPengganti}.`
+      })
+    } catch (err: any) {
+      console.error("Gagal menyimpan penggantian status usaha:", err)
+      toast({
+        variant: "destructive",
+        title: "Gagal Menyimpan Penggantian",
+        description: err?.message || "Terjadi kesalahan saat menyimpan data pengganti."
+      })
+    } finally {
+      setIsSavingReplacement(false)
+    }
   }
 
   const handleSaveDrive = (e: React.FormEvent<HTMLFormElement>) => {
@@ -2692,6 +2945,15 @@ function ActorDataContent() {
                                     <span>Hadir</span>
                                   </span>
                                 )}
+                                {actor.isReplaced && (
+                                  <span
+                                    className="inline-flex items-center gap-1 text-[10px] font-black px-2 py-0.5 rounded-lg border shadow-2xs leading-tight shrink-0 bg-indigo-50 text-indigo-700 border-indigo-300 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-700"
+                                    title={`Pengganti dari: ${actor.replacementData?.previousData?.fullName || "-"} (${actor.replacementData?.alasanPenggantian || "-"})`}
+                                  >
+                                    <ArrowRightLeft className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
+                                    <span>Pengganti</span>
+                                  </span>
+                                )}
                               </div>
                             </div>
                           </div>
@@ -2925,6 +3187,15 @@ function ActorDataContent() {
                                     <span>Hadir</span>
                                   </span>
                                 )}
+                                {actor.isReplaced && (
+                                  <span
+                                    className="inline-flex items-center gap-1 text-[10px] font-black px-2 py-0.5 rounded-lg border shadow-2xs leading-tight shrink-0 bg-indigo-50 text-indigo-700 border-indigo-300 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-700"
+                                    title={`Pengganti dari: ${actor.replacementData?.previousData?.fullName || "-"} (${actor.replacementData?.alasanPenggantian || "-"})`}
+                                  >
+                                    <ArrowRightLeft className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
+                                    <span>Pengganti</span>
+                                  </span>
+                                )}
                               </div>
                             </div>
                           </div>
@@ -2986,6 +3257,7 @@ function ActorDataContent() {
                               setIsEditMode(false);
                               setEditingBankMode(false);
                               setEditingDriveMode(false);
+                              setEditingReplaceMode(false);
                               fetchAuxData(actor);
                             }}
                           >
@@ -3019,6 +3291,7 @@ function ActorDataContent() {
                               setIsEditMode(false);
                               setEditingBankMode(false);
                               setEditingDriveMode(true);
+                              setEditingReplaceMode(false);
                               fetchAuxData(actor);
                             }}
                             title={actor.googleDriveLink ? "Buka / Edit Link Google Drive" : "Input Link Google Drive"}
@@ -3286,10 +3559,11 @@ function ActorDataContent() {
           setIsEditMode(false)
           setEditingBankMode(false)
           setEditingDriveMode(false)
+          setEditingReplaceMode(false)
         }
       }}>
         <DialogContent className="w-[96vw] max-w-6xl h-[92vh] max-h-[94vh] p-0 overflow-hidden flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl bg-[#F8FAFC] dark:bg-slate-950 [&>button]:hidden">
-          {viewingActor && !editingBankMode && !editingDriveMode && (() => {
+          {viewingActor && !editingBankMode && !editingDriveMode && !editingReplaceMode && (() => {
             const isFemale = normalizeGender(viewingActor.gender, viewingActor.nik) === 'Perempuan';
             const initials = (viewingActor.fullName || "U")
               .split(" ")
@@ -3469,6 +3743,15 @@ function ActorDataContent() {
                               <span>Hadir di Daftar Hadir</span>
                             </span>
                           )}
+                          {viewingActor.isReplaced && (
+                            <span
+                              className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-600 text-white shadow-2xs"
+                              title={`Menggantikan ${viewingActor.replacementData?.previousData?.fullName || "-"} (${viewingActor.replacementData?.alasanPenggantian || "-"})`}
+                            >
+                              <ArrowRightLeft className="w-3.5 h-3.5" />
+                              <span>Data Pengganti</span>
+                            </span>
+                          )}
                         </div>
 
                         <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400 pt-0.5">
@@ -3497,6 +3780,17 @@ function ActorDataContent() {
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                           <span>{isEditMode ? "Batal Edit" : "Edit Data"}</span>
+                        </button>
+                      )}
+
+                      {!isEditMode && (!isMonitoring && !isKoordinator && !isInspektorat) && (
+                        <button
+                          type="button"
+                          onClick={() => openReplaceMode(viewingActor)}
+                          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition-colors cursor-pointer"
+                        >
+                          <ArrowRightLeft className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                          <span>Penggantian Status Usaha</span>
                         </button>
                       )}
 
@@ -3529,6 +3823,11 @@ function ActorDataContent() {
                             {!isKoordinator && !isInspektorat && (
                               <DropdownMenuItem onClick={() => handlePrintForm(viewingActor)} className="cursor-pointer text-xs font-medium">
                                 <Printer className="w-4 h-4 mr-2 text-slate-500" /> Cetak Formulir Pendaftaran
+                              </DropdownMenuItem>
+                            )}
+                            {!isMonitoring && !isKoordinator && !isInspektorat && (
+                              <DropdownMenuItem onClick={() => openReplaceMode(viewingActor)} className="cursor-pointer text-xs font-medium text-indigo-700">
+                                <ArrowRightLeft className="w-4 h-4 mr-2 text-indigo-600" /> Penggantian Status Usaha
                               </DropdownMenuItem>
                             )}
                             {isAdmin && (viewingActor as any).surveyData && (
@@ -4554,6 +4853,54 @@ function ActorDataContent() {
                             </section>
                           )}
 
+                          {/* ── 4.5. RIWAYAT PENGGANTIAN STATUS USAHA ── */}
+                          {viewingActor.isReplaced && viewingActor.replacementData && (
+                            <section className="bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/80 rounded-xl p-5 sm:p-6 shadow-2xs space-y-4">
+                              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-indigo-200/70 dark:border-indigo-800/60">
+                                <div className="flex items-center gap-2">
+                                  <ArrowRightLeft className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                                  <h4 className="text-base font-bold text-indigo-950 dark:text-indigo-100">
+                                    Informasi Penggantian Status Usaha
+                                  </h4>
+                                </div>
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-600 text-white">
+                                  {viewingActor.replacementData.alasanPenggantian}
+                                </span>
+                              </div>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-4">
+                                <CleanField label="Nama Pengganti (Aktif)" value={viewingActor.replacementData.namaPengganti} />
+                                <CleanField label="Status Dengan Data Sebelumnya" value={viewingActor.replacementData.statusHubungan} />
+                                <CleanField label="Alasan Penggantian" value={viewingActor.replacementData.alasanPenggantian} />
+                                <CleanField label="NIK Pengganti" value={viewingActor.replacementData.nikPengganti} isMono isCopyable />
+                                <CleanField label="Nomor KK Pengganti" value={viewingActor.replacementData.noKKPengganti} isMono isCopyable />
+                                <CleanField label="Alamat Pengganti" value={viewingActor.replacementData.alamatPengganti} />
+                                <CleanField label="Usaha yang Dialihkan" value={viewingActor.replacementData.usahaDialihkan} />
+                                <CleanField label="Lokasi Usaha" value={viewingActor.replacementData.lokasiUsahaPengganti} />
+                                <CleanField
+                                  label="Diproses Pada / Oleh"
+                                  value={`${viewingActor.replacementData.replacedAt ? formatDateTimeIndo(viewingActor.replacementData.replacedAt) : "-"} • ${viewingActor.replacementData.replacedBy || "-"}`}
+                                />
+                              </div>
+                              {viewingActor.replacementData.previousData && (
+                                <div className="mt-2 pt-3 border-t border-indigo-200/70 dark:border-indigo-800/60">
+                                  <p className="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 mb-2">
+                                    Arsip Data Pelaku Usaha Sebelumnya
+                                  </p>
+                                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-2 text-xs bg-white/80 dark:bg-slate-900/70 rounded-lg p-3.5 border border-indigo-100 dark:border-indigo-900/60">
+                                    <div><span className="text-slate-400 block">Nama Sebelumnya</span><span className="font-bold text-slate-800 dark:text-slate-200 uppercase">{viewingActor.replacementData.previousData.fullName || "-"}</span></div>
+                                    <div><span className="text-slate-400 block">NIK Sebelumnya</span><span className="font-mono font-bold text-slate-700 dark:text-slate-300">{viewingActor.replacementData.previousData.nik || "-"}</span></div>
+                                    <div><span className="text-slate-400 block">No. KK Sebelumnya</span><span className="font-mono text-slate-700 dark:text-slate-300">{viewingActor.replacementData.previousData.noKK || "-"}</span></div>
+                                    <div><span className="text-slate-400 block">Alamat Sebelumnya</span><span className="text-slate-700 dark:text-slate-300">{viewingActor.replacementData.previousData.address || "-"}</span></div>
+                                    <div><span className="text-slate-400 block">Usaha Sebelumnya</span><span className="text-slate-700 dark:text-slate-300 uppercase">{viewingActor.replacementData.previousData.businessName || "-"}</span></div>
+                                    {viewingActor.replacementData.previousData.bankNumber && (
+                                      <div><span className="text-slate-400 block">Rekening Sebelumnya</span><span className="font-mono text-slate-700 dark:text-slate-300">{viewingActor.replacementData.previousData.bankName || "BANK"} • {viewingActor.replacementData.previousData.bankNumber} (a.n. {viewingActor.replacementData.previousData.bankOwner || viewingActor.replacementData.previousData.fullName})</span></div>
+                                    )}
+                                  </div>
+                                </div>
+                              )}
+                            </section>
+                          )}
+
                           {/* ── 5. DATA REKENING ── */}
                           {hasRekeningGroup && (
                             <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6 shadow-2xs">
@@ -4718,11 +5065,17 @@ function ActorDataContent() {
                     <div className="flex items-start justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
                       <div className="space-y-1">
                         <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-500">
-                          <User className="w-3.5 h-3.5" /> Detail Pelaku Usaha
+                          <User className="w-3.5 h-3.5" /> Detail Pelaku Usaha {viewingActor.isReplaced ? "(Pengganti)" : ""}
                         </span>
                         <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100 uppercase tracking-tight leading-snug">
                           {viewingActor.fullName}
                         </h3>
+                        {viewingActor.isReplaced && viewingActor.replacementData && (
+                          <p className="text-[11px] font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 rounded-md px-2 py-0.5 inline-flex items-center gap-1">
+                            <ArrowRightLeft className="w-3 h-3" />
+                            Menggantikan {viewingActor.replacementData.previousData?.fullName || "-"} ({viewingActor.replacementData.statusHubungan})
+                          </p>
+                        )}
                         <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs">
                           <span className="font-mono font-bold px-2 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200">
                             NIK: {viewingActor.nik || "-"}
@@ -4801,7 +5154,7 @@ function ActorDataContent() {
 
                 {/* ── KOLOM KANAN: FORM INPUT REKENING ── */}
                 <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 shadow-sm flex flex-col justify-between">
-                  <form onSubmit={handleSaveBank} className="h-full flex flex-col justify-between space-y-4">
+                  <form key={`bank-form-${viewingActor.id}-${viewingActor.fullName}`} onSubmit={handleSaveBank} className="h-full flex flex-col justify-between space-y-4">
                     <div className="space-y-4">
                       <div className="border-b border-slate-100 dark:border-slate-800 pb-2">
                         <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-500">
@@ -4860,7 +5213,7 @@ function ActorDataContent() {
                           </Label>
                           <Input
                             name="bankOwner"
-                            defaultValue={viewingActor.bankOwner || viewingActor.fullName}
+                            defaultValue={viewingActor.isReplaced ? (viewingActor.replacementData?.namaPengganti || viewingActor.fullName) : (viewingActor.bankOwner || viewingActor.fullName)}
                             className="h-11 font-bold uppercase text-sm bg-slate-50/50 dark:bg-slate-900 border-slate-300 dark:border-slate-700 focus-visible:border-amber-500 rounded-xl px-3.5"
                             placeholder="Contoh: AGUS SURIYADI"
                             required
@@ -4907,6 +5260,285 @@ function ActorDataContent() {
                   <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold"><Save className="w-4 h-4 mr-2" /> Simpan Link Drive</Button>
                 </div>
               </form>
+            </div>
+          )}
+
+          {viewingActor && editingReplaceMode && (
+            <div className="flex flex-col gap-4 p-4 sm:p-6 overflow-y-auto max-h-[92vh]">
+              <div className="border-b border-indigo-200/80 dark:border-indigo-900/60 pb-3 flex flex-wrap justify-between items-center gap-2">
+                <div>
+                  <DialogTitle className="text-lg sm:text-xl font-black text-indigo-700 dark:text-indigo-400 flex items-center gap-2 uppercase">
+                    <ArrowRightLeft className="w-5 h-5" /> Penggantian Status Usaha
+                  </DialogTitle>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    Alihkan data pelaku usaha, data rekening, dan hasil verifikasi ke pihak pengganti yang sah.
+                  </p>
+                </div>
+                <Button variant="ghost" size="sm" onClick={() => setEditingReplaceMode(false)} className="cursor-pointer">
+                  <ArrowLeft className="w-4 h-4 mr-1.5" /> Batal
+                </Button>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                {/* ── KOLOM KIRI: RINGKASAN DATA SEBELUMNYA ── */}
+                <div className="lg:col-span-4 bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-2xs">
+                  <div className="border-b border-slate-200 dark:border-slate-800 pb-2.5">
+                    <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      <History className="w-3.5 h-3.5" /> Data Pelaku Usaha Sebelumnya
+                    </span>
+                    <h3 className="text-base font-black text-slate-900 dark:text-white uppercase mt-1 leading-snug">
+                      {viewingActor.fullName}
+                    </h3>
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300">
+                        NIK: {viewingActor.nik || "-"}
+                      </span>
+                      <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400">
+                        KK: {viewingActor.noKK || "-"}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2.5 text-xs">
+                    <div className="bg-white dark:bg-slate-800/80 p-3 rounded-xl border border-slate-200/80 dark:border-slate-700/60">
+                      <p className="text-[10px] font-bold uppercase text-slate-400">Alamat Sebelumnya</p>
+                      <p className="font-medium text-slate-800 dark:text-slate-200 mt-0.5 leading-relaxed">
+                        {viewingActor.address || "-"}
+                      </p>
+                    </div>
+                    <div className="bg-white dark:bg-slate-800/80 p-3 rounded-xl border border-slate-200/80 dark:border-slate-700/60">
+                      <p className="text-[10px] font-bold uppercase text-slate-400">Usaha & Lokasi</p>
+                      <p className="font-black text-slate-900 dark:text-white uppercase mt-0.5">
+                        {viewingActor.businessName || "-"}
+                      </p>
+                      <p className="text-slate-600 dark:text-slate-400 mt-0.5">
+                        {viewingActor.businessLocation || viewingActor.address || "-"}
+                      </p>
+                    </div>
+                    {viewingActor.bankNumber && (
+                      <div className="bg-amber-50/80 dark:bg-amber-950/30 p-3 rounded-xl border border-amber-200 dark:border-amber-800/60">
+                        <p className="text-[10px] font-bold uppercase text-amber-700 dark:text-amber-400">Rekening Saat Ini</p>
+                        <p className="font-mono font-black text-slate-900 dark:text-white mt-0.5">
+                          {viewingActor.bankName || "BANK"} • {viewingActor.bankNumber}
+                        </p>
+                        <p className="text-slate-600 dark:text-slate-300 uppercase font-semibold">
+                          a.n. {viewingActor.bankOwner || viewingActor.fullName}
+                        </p>
+                      </div>
+                    )}
+                    <div className="bg-indigo-50/80 dark:bg-indigo-950/30 p-3 rounded-xl border border-indigo-200 dark:border-indigo-800/70 text-[11px] text-indigo-800 dark:text-indigo-200 leading-relaxed">
+                      <strong>Catatan Arsip:</strong> Data pelaku usaha sebelumnya akan tetap tersimpan otomatis di riwayat penggantian sebagai arsip audit.
+                    </div>
+                  </div>
+                </div>
+
+                {/* ── KOLOM KANAN: FORM ISIAN PENGGANTI ── */}
+                <form onSubmit={handleSaveReplacement} className="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 shadow-2xs">
+                  <div className="border-b border-slate-100 dark:border-slate-800 pb-2.5">
+                    <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                      <UserCheck className="w-3.5 h-3.5" /> Formulir Data Pengganti
+                    </span>
+                    <h4 className="text-sm font-black text-slate-900 dark:text-white uppercase mt-0.5">
+                      Lengkapi Seluruh Daftar Isian Pengganti
+                    </h4>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {/* 1. Alasan Penggantian */}
+                    <div className="space-y-1.5 sm:col-span-2">
+                      <Label className="text-xs font-bold uppercase text-slate-700 dark:text-slate-300">
+                        Alasan Penggantian <span className="text-rose-500">*</span>
+                      </Label>
+                      <Select value={replaceAlasan} onValueChange={setReplaceAlasan} required>
+                        <SelectTrigger className="h-11 font-semibold bg-slate-50/60 dark:bg-slate-800/60 border-slate-300 dark:border-slate-700">
+                          <SelectValue placeholder="Pilih alasan penggantian pelaku usaha..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {REPLACEMENT_REASONS.map((reason) => (
+                            <SelectItem key={reason} value={reason}>
+                              {reason}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    {/* 2. Nama Pengganti */}
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-bold uppercase text-slate-700 dark:text-slate-300">
+                        Nama Pengganti <span className="text-rose-500">*</span>
+                      </Label>
+                      <Input
+                        value={replaceNamaPengganti}
+                        onChange={(e) => setReplaceNamaPengganti(e.target.value)}
+                        placeholder="Contoh: SITI RAHMAWATI"
+                        className="h-11 font-bold uppercase bg-slate-50/60 dark:bg-slate-800/60 border-slate-300 dark:border-slate-700"
+                        required
+                      />
+                    </div>
+
+                    {/* 3. Status Dengan Data Sebelumnya */}
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-bold uppercase text-slate-700 dark:text-slate-300">
+                        Status Dengan Data Sebelumnya <span className="text-rose-500">*</span>
+                      </Label>
+                      <Select value={replaceStatusHubungan} onValueChange={setReplaceStatusHubungan} required>
+                        <SelectTrigger className="h-11 font-semibold bg-slate-50/60 dark:bg-slate-800/60 border-slate-300 dark:border-slate-700">
+                          <SelectValue placeholder="Pilih hubungan / status..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {RELATIONSHIP_OPTIONS.map((opt) => (
+                            <SelectItem key={opt} value={opt}>
+                              {opt}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    {replaceStatusHubungan === "Lainnya" && (
+                      <div className="space-y-1.5 sm:col-span-2">
+                        <Label className="text-xs font-bold uppercase text-slate-700 dark:text-slate-300">
+                          Keterangan Status Hubungan Lainnya <span className="text-rose-500">*</span>
+                        </Label>
+                        <Input
+                          value={replaceStatusHubunganCustom}
+                          onChange={(e) => setReplaceStatusHubunganCustom(e.target.value)}
+                          placeholder="Tuliskan status hubungan dengan pelaku usaha sebelumnya..."
+                          className="h-11 bg-slate-50/60 dark:bg-slate-800/60 border-slate-300 dark:border-slate-700"
+                          required
+                        />
+                      </div>
+                    )}
+
+                    {/* 4. NIK */}
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-bold uppercase text-slate-700 dark:text-slate-300">
+                        NIK <span className="text-rose-500">*</span>
+                      </Label>
+                      <Input
+                        value={replaceNik}
+                        onChange={(e) => setReplaceNik(e.target.value.replace(/\D/g, "").slice(0, 16))}
+                        placeholder="16 digit NIK pengganti"
+                        className="h-11 font-mono font-bold tracking-wider bg-slate-50/60 dark:bg-slate-800/60 border-slate-300 dark:border-slate-700"
+                        maxLength={16}
+                        inputMode="numeric"
+                        required
+                      />
+                      {replaceNik.length === 16 && (
+                        <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">
+                          Terdeteksi: {normalizeGender("", replaceNik) || "-"} {extractDobFromNik(replaceNik) ? `• Lahir: ${extractDobFromNik(replaceNik)}` : ""}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* 5. Nomor KK */}
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-bold uppercase text-slate-700 dark:text-slate-300">
+                        Nomor KK <span className="text-rose-500">*</span>
+                      </Label>
+                      <Input
+                        value={replaceNoKK}
+                        onChange={(e) => setReplaceNoKK(e.target.value.replace(/\D/g, "").slice(0, 16))}
+                        placeholder="16 digit Nomor KK pengganti"
+                        className="h-11 font-mono font-bold tracking-wider bg-slate-50/60 dark:bg-slate-800/60 border-slate-300 dark:border-slate-700"
+                        maxLength={16}
+                        inputMode="numeric"
+                        required
+                      />
+                    </div>
+
+                    {/* 6. Alamat */}
+                    <div className="space-y-1.5 sm:col-span-2">
+                      <Label className="text-xs font-bold uppercase text-slate-700 dark:text-slate-300">
+                        Alamat <span className="text-rose-500">*</span>
+                      </Label>
+                      <Textarea
+                        value={replaceAlamat}
+                        onChange={(e) => setReplaceAlamat(e.target.value)}
+                        placeholder="Alamat lengkap domisili pengganti..."
+                        className="min-h-[76px] bg-slate-50/60 dark:bg-slate-800/60 border-slate-300 dark:border-slate-700"
+                        required
+                      />
+                    </div>
+
+                    {/* 7. Usaha yang Dialihkan */}
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-bold uppercase text-slate-700 dark:text-slate-300">
+                        Usaha yang Dialihkan <span className="text-rose-500">*</span>
+                      </Label>
+                      <Input
+                        value={replaceUsaha}
+                        onChange={(e) => setReplaceUsaha(e.target.value)}
+                        placeholder="Nama / jenis usaha yang dialihkan"
+                        className="h-11 font-semibold bg-slate-50/60 dark:bg-slate-800/60 border-slate-300 dark:border-slate-700"
+                        required
+                      />
+                    </div>
+
+                    {/* 8. Lokasi Usaha */}
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-bold uppercase text-slate-700 dark:text-slate-300">
+                        Lokasi Usaha <span className="text-rose-500">*</span>
+                      </Label>
+                      <Input
+                        value={replaceLokasiUsaha}
+                        onChange={(e) => setReplaceLokasiUsaha(e.target.value)}
+                        placeholder="Alamat / lokasi tempat usaha"
+                        className="h-11 bg-slate-50/60 dark:bg-slate-800/60 border-slate-300 dark:border-slate-700"
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  {viewingActor.bankNumber && (
+                    <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/70 flex items-start gap-3">
+                      <Checkbox
+                        id="replaceResetBank"
+                        checked={replaceResetBank}
+                        onCheckedChange={(checked) => setReplaceResetBank(checked === true)}
+                        className="mt-0.5"
+                      />
+                      <div className="space-y-0.5">
+                        <label htmlFor="replaceResetBank" className="text-xs font-bold text-amber-900 dark:text-amber-200 cursor-pointer block">
+                          Kosongkan rekening lama & kirim ke menu Hasil Verifikasi
+                        </label>
+                        <p className="text-[11px] text-amber-800/90 dark:text-amber-300/90 leading-relaxed">
+                          Jika dicentang, nomor rekening lama ({viewingActor.bankName || "BANK"} • {viewingActor.bankNumber}) akan dikosongkan sehingga petugas dapat menginput nomor rekening baru atas nama pengganti di menu <strong>Hasil Verifikasi</strong>.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/60 text-xs text-indigo-800 dark:text-indigo-200 leading-relaxed flex items-start gap-2">
+                    <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-indigo-600 dark:text-indigo-400" />
+                    <div>
+                      Setelah disimpan, data yang tampil di menu <strong>Data Rekening</strong>, <strong>Rekening Bank</strong>, dan <strong>Hasil Verifikasi</strong> akan otomatis menggunakan data pengganti{replaceNamaPengganti.trim() ? ` (${replaceNamaPengganti.trim().toUpperCase()})` : ""}, serta penginputan rekening akan atas nama pengganti.
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                    <Button type="button" variant="ghost" onClick={() => setEditingReplaceMode(false)} disabled={isSavingReplacement}>
+                      Batal
+                    </Button>
+                    <Button
+                      type="submit"
+                      disabled={isSavingReplacement}
+                      className="min-w-[200px] bg-indigo-600 hover:bg-indigo-700 text-white font-bold h-11"
+                    >
+                      {isSavingReplacement ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin mr-2" /> Menyimpan...
+                        </>
+                      ) : (
+                        <>
+                          <Save className="w-4 h-4 mr-2" /> Simpan Penggantian Usaha
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                </form>
+              </div>
             </div>
           )}
         </DialogContent>

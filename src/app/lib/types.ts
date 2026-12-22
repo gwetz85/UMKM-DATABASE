@@ -35,6 +35,43 @@ export interface SurveyDinasData {
   tandaTanganPelakuUsaha?: string;
 }
 
+export type ActorReplacementReason =
+  | 'Meninggal Dunia'
+  | 'Sakit Berkepanjangan'
+  | 'Tidak bertempat tinggal di Tanjungpinang lagi';
+
+export interface ActorReplacementPreviousData {
+  fullName: string;
+  nik: string;
+  noKK: string;
+  address: string;
+  businessName: string;
+  businessLocation: string;
+  bankName?: string;
+  bankNumber?: string;
+  bankOwner?: string;
+  gender?: string;
+  pob?: string;
+  dob?: string;
+  pobDob?: string;
+  status?: BusinessActorStatus;
+}
+
+export interface ActorReplacementData {
+  isReplaced: boolean;
+  alasanPenggantian: ActorReplacementReason | string;
+  statusHubungan: string;
+  namaPengganti: string;
+  nikPengganti: string;
+  noKKPengganti: string;
+  alamatPengganti: string;
+  usahaDialihkan: string;
+  lokasiUsahaPengganti: string;
+  replacedAt: string;
+  replacedBy: string;
+  previousData: ActorReplacementPreviousData;
+}
+
 export interface BusinessActor {
   id: string;
   hasSurveyPhoto?: boolean;
@@ -131,6 +168,10 @@ export interface BusinessActor {
   attendanceNoAbsen?: string | null;
   attendanceSchedule?: string | null;
   attendanceDate?: string | null;
+  isReplaced?: boolean;
+  statusPenggantian?: 'diganti' | string;
+  replacementData?: ActorReplacementData;
+  replacementHistory?: ActorReplacementData[];
 }
 
 export interface PejabatItem {

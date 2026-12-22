@@ -28,6 +28,7 @@ import {
   MessageCircle,
   RotateCcw,
   ArrowLeft,
+  ArrowRightLeft,
   FileSpreadsheet,
   RefreshCw,
   Clock,
@@ -340,7 +341,9 @@ function HasilVerifikasiContent() {
       (a.nik || "").includes(lower) ||
       (a.businessName || "").toLowerCase().includes(lower) ||
       (a.coordinator || "").toLowerCase().includes(lower) ||
-      (a.kelurahan || "").toLowerCase().includes(lower)
+      (a.kelurahan || "").toLowerCase().includes(lower) ||
+      (a.replacementData?.previousData?.fullName || "").toLowerCase().includes(lower) ||
+      (a.replacementData?.previousData?.nik || "").includes(lower)
     ) : actors
 
     return [...list].filter(Boolean).sort((a, b) => {
@@ -508,19 +511,32 @@ function HasilVerifikasiContent() {
     setIsSubmittingBank(true)
     try {
       const formData = new FormData(e.currentTarget)
+      const submittedOwner = String(formData.get('bankOwner') || '').trim().toUpperCase()
       const updates = {
         status: 'finish' as const,
         readyForLPJ: false,
-        bankName: formData.get('bankName') as string,
-        bankNumber: formData.get('bankNumber') as string,
-        bankOwner: formData.get('bankOwner') as string,
+        bankName: String(formData.get('bankName') || '').trim().toUpperCase(),
+        bankNumber: String(formData.get('bankNumber') || '').trim(),
+        bankOwner: submittedOwner || String(inputtingBankActor.fullName || '').trim().toUpperCase(),
       }
 
       const actorRef = ref(database, `businessActors/${inputtingBankActor.id}`)
       updateDocumentNonBlocking(actorRef, updates)
+      updateDocumentNonBlocking(ref(database, `settings/actors_search/${inputtingBankActor.id}`), updates)
+      updateDocumentNonBlocking(ref(database, `settings/report_index/actors/${inputtingBankActor.id}`), updates)
 
       // Optimistically update local index for 0ms UI feedback
       setLocalIndex(prev => prev ? prev.map(a => (a && a.id === inputtingBankActor.id) ? { ...a, ...updates } : a) : null)
+
+      try {
+        localStorage.removeItem('simpu_actors_search_cache_v6')
+        localStorage.removeItem('simpu_data_rekening_cache')
+        localStorage.removeItem('simpu_cetak_berkas_cache')
+        localStorage.removeItem('simpu_rekening_bank_cache')
+        localStorage.removeItem('simpu_rekening_stats_summary')
+        localStorage.removeItem('simpu_rekening_bank_stats')
+        window.dispatchEvent(new Event('simpu_cache_invalidated'))
+      } catch {}
 
       // Update global stats (Tahap 3 -> Tahap 4 / Selesai)
       import("@/lib/stats-service").then(({ updateStatsOnStatusChange }) => {
@@ -1107,10 +1123,21 @@ function HasilVerifikasiContent() {
                           </div>
 
                           {/* Keputusan Badge */}
-                          <span className="inline-flex items-center gap-1 text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider border shadow-2xs bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800 shrink-0">
-                            <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-                            <span>LOLOS</span>
-                          </span>
+                          <div className="flex flex-col items-end gap-1 shrink-0">
+                            <span className="inline-flex items-center gap-1 text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider border shadow-2xs bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800 shrink-0">
+                              <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                              <span>LOLOS</span>
+                            </span>
+                            {actor.isReplaced && (
+                              <span
+                                className="inline-flex items-center gap-1 text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider border bg-indigo-50 text-indigo-700 border-indigo-300 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-700"
+                                title={`Pengganti dari: ${actor.replacementData?.previousData?.fullName || "-"} (${actor.replacementData?.alasanPenggantian || "-"})`}
+                              >
+                                <ArrowRightLeft className="w-2.5 h-2.5" />
+                                <span>PENGGANTI</span>
+                              </span>
+                            )}
+                          </div>
                         </div>
 
                         {/* Middle Container: Informasi Usaha */}
@@ -1488,6 +1515,38 @@ function HasilVerifikasiContent() {
                       </p>
                     </div>
                   </section>
+
+                  {/* INFORMASI PENGGANTIAN STATUS USAHA (JIKA DIGANTI) */}
+                  {viewingActor.isReplaced && viewingActor.replacementData && (
+                    <section className="rounded-2xl border-2 border-indigo-200 dark:border-indigo-800/80 bg-indigo-50/70 dark:bg-indigo-950/30 p-4 sm:p-5 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-indigo-200/70 dark:border-indigo-800/60">
+                        <div className="flex items-center gap-2 text-indigo-900 dark:text-indigo-100 font-black text-xs uppercase tracking-wider">
+                          <ArrowRightLeft className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                          <span>Data Pengganti (Pengalihan Status Usaha)</span>
+                        </div>
+                        <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-indigo-600 text-white uppercase">
+                          {viewingActor.replacementData.alasanPenggantian}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+                        <div className="bg-white/85 dark:bg-slate-900/70 rounded-xl p-2.5 border border-indigo-100 dark:border-indigo-900/60">
+                          <span className="text-[10px] font-bold uppercase text-slate-400 block">Nama Pengganti</span>
+                          <span className="font-black text-slate-900 dark:text-white uppercase">{viewingActor.replacementData.namaPengganti || viewingActor.fullName}</span>
+                        </div>
+                        <div className="bg-white/85 dark:bg-slate-900/70 rounded-xl p-2.5 border border-indigo-100 dark:border-indigo-900/60">
+                          <span className="text-[10px] font-bold uppercase text-slate-400 block">Status dgn Data Sebelumnya</span>
+                          <span className="font-bold text-slate-800 dark:text-slate-200">{viewingActor.replacementData.statusHubungan || "-"}</span>
+                        </div>
+                        <div className="bg-white/85 dark:bg-slate-900/70 rounded-xl p-2.5 border border-indigo-100 dark:border-indigo-900/60">
+                          <span className="text-[10px] font-bold uppercase text-slate-400 block">Menggantikan</span>
+                          <span className="font-bold text-slate-700 dark:text-slate-300 uppercase">{viewingActor.replacementData.previousData?.fullName || "-"}</span>
+                          {viewingActor.replacementData.previousData?.nik && (
+                            <span className="block font-mono text-[10px] text-slate-500">NIK: {viewingActor.replacementData.previousData.nik}</span>
+                          )}
+                        </div>
+                      </div>
+                    </section>
+                  )}
 
                   {/* INFORMASI PRIBADI & IDENTITAS */}
                   <section className="space-y-3">
@@ -2226,7 +2285,7 @@ function HasilVerifikasiContent() {
       <Dialog open={!!inputtingBankActor} onOpenChange={(open) => !open && setInputtingBankActor(null)}>
         <DialogContent className="max-w-4xl max-h-[92vh] overflow-y-auto p-4 sm:p-6">
           {inputtingBankActor && (
-            <form onSubmit={handleInputBank} className="space-y-5">
+            <form key={`input-bank-${inputtingBankActor.id}-${inputtingBankActor.fullName}`} onSubmit={handleInputBank} className="space-y-5">
               <DialogHeader>
                 <DialogTitle className="text-xl font-black text-amber-600 uppercase flex items-center gap-2">
                   <CreditCard className="w-5 h-5 text-amber-600" /> Input Rekening & Penyaluran
@@ -2244,11 +2303,21 @@ function HasilVerifikasiContent() {
                     <div className="flex items-start justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
                       <div className="space-y-1">
                         <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-500">
-                          <User className="w-3.5 h-3.5" /> Detail Pelaku Usaha
+                          <User className="w-3.5 h-3.5" /> Detail Pelaku Usaha {inputtingBankActor.isReplaced ? "(Data Pengganti)" : ""}
                         </span>
                         <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100 uppercase tracking-tight leading-snug">
                           {inputtingBankActor.fullName}
                         </h3>
+                        {inputtingBankActor.isReplaced && inputtingBankActor.replacementData && (
+                          <div className="mt-1.5 p-2 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 text-[11px] text-indigo-800 dark:text-indigo-200 space-y-0.5">
+                            <p className="font-black uppercase inline-flex items-center gap-1">
+                              <ArrowRightLeft className="w-3 h-3" /> Pengganti ({inputtingBankActor.replacementData.alasanPenggantian})
+                            </p>
+                            <p>
+                              Hubungan: <strong>{inputtingBankActor.replacementData.statusHubungan}</strong> • Menggantikan: <strong className="uppercase">{inputtingBankActor.replacementData.previousData?.fullName || "-"}</strong>
+                            </p>
+                          </div>
+                        )}
                         <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs">
                           <span className="font-mono font-bold px-2 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200">
                             NIK: {inputtingBankActor.nik || "-"}
@@ -2389,11 +2458,16 @@ function HasilVerifikasiContent() {
                         </Label>
                         <Input
                           name="bankOwner"
-                          defaultValue={inputtingBankActor.bankOwner || inputtingBankActor.fullName}
+                          defaultValue={inputtingBankActor.isReplaced ? (inputtingBankActor.replacementData?.namaPengganti || inputtingBankActor.fullName) : (inputtingBankActor.bankOwner || inputtingBankActor.fullName)}
                           placeholder="Cth: BUDI SANTOSO"
                           className="h-11 font-bold uppercase text-sm bg-slate-50/50 dark:bg-slate-900 border-slate-300 dark:border-slate-700 focus-visible:border-amber-500 rounded-xl px-3.5"
                           required
                         />
+                        {inputtingBankActor.isReplaced && (
+                          <p className="text-[11px] font-bold text-indigo-700 dark:text-indigo-300">
+                            Wajib diisi atas nama pihak pengganti ({inputtingBankActor.replacementData?.namaPengganti || inputtingBankActor.fullName}).
+                          </p>
+                        )}
                       </div>
                     </div>
 

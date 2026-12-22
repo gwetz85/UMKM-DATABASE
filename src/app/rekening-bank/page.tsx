@@ -7,7 +7,7 @@ import { logActivity, getDeviceType } from "@/lib/logger"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Input } from "@/components/ui/input"
-import { Loader2, Search, CreditCard, Building2, User, MapPin, ChevronRight, Printer, Send, CheckCircle2, FileSpreadsheet, MessageCircle } from "lucide-react"
+import { Loader2, Search, CreditCard, Building2, User, MapPin, ChevronRight, Printer, Send, CheckCircle2, FileSpreadsheet, MessageCircle, ArrowRightLeft } from "lucide-react"
 import { BusinessActor } from "../lib/types"
 import { useSearchParams, useRouter } from "next/navigation"
 import { Suspense } from "react"
@@ -142,6 +142,28 @@ function RekeningBankContent() {
         }
       }).catch(console.error).finally(() => setIsSearchLoading(false))
     })
+  }, [database])
+
+  useEffect(() => {
+    if (!database) return
+    const handleInvalidation = () => {
+      try { localStorage.removeItem('simpu_rekening_bank_cache') } catch {}
+      import("firebase/database").then(({ ref, get }) => {
+        get(ref(database, 'settings/actors_search')).then(snap => {
+          if (snap.exists() && snap.val()) {
+            const val = snap.val() || {}
+            const list: BusinessActor[] = Object.entries(val).map(([id, item]: [string, any]) => ({
+              ...item,
+              id,
+            })).filter((a: any) => a.status === 'finish')
+            setSearchIndexData(list)
+            try { localStorage.setItem('simpu_rekening_bank_cache', JSON.stringify(list)) } catch {}
+          }
+        }).catch(() => {})
+      })
+    }
+    window.addEventListener('simpu_cache_invalidated', handleInvalidation)
+    return () => window.removeEventListener('simpu_cache_invalidated', handleInvalidation)
   }, [database])
 
   const shouldFetchMaster = Boolean(!searchIndexData || searchIndexData.length === 0)
@@ -722,8 +744,17 @@ function RekeningBankContent() {
                                 {index + 1}
                               </span>
                               <div>
-                                <h4 className="font-bold text-sm text-slate-800 dark:text-slate-200 uppercase leading-tight">
-                                  {actor.fullName}
+                                <h4 className="font-bold text-sm text-slate-800 dark:text-slate-200 uppercase leading-tight flex items-center gap-1.5 flex-wrap">
+                                  <span>{actor.fullName}</span>
+                                  {actor.isReplaced && (
+                                    <Badge
+                                      variant="outline"
+                                      className="h-4 text-[8px] font-black uppercase text-indigo-700 bg-indigo-50 border-indigo-200 gap-0.5"
+                                      title={`Pengganti dari: ${actor.replacementData?.previousData?.fullName || "-"} (${actor.replacementData?.alasanPenggantian || "-"})`}
+                                    >
+                                      <ArrowRightLeft className="w-2.5 h-2.5" /> PENGGANTI
+                                    </Badge>
+                                  )}
                                 </h4>
                                 <p className="text-[11px] text-muted-foreground uppercase font-medium">
                                   {actor.businessName || "-"}
@@ -813,9 +844,20 @@ function RekeningBankContent() {
                               <TableCell className="print:border-r-2 print:border-black pl-4">
                                 <div className="flex items-center justify-between gap-4">
                                   <div className="flex flex-col gap-0.5">
-                                    <span className="font-bold text-slate-800 uppercase text-sm leading-tight print:text-black">
-                                      {actor.fullName}
-                                    </span>
+                                    <div className="flex items-center gap-1.5 flex-wrap">
+                                      <span className="font-bold text-slate-800 uppercase text-sm leading-tight print:text-black">
+                                        {actor.fullName}
+                                      </span>
+                                      {actor.isReplaced && (
+                                        <Badge
+                                          variant="outline"
+                                          className="h-4 text-[8px] font-black uppercase text-indigo-700 bg-indigo-50 border-indigo-200 gap-0.5 print:hidden"
+                                          title={`Pengganti dari: ${actor.replacementData?.previousData?.fullName || "-"} (${actor.replacementData?.alasanPenggantian || "-"})`}
+                                        >
+                                          <ArrowRightLeft className="w-2.5 h-2.5" /> PENGGANTI
+                                        </Badge>
+                                      )}
+                                    </div>
                                     <span className="text-[10px] font-bold text-muted-foreground uppercase print:hidden">{actor.businessName}</span>
                                   </div>
                                   {actor.readyForLPJ && (
