@@ -2857,6 +2857,34 @@ function ActorDataContent() {
                           <Users className="w-28 h-28 stroke-[1.5]" />
                         </div>
 
+                        {/* Data Sebelumnya Banner (Full-Width di Atas Nama Pengganti) */}
+                        {actor.isReplaced && actor.replacementData?.previousData && (
+                          <div className="relative z-10 mb-3 px-3 py-2 rounded-xl bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200/90 dark:border-amber-800/70 space-y-1">
+                            <div className="flex items-center justify-between gap-2 flex-wrap">
+                              <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                                <History className="w-3 h-3" />
+                                Data Sebelumnya
+                              </span>
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200">
+                                {actor.replacementData.alasanPenggantian}
+                              </span>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
+                              <span className="font-bold text-slate-700 dark:text-slate-200 uppercase line-through decoration-amber-500/70">
+                                {actor.replacementData.previousData.fullName || "-"}
+                              </span>
+                              {actor.replacementData.previousData.nik && (
+                                <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                                  NIK: {actor.replacementData.previousData.nik}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-[10px] font-bold text-indigo-700 dark:text-indigo-300">
+                              ↓ Digantikan oleh ({actor.replacementData.statusHubungan || "-"})
+                            </p>
+                          </div>
+                        )}
+
                         {/* Top Section */}
                         <div className="relative z-10 flex items-start justify-between gap-3">
                           <div className="flex items-start gap-3 min-w-0 flex-1">
@@ -2867,29 +2895,6 @@ function ActorDataContent() {
                               {globalIndexMap.get(actor.id) || index + 1}
                             </span>
                             <div className="min-w-0 flex-1">
-                              {actor.isReplaced && actor.replacementData?.previousData && (
-                                <div className="mb-1.5 px-2.5 py-1.5 rounded-lg bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 space-y-0.5">
-                                  <div className="flex items-center justify-between gap-1.5 flex-wrap">
-                                    <span className="text-[9px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-300">
-                                      Data Sebelumnya
-                                    </span>
-                                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200 truncate max-w-[160px]" title={actor.replacementData.alasanPenggantian}>
-                                      {actor.replacementData.alasanPenggantian}
-                                    </span>
-                                  </div>
-                                  <p className="text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase line-through decoration-amber-500/70 truncate">
-                                    {actor.replacementData.previousData.fullName || "-"}
-                                  </p>
-                                  {actor.replacementData.previousData.nik && (
-                                    <p className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
-                                      NIK: {actor.replacementData.previousData.nik}
-                                    </p>
-                                  )}
-                                  <p className="text-[9px] font-black text-indigo-700 dark:text-indigo-300 uppercase pt-0.5">
-                                    ↓ Digantikan Oleh ({actor.replacementData.statusHubungan || "-"})
-                                  </p>
-                                </div>
-                              )}
                               <h3 className={cn(
                                 "font-extrabold text-base sm:text-[17px] tracking-tight leading-tight uppercase flex items-center gap-1.5 min-w-0",
                                 isFemale ? "text-rose-600 dark:text-rose-400" : "text-[#1d63c6] dark:text-blue-400"
@@ -3733,44 +3738,47 @@ function ActorDataContent() {
                   </div>
 
                   {/* ── HERO PROFILE CARD ── */}
-                  <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div className="flex items-center gap-4 min-w-0">
-                      <GenderAvatar isFemale={isFemale} />
-
-                      <div className="min-w-0 space-y-1">
-                        {viewingActor.isReplaced && viewingActor.replacementData?.previousData && (
-                          <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-amber-800 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 rounded-lg px-2.5 py-1 w-fit max-w-full">
+                  <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 shadow-2xs space-y-4">
+                    {/* Baris Atas: Banner Tracking Data Sebelumnya (Full-Width) */}
+                    {viewingActor.isReplaced && viewingActor.replacementData?.previousData && (
+                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-3.5 py-2.5 rounded-lg bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 text-xs">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
+                          <span className="inline-flex items-center gap-1.5 font-bold text-amber-800 dark:text-amber-200 whitespace-nowrap">
                             <History className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
-                            <span>Sebelumnya:</span>
-                            <span className="font-bold uppercase line-through decoration-amber-500/70 truncate">
-                              {viewingActor.replacementData.previousData.fullName || "-"}
+                            Sebelumnya:
+                          </span>
+                          <span className="font-black uppercase text-slate-800 dark:text-slate-100 line-through decoration-amber-500/70 whitespace-nowrap">
+                            {viewingActor.replacementData.previousData.fullName || "-"}
+                          </span>
+                          {viewingActor.replacementData.previousData.nik && (
+                            <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-white/80 dark:bg-slate-900/60 border border-amber-200/80 dark:border-amber-800/60 text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                              NIK: {viewingActor.replacementData.previousData.nik}
                             </span>
-                            {viewingActor.replacementData.previousData.nik && (
-                              <span className="font-mono text-[10px] opacity-80">
-                                (NIK: {viewingActor.replacementData.previousData.nik})
-                              </span>
-                            )}
-                            <span className="text-indigo-700 dark:text-indigo-300 font-bold">
-                              → Pengganti ({viewingActor.replacementData.alasanPenggantian})
-                            </span>
-                          </div>
-                        )}
-                        <DialogTitle className="text-lg sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight truncate">
-                          {isEditMode ? `Edit: ${viewingActor.fullName}` : viewingActor.fullName}
-                        </DialogTitle>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-700 dark:text-indigo-300 whitespace-nowrap">
+                            <ArrowRightLeft className="w-3 h-3 shrink-0" />
+                            Digantikan ({viewingActor.replacementData.statusHubungan || "-"})
+                          </span>
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-200/70 dark:bg-amber-900/70 text-amber-900 dark:text-amber-100 whitespace-nowrap">
+                            {viewingActor.replacementData.alasanPenggantian}
+                          </span>
+                        </div>
+                      </div>
+                    )}
 
-                        <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-                          {hasVal(viewingActor.businessName) && (
-                            <span className="font-medium">{viewingActor.businessName}</span>
-                          )}
-                          {hasVal(viewingActor.businessName) && hasVal(viewingActor.businessCategory) && (
-                            <span className="text-slate-300 dark:text-slate-600">&bull;</span>
-                          )}
-                          {hasVal(viewingActor.businessCategory) && (
-                            <span className="text-slate-500">{viewingActor.businessCategory}</span>
-                          )}
+                    {/* Baris Tengah: Avatar & Identitas Utama (Full-Width, Tanpa Terpotong) */}
+                    <div className="flex items-center gap-4 min-w-0">
+                      <GenderAvatar isFemale={isFemale} className="w-14 h-14 sm:w-16 sm:h-16" />
+
+                      <div className="min-w-0 flex-1 space-y-1.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <DialogTitle className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight uppercase">
+                            {isEditMode ? `Edit: ${viewingActor.fullName}` : viewingActor.fullName}
+                          </DialogTitle>
                           <span className={cn(
-                            "px-2.5 py-0.5 rounded-full text-xs font-semibold",
+                            "px-2.5 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap",
                             isRejected
                               ? "bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
                               : "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
@@ -3778,41 +3786,53 @@ function ActorDataContent() {
                             {statusLabel}
                           </span>
                           {checkActorHadir(viewingActor) && (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-600 text-white shadow-2xs">
-                              <CheckSquare className="w-3.5 h-3.5" />
-                              <span>Hadir di Daftar Hadir</span>
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-600 text-white shadow-2xs whitespace-nowrap">
+                              <CheckSquare className="w-3 h-3" />
+                              <span>Hadir</span>
                             </span>
                           )}
                           {viewingActor.isReplaced && (
                             <span
-                              className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-600 text-white shadow-2xs"
+                              className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-600 text-white shadow-2xs whitespace-nowrap"
                               title={`Menggantikan ${viewingActor.replacementData?.previousData?.fullName || "-"} (${viewingActor.replacementData?.alasanPenggantian || "-"})`}
                             >
-                              <ArrowRightLeft className="w-3.5 h-3.5" />
+                              <ArrowRightLeft className="w-3 h-3" />
                               <span>Data Pengganti</span>
                             </span>
                           )}
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400 pt-0.5">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                          {hasVal(viewingActor.businessName) && (
+                            <span className="font-semibold text-slate-800 dark:text-slate-100 uppercase">{viewingActor.businessName}</span>
+                          )}
+                          {hasVal(viewingActor.businessName) && hasVal(viewingActor.businessCategory) && (
+                            <span className="text-slate-300 dark:text-slate-600">&bull;</span>
+                          )}
+                          {hasVal(viewingActor.businessCategory) && (
+                            <span className="text-slate-500 dark:text-slate-400">{viewingActor.businessCategory}</span>
+                          )}
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
                           {hasVal(viewingActor.registrationCode) && (
-                            <span>ID: {viewingActor.registrationCode}</span>
+                            <span className="font-medium whitespace-nowrap">ID: <span className="font-mono text-slate-700 dark:text-slate-200">{viewingActor.registrationCode}</span></span>
                           )}
                           {hasVal(viewingActor.nik) && (
-                            <span className="font-mono">NIK: {viewingActor.nik}</span>
+                            <span className="font-medium whitespace-nowrap">NIK: <span className="font-mono text-slate-700 dark:text-slate-200">{viewingActor.nik}</span></span>
                           )}
                         </div>
                       </div>
                     </div>
 
-                    {/* Right Action Buttons (Edit Data & Cetak / Ekspor Dropdown) */}
-                    <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                    {/* Baris Bawah: Toolbar Tombol Aksi (Rapi & Sejajar) */}
+                    <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
                       {isAdmin && (
                         <button
                           type="button"
                           onClick={() => setIsEditMode(!isEditMode)}
                           className={cn(
-                            "inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold border transition-colors cursor-pointer",
+                            "inline-flex items-center gap-2 h-9 px-3.5 rounded-lg text-xs sm:text-sm font-semibold border transition-colors cursor-pointer whitespace-nowrap",
                             isEditMode
                               ? "bg-amber-50 text-amber-700 border-amber-300 hover:bg-amber-100"
                               : "bg-blue-50 text-blue-600 border-blue-200 hover:bg-blue-100 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-800"
@@ -3827,7 +3847,7 @@ function ActorDataContent() {
                         <button
                           type="button"
                           onClick={() => openReplaceMode(viewingActor)}
-                          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-2 h-9 px-3.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition-colors cursor-pointer whitespace-nowrap"
                         >
                           <ArrowRightLeft className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                           <span>Penggantian Status Usaha</span>
@@ -3838,7 +3858,7 @@ function ActorDataContent() {
                         <button
                           type="button"
                           onClick={() => setEditingBankMode(true)}
-                          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-2 h-9 px-3.5 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap"
                         >
                           <CreditCard className="w-3.5 h-3.5 text-slate-500" />
                           <span>{hasVal(viewingActor.bankNumber) ? "Ubah Rekening" : "Input Rekening"}</span>
@@ -3850,7 +3870,7 @@ function ActorDataContent() {
                           <DropdownMenuTrigger asChild>
                             <button
                               type="button"
-                              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+                              className="inline-flex items-center gap-2 h-9 px-3.5 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer whitespace-nowrap sm:ml-auto"
                             >
                               <Download className="w-3.5 h-3.5 text-slate-500" />
                               <span>Cetak / Aksi</span>

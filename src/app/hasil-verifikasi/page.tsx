@@ -1088,6 +1088,33 @@ function HasilVerifikasiContent() {
 
                       {/* Content Layer */}
                       <div className="relative z-10 space-y-3.5">
+                        {/* Data Sebelumnya Banner (Full-Width di Atas Nama Pengganti) */}
+                        {actor.isReplaced && actor.replacementData?.previousData && (
+                          <div className="px-3 py-2 rounded-xl bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200/90 dark:border-amber-800/70 space-y-1">
+                            <div className="flex items-center justify-between gap-2 flex-wrap">
+                              <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                                <History className="w-3 h-3" /> Data Sebelumnya
+                              </span>
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200">
+                                {actor.replacementData.alasanPenggantian}
+                              </span>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
+                              <span className="font-bold text-slate-700 dark:text-slate-200 uppercase line-through decoration-amber-500/70">
+                                {actor.replacementData.previousData.fullName || "-"}
+                              </span>
+                              {actor.replacementData.previousData.nik && (
+                                <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                                  NIK: {actor.replacementData.previousData.nik}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-[10px] font-bold text-indigo-700 dark:text-indigo-300">
+                              ↓ Digantikan oleh ({actor.replacementData.statusHubungan || "-"})
+                            </p>
+                          </div>
+                        )}
+
                         {/* Top Row: Circular Index Badge, Name & Status */}
                         <div className="flex items-start justify-between gap-2.5">
                           <div className="flex items-start gap-3 min-w-0 flex-1">
@@ -1100,29 +1127,6 @@ function HasilVerifikasiContent() {
                             </span>
 
                             <div className="min-w-0 flex-1">
-                              {actor.isReplaced && actor.replacementData?.previousData && (
-                                <div className="mb-1.5 px-2.5 py-1.5 rounded-lg bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 space-y-0.5">
-                                  <div className="flex items-center justify-between gap-1 flex-wrap">
-                                    <span className="text-[9px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-300">
-                                      Data Sebelumnya
-                                    </span>
-                                    <span className="text-[9px] font-bold text-amber-800 dark:text-amber-200 truncate max-w-[130px]" title={actor.replacementData.alasanPenggantian}>
-                                      {actor.replacementData.alasanPenggantian}
-                                    </span>
-                                  </div>
-                                  <p className="text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase line-through decoration-amber-500/70 truncate">
-                                    {actor.replacementData.previousData.fullName || "-"}
-                                  </p>
-                                  {actor.replacementData.previousData.nik && (
-                                    <p className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
-                                      NIK: {actor.replacementData.previousData.nik}
-                                    </p>
-                                  )}
-                                  <p className="text-[9px] font-black text-indigo-700 dark:text-indigo-300 uppercase pt-0.5">
-                                    ↓ Digantikan Oleh ({actor.replacementData.statusHubungan || "-"})
-                                  </p>
-                                </div>
-                              )}
                               {/* Full Name */}
                               <h3
                                 className="font-extrabold text-base sm:text-[17px] tracking-tight truncate leading-tight uppercase"
