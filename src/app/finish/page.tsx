@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, Suspense } from "react"
 import { useMemoFirebase, useList, useUser, useDatabase, updateDocumentNonBlocking, useObject, deleteDocumentNonBlocking } from "@/firebase"
-import { ref, query, equalTo, orderByChild, get } from "firebase/database"
+import { ref, query, equalTo, orderByChild, get, update } from "firebase/database"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -18,6 +18,7 @@ import { useSearchParams } from "next/navigation"
 import { cn, extractDobFromNik, parsePobDob, calculateAge, resolveActorDob, resolveActorPobDob, resolvePob } from "@/lib/utils"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { normalizeCoordinator } from "@/lib/coordinator-utils"
+import { logActivity, getDeviceType } from "@/lib/logger"
 
 export default function FinishPage() {
   return (
@@ -46,6 +47,9 @@ function FinishContent() {
   const [isEditMode, setIsEditMode] = useState(false)
   const [showRevertDialog, setShowRevertDialog] = useState(false)
   const [revertPending, setRevertPending] = useState<{ actorId: string; fullName: string } | null>(null)
+  const [showReturnLpjDialog, setShowReturnLpjDialog] = useState(false)
+  const [returnLpjPending, setReturnLpjPending] = useState<{ actorId: string; fullName: string; lpjEntryDate?: string } | null>(null)
+  const [isReturningToLpj, setIsReturningToLpj] = useState(false)
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
   const [deletePending, setDeletePending] = useState<{ actorId: string; fullName: string } | null>(null)
   const [editNik, setEditNik] = useState("")
@@ -84,8 +88,9 @@ function FinishContent() {
   }, [user, database])
   const { data: adminRole } = useObject(adminRef)
 
-  const isAdmin = !!adminRole || (user?.email?.toLowerCase() === 'agus@umkm.id') || userProfile?.role === 'admin'
-  const isKoordinator = userProfile?.role === 'koordinator'
+  const roleStr = String(userProfile?.role || '').toLowerCase().trim()
+  const isAdmin = !!adminRole || (user?.email?.toLowerCase() === 'agus@umkm.id') || ['admin', 'administrator', 'superadmin'].includes(roleStr)
+  const isKoordinator = roleStr === 'koordinator'
 
   const memoQuery = useMemoFirebase(() => {
     if (!database) return null
@@ -680,6 +685,99 @@ ${(a.verificationLocationDinas || a.verificationLocation) ? `
     setViewingActor({ ...viewingActor, ...updates } as BusinessActor)
   }
 
+  // ── Kembali ke LPJ (pertahankan lpjEntryDate asli agar countdown tidak reset) ─
+  const handleReturnToLpj = (actor: BusinessActor) => {
+    if (!isAdmin || !database) return
+    setReturnLpjPending({
+      actorId: actor.id,
+      fullName: actor.fullName,
+      lpjEntryDate: actor.lpjEntryDate,
+    })
+    setShowReturnLpjDialog(true)
+  }
+
+  const executeReturnToLpj = async () => {
+    if (!returnLpjPending || !database || !isAdmin) return
+    const { actorId, fullName } = returnLpjPending
+    setIsReturningToLpj(true)
+
+    try {
+      // Ambil data terbaru agar lpjEntryDate asli dari pertama masuk LPJ tetap terjaga utuh
+      const liveSnap = await get(ref(database, `businessActors/${actorId}`)).catch(() => null)
+      const actorObj: BusinessActor | undefined = liveSnap?.exists()
+        ? ({ ...liveSnap.val(), id: actorId } as BusinessActor)
+        : (allActorsRaw?.find(a => a.id === actorId) || searchIndexData.find(a => a.id === actorId))
+
+      // PENTING: JANGAN sentuh / ubah lpjEntryDate agar countdown tetap mengikuti
+      // tanggal pertama kali pelaku usaha masuk ke menu LPJ sebelum diinput nominal LPJ.
+      const updates: Record<string, any> = {
+        status: 'finish',
+        readyForLPJ: true,
+        lpjNominal: null,
+        lpjDoneAt: null,
+      }
+
+      await update(ref(database, `businessActors/${actorId}`), updates)
+
+      // Sinkronkan juga node search index jika ada (tanpa menyentuh lpjEntryDate)
+      try {
+        const searchSnap = await get(ref(database, `settings/actors_search/${actorId}`))
+        if (searchSnap.exists()) {
+          await update(ref(database, `settings/actors_search/${actorId}`), {
+            readyForLPJ: true,
+            lpjNominal: null,
+            lpjDoneAt: null,
+          })
+        }
+      } catch {}
+
+      // Update statistik global & bersihkan cache lokal
+      const { updateStatsOnStatusChange, invalidateAllActorCaches } = await import("@/lib/stats-service")
+      if (actorObj) {
+        const updatedActor = { ...actorObj, status: 'finish' as const, readyForLPJ: true, lpjNominal: undefined, lpjDoneAt: undefined }
+        await updateStatsOnStatusChange(database, actorObj, updatedActor, updatedActor).catch(e => console.error(e))
+      }
+      invalidateAllActorCaches()
+
+      // Perbarui cache daftar lokal agar langsung hilang dari Menu Selesai
+      setSearchIndexData(prev => {
+        const next = prev.map(a => a.id === actorId ? { ...a, readyForLPJ: true, lpjNominal: undefined } : a)
+        try { localStorage.setItem('simpu_finish_cache', JSON.stringify(next)) } catch {}
+        return next
+      })
+
+      logActivity({
+        query: `KEMBALIKAN DATA SELESAI KE LPJ: ${fullName} (Entry LPJ asli: ${actorObj?.lpjEntryDate || '-'})`,
+        results: "Berhasil",
+        device: getDeviceType(navigator.userAgent),
+        source: 'Web',
+        method: 'DATA SELESAI',
+        userId: user?.email || user?.uid || 'Admin'
+      })
+
+      toast({
+        title: "Dikembalikan ke Menu LPJ",
+        description: `Data ${fullName} berhasil dikembalikan ke Menu LPJ dengan countdown mengikuti tanggal awal masuk LPJ.`,
+      })
+
+      if (viewingActor?.id === actorId) {
+        setViewingActor(null)
+        setIsEditMode(false)
+      }
+      setShowReturnLpjDialog(false)
+      setReturnLpjPending(null)
+    } catch (error: any) {
+      console.error("Gagal mengembalikan data ke LPJ:", error)
+      toast({
+        variant: "destructive",
+        title: "Gagal Mengembalikan ke LPJ",
+        description: error?.message || "Terjadi kesalahan saat mengembalikan data ke Menu LPJ.",
+      })
+    } finally {
+      setIsReturningToLpj(false)
+    }
+  }
+
   // ── Revert ────────────────────────────────────────────────────────────────
   const handleRevert = (actorId: string, fullName: string) => {
     if (!isAdmin || !database) return
@@ -876,6 +974,22 @@ ${(a.verificationLocationDinas || a.verificationLocation) ? `
                         </>
                       )}
                     </Button>
+                    {isAdmin && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          handleReturnToLpj(actor)
+                        }}
+                        className="w-full h-auto min-h-[26px] py-1 px-2 text-[9.5px] leading-tight font-bold border-amber-300 bg-amber-50/70 text-amber-700 hover:bg-amber-600 hover:text-white hover:border-amber-600 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300 transition-all rounded-lg flex items-center justify-center gap-1 shrink-0"
+                        title="Kembalikan data ke Menu LPJ (countdown tetap mengikuti tanggal pertama masuk LPJ)"
+                      >
+                        <RotateCcw className="w-3 h-3 shrink-0" />
+                        <span>Kembali ke LPJ</span>
+                      </Button>
+                    )}
                   </CardContent>
                 </Card>
               ))}
@@ -950,7 +1064,18 @@ ${(a.verificationLocationDinas || a.verificationLocation) ? `
                     </Button>
                   )}
                   {isAdmin && !isEditMode && (
-                    <Button size="sm" variant="outline" onClick={() => handleRevert(viewingActor.id, viewingActor.fullName)} className="border-amber-500 text-amber-600 font-bold" title="Kembalikan ke Pending">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleReturnToLpj(viewingActor)}
+                      className="border-amber-400 bg-amber-50 text-amber-700 hover:bg-amber-600 hover:text-white font-bold"
+                      title="Kembalikan data ke Menu LPJ (countdown tetap mengikuti tanggal awal masuk LPJ)"
+                    >
+                      <RotateCcw className="w-4 h-4 mr-1.5" /> Kembali ke LPJ
+                    </Button>
+                  )}
+                  {isAdmin && !isEditMode && (
+                    <Button size="sm" variant="outline" onClick={() => handleRevert(viewingActor.id, viewingActor.fullName)} className="border-amber-500 text-amber-600 font-bold" title="Kembalikan ke Pending / Verifikator">
                       <RotateCcw className="w-4 h-4 mr-1" /> <span className="md:hidden">Revert</span>
                     </Button>
                   )}
@@ -1256,6 +1381,25 @@ ${(a.verificationLocationDinas || a.verificationLocation) ? `
       </Dialog>
 
       {/* Confirm Dialogs */}
+      <ConfirmDialog
+        open={showReturnLpjDialog}
+        onOpenChange={(open) => {
+          if (!isReturningToLpj) {
+            setShowReturnLpjDialog(open)
+            if (!open) setReturnLpjPending(null)
+          }
+        }}
+        icon={<RotateCcw className="w-6 h-6 text-amber-600" />}
+        title="Kembalikan ke Menu LPJ?"
+        description={`Kembalikan data ${returnLpjPending?.fullName || ''} ke Menu LPJ? Nominal LPJ akan dikosongkan dan countdown akan tetap mengikuti tanggal pertama kali masuk ke Menu LPJ (${returnLpjPending?.lpjEntryDate ? new Date(returnLpjPending.lpjEntryDate).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }) : 'sesuai catatan awal sistem'}).`}
+        cancelText="Batal"
+        confirmText="Ya, Kembali ke LPJ"
+        confirmIcon={<RotateCcw className="w-4 h-4" />}
+        variant="default"
+        isLoading={isReturningToLpj}
+        onConfirm={executeReturnToLpj}
+      />
+
       <ConfirmDialog
         open={showRevertDialog}
         onOpenChange={(open) => { setShowRevertDialog(open); if (!open) setRevertPending(null) }}
