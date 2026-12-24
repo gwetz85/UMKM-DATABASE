@@ -31,6 +31,7 @@ export interface SystemStats {
   coordinator: Record<string, number>;
   coordinatorRekening: Record<string, number>;
   lastUpdated: string;
+  lastDetailedSyncAt?: string;
 }
 
 // Helper to determine if an actor is cancelled by dinas
@@ -544,7 +545,8 @@ export async function recalculateAndSaveSystemStats(database: Database) {
     kelurahan: {} as Record<string, number>,
     coordinator: {} as Record<string, number>,
     coordinatorRekening: {} as Record<string, number>,
-    lastUpdated: new Date().toISOString()
+    lastUpdated: new Date().toISOString(),
+    lastDetailedSyncAt: new Date().toISOString()
   };
 
   const searchIndexMap: Record<string, any> = {};
@@ -663,6 +665,55 @@ export async function recalculateAndSaveSystemStats(database: Database) {
     await set(ref(database, 'settings/actors_search'), JSON.parse(JSON.stringify(searchIndexMap)));
   }
   return stats;
+}
+
+/**
+ * Rekonsiliasi ringan & cepat (<200ms) untuk detailedStatus (survey, verifikasi,
+ * hasilVerifikasi, lpj, selesai, selesaiLpj) langsung dari settings/actors_search
+ * tanpa harus mengunduh seluruh node businessActors beserta foto base64.
+ */
+export async function reconcileDetailedStatsFromSearchIndex(database: Database) {
+  const { get, ref, update } = await import("firebase/database");
+  const snap = await get(ref(database, 'settings/actors_search'));
+  if (!snap.exists() || !snap.val()) {
+    return recalculateAndSaveSystemStats(database);
+  }
+
+  const rawMap = snap.val() as Record<string, any>;
+  const entries = Object.values(rawMap).filter((a) => a && typeof a === 'object');
+  if (entries.length === 0) {
+    return recalculateAndSaveSystemStats(database);
+  }
+
+  const detailedStatus = {
+    survey: 0,
+    verifikasi: 0,
+    hasilVerifikasi: 0,
+    lpj: 0,
+    selesai: 0,
+    selesaiLpj: 0,
+  };
+
+  for (const actor of entries) {
+    if ((!actor.fullName && !actor.nik) || actor.isGhost || (actor.status || '').toLowerCase().includes('ghost')) continue;
+    if (!isVerifiedStatus(actor) || isCancelDinas(actor)) continue;
+
+    const stage = getDetailedStage(actor);
+    if (stage) {
+      detailedStatus[stage] = (detailedStatus[stage] || 0) + 1;
+    }
+    if (isSelesaiLpjActor(actor)) {
+      detailedStatus.selesaiLpj += 1;
+    }
+  }
+
+  const nowIso = new Date().toISOString();
+  await update(ref(database, 'system_stats'), {
+    detailedStatus,
+    lastDetailedSyncAt: nowIso,
+  });
+
+  return { detailedStatus, lastDetailedSyncAt: nowIso };
 }
 
 export function invalidateAllActorCaches() {

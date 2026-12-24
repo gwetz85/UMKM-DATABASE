@@ -269,9 +269,11 @@ export default function DashboardStatsPage() {
     if (!database || isSyncingGuardRef.current) return
     isSyncingGuardRef.current = true
     try {
-      const { recalculateAndSaveSystemStats } = await import("@/lib/stats-service")
-      await recalculateAndSaveSystemStats(database)
-      if (!isAuto) {
+      const { reconcileDetailedStatsFromSearchIndex, recalculateAndSaveSystemStats } = await import("@/lib/stats-service")
+      if (isAuto) {
+        await reconcileDetailedStatsFromSearchIndex(database)
+      } else {
+        await recalculateAndSaveSystemStats(database)
         toast({ title: "Sinkronisasi Berhasil", description: "Statistik sistem telah diperbarui dengan data terkini." })
       }
     } catch (err) {
@@ -287,20 +289,22 @@ export default function DashboardStatsPage() {
   const handleSyncStatsRef = useRef(handleSyncStats);
   handleSyncStatsRef.current = handleSyncStats;
 
-  // Auto-Sync Execution synchronized with systemStats.lastUpdated (every 5 minutes)
-  // Also triggers immediate sync if detailedStatus.selesaiLpj is missing from cached stats
+  // Lightweight auto-reconciliation for detailedStatus (including selesaiLpj) from settings/actors_search.
+  // Runs immediately if lastDetailedSyncAt is missing or older than 5 minutes so selesaiLpj never drifts.
   useEffect(() => {
     const SYNC_INTERVAL_SEC = 300; // 5 menit
 
     const checkAndSync = () => {
       if (!systemStats) return;
-      if (systemStats.detailedStatus?.selesaiLpj === undefined) {
+      if (systemStats.detailedStatus?.selesaiLpj === undefined || !systemStats.lastDetailedSyncAt) {
         handleSyncStatsRef.current(true);
         return;
       }
-      if (!systemStats?.lastUpdated) return;
-      const lastTime = new Date(systemStats.lastUpdated).getTime();
-      if (isNaN(lastTime)) return;
+      const lastTime = new Date(systemStats.lastDetailedSyncAt).getTime();
+      if (isNaN(lastTime)) {
+        handleSyncStatsRef.current(true);
+        return;
+      }
 
       const elapsedSec = Math.floor((Date.now() - lastTime) / 1000);
       if (elapsedSec >= SYNC_INTERVAL_SEC) {
@@ -311,7 +315,7 @@ export default function DashboardStatsPage() {
     checkAndSync();
     const timer = setInterval(checkAndSync, 30000); // Check every 30s
     return () => clearInterval(timer);
-  }, [systemStats?.lastUpdated, systemStats?.detailedStatus?.selesaiLpj, database]);
+  }, [systemStats?.lastDetailedSyncAt, systemStats?.detailedStatus?.selesaiLpj, database]);
 
   const combinedKuotaData = useMemo(() => {
     if (!kuotaData) return []

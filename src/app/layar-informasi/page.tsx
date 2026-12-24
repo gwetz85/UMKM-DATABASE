@@ -227,7 +227,27 @@ export default function LayarInformasiPage() {
     'SELAMAT DATANG DI SISTEM INFORMASI MANAGEMEN PELAKU USAHA ( SIMPU ) YAYASAN TUNAS BANGSA KEPULAUAN RIAU TAHUN 2026 | LAYANAN INI SENGAJA DIBUAT DAN DIKEMBANGKAN DALAM RANGKA MEMPERMUDAH PENDATAAN DAN MONITORING PROSES PENYALURAN BANTUAN | SEMUA DATA TERSIMPAN DI DATABASE PIHAK YAYASAN DAN SEPENUHNYA MENJADI KEWENANGAN YAYASAN DALAM PENGELOLAAN DAN PENYIMPANAN DATA | STATUS LAYANAN INI BERSIFAT REALTIME ( ONLINE ) DAN BISA DIAKSES OLEH SEMUA PEMILIK HAK AKSES APLIKASI';
   const runningText = (typeof runningTextConfig === 'string' ? runningTextConfig : runningTextConfig?.text) || defaultRunningText;
 
-  // 6. Exact same statsValues computation as src/app/dashboard/page.tsx
+  // 6. Exact same statsValues computation as src/app/dashboard/page.tsx (with live selesaiLpj safeguard from actors_search)
+  const liveIndexCounts = useMemo(() => {
+    if (!actorsSearchMap || typeof actorsSearchMap !== 'object') return null;
+    let verifiedCount = 0;
+    let lpjCount = 0;
+    let selesaiLpjCount = 0;
+    for (const item of Object.values(actorsSearchMap as Record<string, any>)) {
+      if (!item || typeof item !== 'object') continue;
+      if ((!item.fullName && !item.nik) || item.isGhost) continue;
+      if (!isVerifiedStatus(item)) continue;
+      verifiedCount++;
+      const s = (item.status || '').toLowerCase();
+      if (s === 'finish') {
+        const hasLpj = Boolean(item.lpjNominal) && Number(item.lpjNominal) > 0;
+        if (hasLpj) selesaiLpjCount++;
+        else if (item.readyForLPJ) lpjCount++;
+      }
+    }
+    return verifiedCount > 0 ? { verifiedCount, lpjCount, selesaiLpjCount } : null;
+  }, [actorsSearchMap]);
+
   const statsValues = useMemo(() => {
     if (systemStats) {
       return {
@@ -240,8 +260,8 @@ export default function LayarInformasiPage() {
         surveyDinas: systemStats.detailedStatus?.survey || 0,
         verifikasiDinas: systemStats.detailedStatus?.verifikasi || 0,
         hasilVerifikasi: systemStats.detailedStatus?.hasilVerifikasi || 0,
-        lpj: systemStats.detailedStatus?.lpj || 0,
-        selesaiLpj: systemStats.detailedStatus?.selesaiLpj || 0,
+        lpj: liveIndexCounts ? liveIndexCounts.lpjCount : (systemStats.detailedStatus?.lpj || 0),
+        selesaiLpj: liveIndexCounts ? liveIndexCounts.selesaiLpjCount : (systemStats.detailedStatus?.selesaiLpj || 0),
         selesai: (systemStats.detailedStatus?.selesai || 0) + (systemStats.detailedStatus?.lpj || 0) || systemStats.status?.finish || 0,
       };
     }
@@ -259,7 +279,7 @@ export default function LayarInformasiPage() {
       selesaiLpj: 0,
       selesai: 0,
     };
-  }, [systemStats]);
+  }, [systemStats, liveIndexCounts]);
 
   // 7. 10 Dashboard-Aligned Metric Cards with Luminous TV Command Center Styling
   const metricCards = useMemo(() => {
@@ -460,21 +480,26 @@ export default function LayarInformasiPage() {
   const isSyncingGuardRef = useRef(false);
 
   useEffect(() => {
-    if (systemStats?.lastUpdated) {
-      const d = new Date(systemStats.lastUpdated);
+    const syncTs = systemStats?.lastDetailedSyncAt || systemStats?.lastUpdated;
+    if (syncTs) {
+      const d = new Date(syncTs);
       if (!isNaN(d.getTime())) {
         setLastSyncTime(d);
       }
     }
-  }, [systemStats?.lastUpdated]);
+  }, [systemStats?.lastDetailedSyncAt, systemStats?.lastUpdated]);
 
   const triggerAutoSync = async (manual = false) => {
     if (!database || isSyncingGuardRef.current) return;
     isSyncingGuardRef.current = true;
     if (manual) setIsManualSyncing(true);
     try {
-      const { recalculateAndSaveSystemStats } = await import('@/lib/stats-service');
-      await recalculateAndSaveSystemStats(database);
+      const { reconcileDetailedStatsFromSearchIndex, recalculateAndSaveSystemStats } = await import('@/lib/stats-service');
+      if (manual) {
+        await recalculateAndSaveSystemStats(database);
+      } else {
+        await reconcileDetailedStatsFromSearchIndex(database);
+      }
     } catch (err) {
       console.error('[Layar Informasi Auto-Sync] Error:', err);
     } finally {
@@ -489,8 +514,8 @@ export default function LayarInformasiPage() {
   useEffect(() => {
     const SYNC_INTERVAL_SEC = 300;
     const calculateRemaining = () => {
-      if (!systemStats?.lastUpdated) return 0;
-      const lastTime = new Date(systemStats.lastUpdated).getTime();
+      if (!systemStats?.lastDetailedSyncAt) return 0;
+      const lastTime = new Date(systemStats.lastDetailedSyncAt).getTime();
       if (isNaN(lastTime)) return 0;
       const elapsedSec = Math.floor((Date.now() - lastTime) / 1000);
       if (elapsedSec >= SYNC_INTERVAL_SEC) return 0;
@@ -513,7 +538,7 @@ export default function LayarInformasiPage() {
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [systemStats?.lastUpdated, database]);
+  }, [systemStats?.lastDetailedSyncAt, database]);
 
   // 9. Optional Auto-Slide through cards with data for unattended TV displays
   useEffect(() => {
